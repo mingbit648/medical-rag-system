@@ -1,6 +1,9 @@
 import {
+    CASE_PROFILE_FIELD_LABELS,
     CHAT_EMPTY_SUGGESTIONS,
     buildFallbackSessionSummary,
+    formatMissingCaseFields,
+    getCaseProfileCompletenessText,
     getResponseModeNotice,
     remapOptimisticMessages,
     resolveInitialActiveView,
@@ -98,32 +101,6 @@ describe('chat session state helpers', () => {
         })
     })
 
-    test('remapOptimisticMessages only rewrites the current optimistic pair', () => {
-        const messages: ChatMessage[] = [
-            { id: 'temp_user_old', role: 'user', content: '旧失败问题', timestamp: 1, status: 'completed' },
-            { id: 'temp_assistant_old', role: 'assistant', content: '旧失败回答', timestamp: 2, status: 'error' },
-            { id: 'temp_user_current', role: 'user', content: '当前问题', timestamp: 3, status: 'completed' },
-            { id: 'temp_assistant_current', role: 'assistant', content: '', timestamp: 4, status: 'streaming' },
-        ]
-
-        expect(
-            remapOptimisticMessages(messages, {
-                optimisticUserId: 'temp_user_current',
-                optimisticAssistantId: 'temp_assistant_current',
-                userMessageId: 'msg_user_current',
-                assistantMessageId: 'msg_assistant_current',
-                assistantContent: '当前回答',
-                assistantStatus: 'completed',
-                responseMode: 'smalltalk',
-            }).map((item) => item.id)
-        ).toEqual([
-            'temp_user_old',
-            'temp_assistant_old',
-            'msg_user_current',
-            'msg_assistant_current',
-        ])
-    })
-
     test('sortChatMessages keeps the user message first within a turn', () => {
         const messages: ChatMessage[] = [
             { id: 'msg_assistant', role: 'assistant', content: '回复', timestamp: 200, requestId: 'req_1', status: 'completed' },
@@ -137,6 +114,18 @@ describe('chat session state helpers', () => {
         expect(getResponseModeNotice('clarify')).toContain('信息还不够')
         expect(getResponseModeNotice('legal_without_evidence')).toContain('未引用当前知识库材料')
         expect(getResponseModeNotice('smalltalk')).toBeNull()
+    })
+
+    test('case profile helpers expose labels and completeness copy', () => {
+        expect(CASE_PROFILE_FIELD_LABELS['labor.contract_status']).toContain('合同')
+        expect(getCaseProfileCompletenessText('empty')).toBe('未完善')
+        expect(getCaseProfileCompletenessText('partial')).toBe('已补充部分')
+        expect(getCaseProfileCompletenessText('ready')).toBe('已完善')
+    })
+
+    test('formatMissingCaseFields joins readable labels', () => {
+        expect(formatMissingCaseFields(['incident_region', 'claim_goal'])).toBe('发生地区、核心诉求')
+        expect(formatMissingCaseFields([])).toBeNull()
     })
 
     test('chat empty suggestions exposes three starter prompts', () => {

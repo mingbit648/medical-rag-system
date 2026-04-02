@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from rank_bm25 import BM25Okapi
 
+from app.core.case_profile import build_follow_up_fields, extract_case_profile_patch, get_case_profile_summary
 from app.core.chat_intent import classify_query_intent, resolve_response_mode, should_title_from_query
 from app.core.config import settings
 from app.repositories import PgRepository
@@ -567,7 +568,8 @@ class LegalRagService:
                  rerank_topk=30, rerank_topm=8, save_citations=True,
                  llm=None, history_messages=None, summary_text="",
                  user_query_for_answer=None, generate_answer_flag=True,
-                 assistant_message_id=None, intent="legal_query"):
+                 assistant_message_id=None, intent="legal_query",
+                 case_profile_summary="", follow_up_fields=None):
         if intent != "legal_query":
             response_mode = resolve_response_mode(intent, 0)
             answer = ""
@@ -580,6 +582,8 @@ class LegalRagService:
                     summary_text=summary_text,
                     intent=intent,
                     response_mode=response_mode,
+                    case_profile_summary=case_profile_summary,
+                    follow_up_fields=follow_up_fields or [],
                 )
             return {
                 "answer_md": answer,
@@ -636,6 +640,8 @@ class LegalRagService:
                 summary_text=summary_text,
                 intent=intent,
                 response_mode=response_mode,
+                case_profile_summary=case_profile_summary,
+                follow_up_fields=follow_up_fields or [],
             )
         return {
             "answer_md": answer,
@@ -649,7 +655,8 @@ class LegalRagService:
     async def retrieve_stream(self, query, kb_id, bm25_topn=50, vector_topn=50, fusion_k=60,
                  rerank_topk=30, rerank_topm=8, save_citations=True,
                  llm=None, history_messages=None, summary_text="",
-                 user_query_for_answer=None, assistant_message_id=None, intent="legal_query"):
+                 user_query_for_answer=None, assistant_message_id=None, intent="legal_query",
+                 case_profile_summary="", follow_up_fields=None):
         if intent != "legal_query":
             response_mode = resolve_response_mode(intent, 0)
             yield {
@@ -668,6 +675,8 @@ class LegalRagService:
                 summary_text=summary_text,
                 intent=intent,
                 response_mode=response_mode,
+                case_profile_summary=case_profile_summary,
+                follow_up_fields=follow_up_fields or [],
             ):
                 yield {"type": "chunk", "content": chunk}
             return
@@ -726,12 +735,15 @@ class LegalRagService:
             summary_text=summary_text,
             intent=intent,
             response_mode=response_mode,
+            case_profile_summary=case_profile_summary,
+            follow_up_fields=follow_up_fields or [],
         ):
             yield {"type": "chunk", "content": chunk}
 
 
     def chat(self, user_id, session_id, kb_id, query, topn, fusion, rerank, llm, request_id=None):
         intent = classify_query_intent(query)
+        case_profile_patch = extract_case_profile_patch(query) if intent != "smalltalk" else {}
         turn = self.session_service.start_turn(
             user_id=user_id,
             kb_id=kb_id,
@@ -739,7 +751,11 @@ class LegalRagService:
             query=query,
             request_id=request_id,
             title_from_query=should_title_from_query(intent),
+            case_profile_patch=case_profile_patch,
         )
+        case_profile = turn.session.get("case_profile") or {}
+        follow_up_fields = build_follow_up_fields(case_profile)
+        case_profile_summary = get_case_profile_summary(case_profile)
         try:
             result = self.retrieve(
                 query=turn.retrieval_query,
@@ -757,8 +773,11 @@ class LegalRagService:
                 generate_answer_flag=True,
                 assistant_message_id=turn.assistant_message["msg_id"],
                 intent=intent,
+                case_profile_summary=case_profile_summary,
+                follow_up_fields=follow_up_fields,
             )
             result["debug"]["retrieval_query"] = turn.retrieval_query
+            result["debug"]["case_profile_summary"] = case_profile_summary
             completion = self.session_service.complete_turn(
                 session_id=turn.session["session_id"],
                 assistant_message_id=turn.assistant_message["msg_id"],
@@ -778,6 +797,10 @@ class LegalRagService:
                 "intent": result["intent"],
                 "response_mode": result["response_mode"],
                 "evidence_count": result["evidence_count"],
+                "case_profile": completion["session"].get("case_profile"),
+                "case_profile_completeness": completion["session"].get("case_profile_completeness"),
+                "missing_case_fields": list((completion["session"].get("case_profile") or {}).get("missing_fields") or []),
+                "follow_up_fields": follow_up_fields,
                 "debug": result["debug"],
                 "session": completion["session"],
             }
@@ -791,6 +814,7 @@ class LegalRagService:
 
     async def chat_stream(self, user_id, session_id, kb_id, query, topn, fusion, rerank, llm, request_id=None):
         intent = classify_query_intent(query)
+        case_profile_patch = extract_case_profile_patch(query) if intent != "smalltalk" else {}
         turn = self.session_service.start_turn(
             user_id=user_id,
             kb_id=kb_id,
@@ -798,7 +822,11 @@ class LegalRagService:
             query=query,
             request_id=request_id,
             title_from_query=should_title_from_query(intent),
+            case_profile_patch=case_profile_patch,
         )
+        case_profile = turn.session.get("case_profile") or {}
+        follow_up_fields = build_follow_up_fields(case_profile)
+        case_profile_summary = get_case_profile_summary(case_profile)
         full_answer: List[str] = []
         citations = []
         response_mode = resolve_response_mode(intent, 0)
@@ -821,6 +849,8 @@ class LegalRagService:
                 user_query_for_answer=query,
                 assistant_message_id=turn.assistant_message["msg_id"],
                 intent=intent,
+                case_profile_summary=case_profile_summary,
+                follow_up_fields=follow_up_fields,
             ):
                 if getattr(item, "get", None) and item.get("type") == "metadata":
                     citations = item.get("citations", [])
@@ -828,6 +858,7 @@ class LegalRagService:
                     evidence_count = item.get("evidence_count", evidence_count)
                     debug_info = item.get("debug", {})
                     debug_info["retrieval_query"] = turn.retrieval_query
+                    debug_info["case_profile_summary"] = case_profile_summary
                     yield {
                         "type": "metadata",
                         "session_id": turn.session["session_id"],
@@ -837,6 +868,10 @@ class LegalRagService:
                         "intent": intent,
                         "response_mode": response_mode,
                         "evidence_count": evidence_count,
+                        "case_profile": case_profile,
+                        "case_profile_completeness": turn.session.get("case_profile_completeness"),
+                        "missing_case_fields": list(case_profile.get("missing_fields") or []),
+                        "follow_up_fields": follow_up_fields,
                         "debug": debug_info,
                         "session": turn.session,
                     }
@@ -863,6 +898,10 @@ class LegalRagService:
                 "intent": intent,
                 "response_mode": response_mode,
                 "evidence_count": evidence_count,
+                "case_profile": completion["session"].get("case_profile"),
+                "case_profile_completeness": completion["session"].get("case_profile_completeness"),
+                "missing_case_fields": list((completion["session"].get("case_profile") or {}).get("missing_fields") or []),
+                "follow_up_fields": follow_up_fields,
                 "session": completion["session"],
             }
         except Exception as exc:
@@ -892,6 +931,9 @@ class LegalRagService:
 
     def delete_session(self, user_id, session_id):
         return self.session_service.delete_session(user_id=user_id, session_id=session_id)
+
+    def update_case_profile(self, user_id, session_id, patch):
+        return self.session_service.update_case_profile(user_id=user_id, session_id=session_id, patch=patch)
 
     def get_citation_view(self, user_id, citation_id, context_before, context_after):
         citation = self._ensure_citation_access(citation_id, user_id)

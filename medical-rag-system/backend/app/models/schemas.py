@@ -1,5 +1,5 @@
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from typing import Any, Dict, List, Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ToggleOption(BaseModel):
@@ -72,6 +72,27 @@ class ChatSessionMessageRequest(BaseModel):
     fusion: FusionOption = FusionOption()
     rerank: RerankOption = RerankOption()
     llm: LLMOption = LLMOption()
+
+
+class CaseProfileLaborPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    employment_status: Optional[Literal["dismissed", "resigned", "employed"]] = None
+    contract_status: Optional[Literal["unsigned", "signed", "unknown"]] = None
+    salary_status: Optional[Literal["owed", "normal", "unknown"]] = None
+    dispute_stage: Optional[Literal["negotiation", "complaint", "arbitration", "litigation", "unknown"]] = None
+
+
+class CaseProfilePatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    matter_type: Optional[Literal["labor", "contract", "loan", "marriage", "tort", "other"]] = None
+    incident_time: Optional[str] = None
+    incident_region: Optional[str] = None
+    user_role: Optional[str] = None
+    claim_goal: Optional[str] = None
+    facts_summary: Optional[str] = None
+    labor: Optional[CaseProfileLaborPatch] = None
 
 
 class RetrieveDebugRequest(BaseModel):

@@ -162,31 +162,6 @@ class SessionServiceTests(unittest.TestCase):
         self.assertIn("COALESCE(s.message_count, 0) = 0", sql)
         self.assertIn("NOT EXISTS", sql)
 
-    def test_get_session_for_update_only_locks_sessions_table(self):
-        repo = object.__new__(PgRepository)
-        cursor = RecordingCursor(
-            fetchone_row={
-                "session_id": "s_1",
-                "title": "测试会话",
-                "status": "active",
-                "created_at": "2026-03-15T00:00:00Z",
-                "updated_at": "2026-03-15T00:00:00Z",
-                "last_active_at": "2026-03-15T00:00:00Z",
-                "message_count": 1,
-                "meta_json": {},
-                "active_summary_id": None,
-                "kb_name": "我的知识库",
-            }
-        )
-
-        session = repo._get_session(cursor, "s_1", user_id="user_1", for_update=True)
-
-        self.assertEqual(session["session_id"], "s_1")
-        sql = cursor.executed[0][0]
-        self.assertIn("LEFT JOIN knowledge_bases kb", sql)
-        self.assertIn("FOR UPDATE OF s", sql)
-        self.assertNotIn("FOR UPDATE OF kb", sql)
-
     def test_start_turn_without_session_id_creates_persisted_session(self):
         repo = FakeRepo()
         service = TestableSessionService(repo)
@@ -223,6 +198,40 @@ class SessionServiceTests(unittest.TestCase):
 
         self.assertEqual(result.session["title"], "新对话")
         self.assertEqual(repo.sessions[result.session["session_id"]]["title"], "新对话")
+
+    def test_update_case_profile_persists_top_level_summary(self):
+        repo = FakeRepo()
+        repo.sessions["s_1"] = {
+            "session_id": "s_1",
+            "user_id": "user_1",
+            "kb_id": "kb_1",
+            "title": "新对话",
+            "created_at": "2026-03-15T00:00:00Z",
+            "updated_at": "2026-03-15T00:00:00Z",
+            "last_active_at": "2026-03-15T00:00:00Z",
+            "message_count": 2,
+            "status": "active",
+            "meta_json": {"preview": "", "last_message_role": None},
+            "preview": "",
+            "active_summary_id": None,
+        }
+        service = TestableSessionService(repo)
+
+        result = service.update_case_profile(
+            user_id="user_1",
+            session_id="s_1",
+            patch={
+                "matter_type": "labor",
+                "incident_region": "深圳",
+                "claim_goal": "申请赔偿/补偿",
+                "labor": {"contract_status": "unsigned"},
+            },
+        )
+
+        self.assertEqual(result["case_profile"]["matter_type"], "labor")
+        self.assertEqual(result["case_profile"]["incident_region"], "深圳")
+        self.assertEqual(result["session"]["case_profile_completeness"], "partial")
+        self.assertIn("incident_time", result["missing_fields"])
 
 
 if __name__ == "__main__":

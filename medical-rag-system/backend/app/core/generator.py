@@ -7,9 +7,11 @@ from typing import Any, Dict, List
 
 import httpx
 
+from app.core.case_profile import FIELD_LABELS
 from app.core.chat_intent import ChatIntent, ChatResponseMode
 from app.core.config import settings
 from app.core.session_context import build_prompt_history
+
 from .text_utils import DISCLAIMER, SYSTEM_PROMPT, now_iso
 
 logger = logging.getLogger(__name__)
@@ -31,7 +33,10 @@ def make_citation(repo, hit: Dict[str, Any], persist: bool = True, message_id: s
         "citation_id": citation_id,
         "chunk_id": hit["chunk_id"],
         "doc_id": hit["doc_id"],
-        "source": {"title": doc["title"], "url_or_file": doc["source_url"] or doc.get("original_file_name") or doc["file_name"]},
+        "source": {
+            "title": doc["title"],
+            "url_or_file": doc["source_url"] or doc.get("original_file_name") or doc["file_name"],
+        },
         "location": {
             "page": hit.get("page_start"),
             "section": hit.get("section"),
@@ -54,27 +59,36 @@ def history_for_prompt(
     history_messages: List[Dict[str, Any]],
     *,
     summary_text: str = "",
+    case_profile_summary: str = "",
 ) -> List[Dict[str, str]]:
     if not history_messages:
-        return build_prompt_history(summary_text, [], recent_limit=settings.HISTORY_PROMPT_MESSAGES)
+        return build_prompt_history(
+            summary_text,
+            [],
+            recent_limit=settings.HISTORY_PROMPT_MESSAGES,
+            case_profile_summary=case_profile_summary,
+        )
     return build_prompt_history(
         summary_text,
         history_messages,
         recent_limit=settings.HISTORY_PROMPT_MESSAGES,
+        case_profile_summary=case_profile_summary,
     )
 
 
 def build_evidence_text(citation_like: List[Dict[str, Any]]) -> str:
     evidence_lines = []
-    for i, item in enumerate(citation_like[:8], start=1):
+    for index, item in enumerate(citation_like[:8], start=1):
         source = item.get("source", {})
         title = source.get("title", "未知来源")
         snippet = item.get("snippet") or item.get("chunk_text", "")
-        evidence_lines.append(f"[{i}] {title}: {snippet}")
+        evidence_lines.append(f"[{index}] {title}: {snippet}")
     return "\n".join(evidence_lines)
 
 
-def build_user_prompt(query: str, citation_like: List[Dict[str, Any]]) -> str:
+def build_user_prompt(query: str, citation_like: List[Dict[str, Any]], follow_up_fields: List[str] | None = None) -> str:
+    follow_up_fields = follow_up_fields or []
+    follow_up_text = "、".join(FIELD_LABELS.get(field, field) for field in follow_up_fields) or "案情关键事实"
     if citation_like:
         evidence_text = build_evidence_text(citation_like)
         return (
@@ -90,12 +104,12 @@ def build_user_prompt(query: str, citation_like: List[Dict[str, Any]]) -> str:
 
     return (
         f"用户问题：{query}\n\n"
-        "当前知识库没有提供可直接引用的证据，但你仍需给出谨慎、清晰、可执行的初步判断。\n"
+        "当前知识库没有提供可直接引用的证据，但你仍需要给出谨慎、清晰、可执行的初步判断。\n"
         "输出要求：\n"
         "1) 先直接回答，再说明判断依据、风险和下一步建议；\n"
         "2) 明确说明“以下判断未引用当前知识库材料”，结论可能因地区规则、事实细节和最新规定而变化；\n"
         "3) 不要编造具体法条编号、案例名称或确定性结论；\n"
-        "4) 优先告诉用户还需要补充哪些事实，以及下一步可以做什么；\n"
+        f"4) 优先告诉用户还需要补充哪些事实（{follow_up_text}），以及下一步可以做什么；\n"
         "5) 不要使用[1][2]这类知识库引用编号；\n"
         f"6) 结尾附上这句话：{DISCLAIMER}"
     )
@@ -106,7 +120,7 @@ def build_smalltalk_answer(query: str) -> str:
     if any(keyword in normalized for keyword in ("谢谢", "多谢", "感谢")):
         opening = "不客气。"
     elif any(keyword in normalized for keyword in ("再见", "拜拜")):
-        opening = "好，有需要随时来问。"
+        opening = "好，有需要随时再来问。"
     elif any(keyword in normalized for keyword in ("你是谁", "你能做什么", "你可以做什么", "你会什么")):
         opening = "我是一个辅助法律咨询助手。"
     else:
@@ -121,33 +135,38 @@ def build_smalltalk_answer(query: str) -> str:
     )
 
 
-def build_clarify_answer(query: str) -> str:
+def build_clarify_answer(query: str, follow_up_fields: List[str] | None = None) -> str:
+    follow_up_fields = follow_up_fields or []
+    field_items = [FIELD_LABELS.get(field, field) for field in follow_up_fields[:5]]
+    if not field_items:
+        field_items = ["纠纷类型", "发生时间", "发生地区", "核心诉求"]
+    numbered = "\n".join(f"{index}. {item}" for index, item in enumerate(field_items, start=1))
     return (
         f"你这句“{query}”信息还不够，我先不乱下结论。\n\n"
-        "请至少补充这 3 件事：\n"
-        "1. 事件类型：劳动争议、合同纠纷、借款、侵权，还是别的问题；\n"
-        "2. 发生时间和地区：什么时候发生，在哪个城市或省份；\n"
-        "3. 你的核心诉求：你想维权、拿赔偿、解除合同，还是确认自己有没有责任。\n\n"
-        "你把这三点补上，我再按法律咨询的方式帮你拆解。\n\n"
+        "先把下面这些关键信息补上，我再按法律咨询的方式帮你拆解：\n"
+        f"{numbered}\n\n"
+        "你把这些补齐后，我会结合当前知识库和你的案情背景继续分析。\n\n"
         f"> {DISCLAIMER}"
     )
 
 
-def mock_answer(query: str, citation_like: List[Dict[str, Any]]) -> str:
+def mock_answer(query: str, citation_like: List[Dict[str, Any]], follow_up_fields: List[str] | None = None) -> str:
+    follow_up_fields = follow_up_fields or []
+    follow_up_text = "、".join(FIELD_LABELS.get(field, field) for field in follow_up_fields[:4]) or "案情关键事实"
     if not citation_like:
         return (
             f"关于“{query}”，我先给你一个一般性的处理思路。\n\n"
             "以下判断未引用当前知识库材料，你还需要结合所在地规则、事实细节和最新规定再确认。\n\n"
-            "建议优先补充这些关键信息：争议发生时间、所在地区、双方身份关系、现有证据材料，以及你最想解决的问题。"
+            f"建议优先补充这些关键信息：{follow_up_text}。"
             "把这些补齐后，再判断应优先协商、投诉、申请仲裁还是提起诉讼，会更稳。\n\n"
             "如果你愿意，我可以继续按你的具体案情帮你拆解下一步。\n\n"
             f"> {DISCLAIMER}"
         )
 
     lines = [f"基于当前检索到的证据，关于“{query}”可以先参考："]
-    for i, item in enumerate(citation_like[:3], start=1):
+    for index, item in enumerate(citation_like[:3], start=1):
         snippet = item.get("snippet") or item.get("chunk_text", "")
-        lines.append(f"{i}. {snippet[:120]}...[{i}]")
+        lines.append(f"{index}. {snippet[:120]}...[{index}]")
     lines.append("")
     lines.append(f"> {DISCLAIMER}")
     return "\n".join(lines)
@@ -252,25 +271,38 @@ def generate_answer(
     summary_text: str = "",
     intent: ChatIntent = "legal_query",
     response_mode: ChatResponseMode = "legal_without_evidence",
+    case_profile_summary: str = "",
+    follow_up_fields: List[str] | None = None,
 ) -> str:
     if intent == "smalltalk":
         return build_smalltalk_answer(query)
     if intent == "clarify":
-        return build_clarify_answer(query)
+        return build_clarify_answer(query, follow_up_fields=follow_up_fields)
 
     provider = (llm.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
     if provider in {"mock", "simple-local", "local"}:
-        return mock_answer(query, citation_like)
+        return mock_answer(query, citation_like, follow_up_fields=follow_up_fields)
 
     messages: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-    messages.extend(history_for_prompt(history_messages, summary_text=summary_text))
-    messages.append({"role": "user", "content": build_user_prompt(query, citation_like)})
+    messages.extend(
+        history_for_prompt(
+            history_messages,
+            summary_text=summary_text,
+            case_profile_summary=case_profile_summary,
+        )
+    )
+    messages.append(
+        {
+            "role": "user",
+            "content": build_user_prompt(query, citation_like, follow_up_fields=follow_up_fields),
+        }
+    )
 
     try:
         answer = call_openai_compatible_llm(messages, llm)
     except Exception as exc:
         logger.warning("真实 LLM 调用失败，降级为 mock 生成: %s", exc)
-        answer = mock_answer(query, citation_like)
+        answer = mock_answer(query, citation_like, follow_up_fields=follow_up_fields)
 
     if response_mode == "legal_without_evidence" and "未引用当前知识库材料" not in answer:
         answer = f"{answer}\n\n补充说明：以下判断未引用当前知识库材料，请结合具体事实再核实。"
@@ -287,22 +319,35 @@ async def generate_answer_stream(
     summary_text: str = "",
     intent: ChatIntent = "legal_query",
     response_mode: ChatResponseMode = "legal_without_evidence",
+    case_profile_summary: str = "",
+    follow_up_fields: List[str] | None = None,
 ):
     if intent == "smalltalk":
         yield build_smalltalk_answer(query)
         return
     if intent == "clarify":
-        yield build_clarify_answer(query)
+        yield build_clarify_answer(query, follow_up_fields=follow_up_fields)
         return
 
     provider = (llm.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
     if provider in {"mock", "simple-local", "local"}:
-        yield mock_answer(query, citation_like)
+        yield mock_answer(query, citation_like, follow_up_fields=follow_up_fields)
         return
 
     messages: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-    messages.extend(history_for_prompt(history_messages, summary_text=summary_text))
-    messages.append({"role": "user", "content": build_user_prompt(query, citation_like)})
+    messages.extend(
+        history_for_prompt(
+            history_messages,
+            summary_text=summary_text,
+            case_profile_summary=case_profile_summary,
+        )
+    )
+    messages.append(
+        {
+            "role": "user",
+            "content": build_user_prompt(query, citation_like, follow_up_fields=follow_up_fields),
+        }
+    )
 
     try:
         answer_parts = []
@@ -317,4 +362,4 @@ async def generate_answer_stream(
             yield f"\n\n> {DISCLAIMER}"
     except Exception as exc:
         logger.warning("真实 LLM 流式调用失败，降级为 mock 生成: %s", exc)
-        yield mock_answer(query, citation_like)
+        yield mock_answer(query, citation_like, follow_up_fields=follow_up_fields)

@@ -18,7 +18,31 @@ class FakeSessionService:
 
     def start_turn(self, **kwargs):
         return TurnStartContext(
-            session={"session_id": "s_1", "kb_id": "kb_1", "title": "新对话"},
+            session={
+                "session_id": "s_1",
+                "kb_id": "kb_1",
+                "title": "新对话",
+                "case_profile": {
+                    "version": 1,
+                    "matter_type": "labor",
+                    "incident_time": None,
+                    "incident_region": None,
+                    "user_role": None,
+                    "claim_goal": "确认维权处理路径",
+                    "facts_summary": None,
+                    "labor": {
+                        "employment_status": "dismissed",
+                        "contract_status": "unsigned",
+                        "salary_status": None,
+                        "dispute_stage": None,
+                    },
+                    "completeness": "partial",
+                    "missing_fields": ["incident_time", "incident_region", "user_role"],
+                    "last_updated_at": None,
+                    "field_sources": {},
+                },
+                "case_profile_completeness": "partial",
+            },
             request_id=kwargs.get("request_id") or "req_1",
             user_message={"msg_id": "msg_user_1"},
             assistant_message={"msg_id": "msg_assistant_1"},
@@ -28,7 +52,17 @@ class FakeSessionService:
 
     def complete_turn(self, **kwargs):
         self.completed.append(kwargs)
-        return {"session": {"session_id": kwargs["session_id"], "title": "新对话"}}
+        return {
+            "session": {
+                "session_id": kwargs["session_id"],
+                "title": "新对话",
+                "case_profile": {
+                    "missing_fields": ["incident_time", "incident_region", "user_role"],
+                    "completeness": "partial",
+                },
+                "case_profile_completeness": "partial",
+            }
+        }
 
     def fail_turn(self, **kwargs):
         raise AssertionError(f"unexpected fail_turn call: {kwargs}")
@@ -50,14 +84,16 @@ class ChatExperienceTests(unittest.TestCase):
             summary_text="",
             intent="legal_query",
             response_mode="legal_without_evidence",
+            follow_up_fields=["incident_time", "incident_region"],
         )
 
         self.assertIn("未引用当前知识库材料", answer)
+        self.assertIn("发生时间", answer)
         self.assertNotIn("未检索到", answer)
 
     @patch("app.core.rag_engine.rank_bm25", side_effect=AssertionError("smalltalk should skip retrieval"))
     @patch("app.core.rag_engine.rank_dense", side_effect=AssertionError("smalltalk should skip retrieval"))
-    def test_chat_smalltalk_skips_retrieval_and_returns_mode_metadata(self, *_):
+    def test_chat_smalltalk_skips_retrieval_and_returns_case_profile_metadata(self, *_):
         service = object.__new__(LegalRagService)
         service.session_service = FakeSessionService()
 
@@ -77,7 +113,8 @@ class ChatExperienceTests(unittest.TestCase):
         self.assertEqual(result["response_mode"], "smalltalk")
         self.assertEqual(result["evidence_count"], 0)
         self.assertEqual(result["citations"], [])
-        self.assertIn("你好，我在", result["answer_md"])
+        self.assertEqual(result["case_profile_completeness"], "partial")
+        self.assertIn("incident_time", result["follow_up_fields"])
 
     def test_chat_stream_clarify_exposes_metadata_and_completion_modes(self):
         service = object.__new__(LegalRagService)
@@ -105,7 +142,8 @@ class ChatExperienceTests(unittest.TestCase):
 
         self.assertEqual(metadata["intent"], "clarify")
         self.assertEqual(metadata["response_mode"], "clarify")
-        self.assertEqual(metadata["evidence_count"], 0)
+        self.assertEqual(metadata["case_profile_completeness"], "partial")
+        self.assertIn("incident_region", metadata["missing_case_fields"])
         self.assertEqual(completed["response_mode"], "clarify")
 
 

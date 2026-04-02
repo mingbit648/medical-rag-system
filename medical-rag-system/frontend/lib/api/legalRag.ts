@@ -168,6 +168,51 @@ export interface CitationItem {
     }
 }
 
+export type CaseProfileCompleteness = 'empty' | 'partial' | 'ready'
+export type CaseProfileFieldKey =
+    | 'matter_type'
+    | 'incident_time'
+    | 'incident_region'
+    | 'user_role'
+    | 'claim_goal'
+    | 'facts_summary'
+    | 'labor.employment_status'
+    | 'labor.contract_status'
+    | 'labor.salary_status'
+    | 'labor.dispute_stage'
+
+export interface CaseProfileLabor {
+    employment_status?: 'dismissed' | 'resigned' | 'employed' | null
+    contract_status?: 'unsigned' | 'signed' | 'unknown' | null
+    salary_status?: 'owed' | 'normal' | 'unknown' | null
+    dispute_stage?: 'negotiation' | 'complaint' | 'arbitration' | 'litigation' | 'unknown' | null
+}
+
+export interface CaseProfile {
+    version: number
+    matter_type?: 'labor' | 'contract' | 'loan' | 'marriage' | 'tort' | 'other' | null
+    incident_time?: string | null
+    incident_region?: string | null
+    user_role?: string | null
+    claim_goal?: string | null
+    facts_summary?: string | null
+    labor: CaseProfileLabor
+    completeness: CaseProfileCompleteness
+    missing_fields: CaseProfileFieldKey[]
+    last_updated_at?: string | null
+    field_sources?: Partial<Record<CaseProfileFieldKey, 'user_edit' | 'query_extract'>>
+}
+
+export interface CaseProfilePatch {
+    matter_type?: CaseProfile['matter_type']
+    incident_time?: string | null
+    incident_region?: string | null
+    user_role?: string | null
+    claim_goal?: string | null
+    facts_summary?: string | null
+    labor?: Partial<CaseProfileLabor>
+}
+
 export type ChatIntent = 'smalltalk' | 'legal_query' | 'clarify'
 export type ChatResponseMode = 'smalltalk' | 'legal_with_evidence' | 'legal_without_evidence' | 'clarify'
 
@@ -192,6 +237,8 @@ export interface ChatSessionSummary {
     updated_at: string
     last_active_at: string
     active_summary_id?: string | null
+    case_profile_completeness?: CaseProfileCompleteness
+    case_profile?: CaseProfile | null
 }
 
 export interface ChatHistoryMessage {
@@ -220,12 +267,17 @@ export interface ChatCompletionData {
     intent?: ChatIntent
     response_mode?: ChatResponseMode
     evidence_count?: number
+    case_profile?: CaseProfile | null
+    case_profile_completeness?: CaseProfileCompleteness
+    missing_case_fields?: CaseProfileFieldKey[]
+    follow_up_fields?: CaseProfileFieldKey[]
     session?: ChatSessionSummary
 }
 
 export interface ChatSessionDetail {
     session: ChatSessionSummary
     messages: ChatHistoryMessage[]
+    case_profile?: CaseProfile | null
     active_summary?: {
         snapshot_id: string
         from_seq: number
@@ -315,6 +367,10 @@ export interface StreamHandlers {
         intent?: ChatIntent
         response_mode?: ChatResponseMode
         evidence_count?: number
+        case_profile?: CaseProfile | null
+        case_profile_completeness?: CaseProfileCompleteness
+        missing_case_fields?: CaseProfileFieldKey[]
+        follow_up_fields?: CaseProfileFieldKey[]
         session?: ChatSessionSummary
     }) => void
     onDone?: (payload: {
@@ -325,6 +381,10 @@ export interface StreamHandlers {
         intent?: ChatIntent
         response_mode?: ChatResponseMode
         evidence_count?: number
+        case_profile?: CaseProfile | null
+        case_profile_completeness?: CaseProfileCompleteness
+        missing_case_fields?: CaseProfileFieldKey[]
+        follow_up_fields?: CaseProfileFieldKey[]
         session?: ChatSessionSummary
         trace_id: string
     }) => void
@@ -690,6 +750,26 @@ export async function updateChatSession(
     payload: { title?: string; status?: 'active' | 'archived' | 'deleted' }
 ): Promise<ChatSessionSummary> {
     const envelope = await apiClient.patch<ApiEnvelope<ChatSessionSummary>>(`/api/v1/chat/sessions/${sessionId}`, payload)
+    return unwrap(envelope)
+}
+
+export async function patchChatSessionCaseProfile(
+    sessionId: string,
+    payload: CaseProfilePatch
+): Promise<{
+    session: ChatSessionSummary
+    case_profile: CaseProfile
+    case_profile_completeness: CaseProfileCompleteness
+    missing_fields: CaseProfileFieldKey[]
+}> {
+    const envelope = await apiClient.patch<
+        ApiEnvelope<{
+            session: ChatSessionSummary
+            case_profile: CaseProfile
+            case_profile_completeness: CaseProfileCompleteness
+            missing_fields: CaseProfileFieldKey[]
+        }>
+    >(`/api/v1/chat/sessions/${sessionId}/case-profile`, payload)
     return unwrap(envelope)
 }
 

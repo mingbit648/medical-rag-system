@@ -8,6 +8,7 @@ from fastapi.responses import StreamingResponse
 from app.core.rag_engine import get_engine
 from app.dependencies import require_current_user, require_kb_read_access
 from app.models.schemas import (
+    CaseProfilePatchRequest,
     ChatCompletionRequest,
     ChatSessionCreateRequest,
     ChatSessionMessageRequest,
@@ -59,6 +60,10 @@ async def _stream_chat_response(
         intent = None
         response_mode = None
         evidence_count = 0
+        case_profile = None
+        case_profile_completeness = None
+        missing_case_fields = []
+        follow_up_fields = []
         answer_chunks: list[str] = []
         turn_completed = False
         try:
@@ -85,6 +90,10 @@ async def _stream_chat_response(
                     intent = item.get("intent")
                     response_mode = item.get("response_mode")
                     evidence_count = item.get("evidence_count", 0)
+                    case_profile = item.get("case_profile")
+                    case_profile_completeness = item.get("case_profile_completeness")
+                    missing_case_fields = item.get("missing_case_fields", [])
+                    follow_up_fields = item.get("follow_up_fields", [])
                     yield f"event: metadata\ndata: {json.dumps(jsonable_encoder(item), ensure_ascii=False)}\n\n"
                 elif item_type == "chunk":
                     chunk_text = item.get("content", "")
@@ -99,6 +108,10 @@ async def _stream_chat_response(
                     intent = item.get("intent", intent)
                     response_mode = item.get("response_mode", response_mode)
                     evidence_count = item.get("evidence_count", evidence_count)
+                    case_profile = item.get("case_profile", case_profile)
+                    case_profile_completeness = item.get("case_profile_completeness", case_profile_completeness)
+                    missing_case_fields = item.get("missing_case_fields", missing_case_fields)
+                    follow_up_fields = item.get("follow_up_fields", follow_up_fields)
 
             done_payload = {
                 "session_id": current_session_id,
@@ -108,6 +121,10 @@ async def _stream_chat_response(
                 "intent": intent,
                 "response_mode": response_mode,
                 "evidence_count": evidence_count,
+                "case_profile": case_profile,
+                "case_profile_completeness": case_profile_completeness,
+                "missing_case_fields": missing_case_fields,
+                "follow_up_fields": follow_up_fields,
                 "session": session_payload,
                 "trace_id": trace_id,
             }
@@ -209,6 +226,20 @@ async def update_session(session_id: str, payload: ChatSessionUpdateRequest, use
             session_id=session_id,
             title=payload.title,
             status=payload.status,
+        )
+        return ok(result, trace_id=trace_id)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
+@router.patch("/sessions/{session_id}/case-profile")
+async def update_case_profile(session_id: str, payload: CaseProfilePatchRequest, user=Depends(require_current_user)):
+    trace_id = make_trace_id()
+    try:
+        result = get_engine().update_case_profile(
+            user_id=user["user_id"],
+            session_id=session_id,
+            patch=payload.model_dump(exclude_none=True),
         )
         return ok(result, trace_id=trace_id)
     except Exception as exc:

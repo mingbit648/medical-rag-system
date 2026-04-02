@@ -1,5 +1,6 @@
 from .schemas import (
     ApiEnvelope,
+    CaseProfilePatchRequest,
     ChatCompletionRequest,
     ExperimentRunRequest,
     IndexRequest,
@@ -8,6 +9,7 @@ from .schemas import (
 
 __all__ = [
     "ApiEnvelope",
+    "CaseProfilePatchRequest",
     "ChatCompletionRequest",
     "ExperimentRunRequest",
     "IndexRequest",

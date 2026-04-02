@@ -3,6 +3,11 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
+from app.core.case_profile import (
+    get_case_profile_summary,
+    merge_case_profile,
+    normalize_case_profile,
+)
 from app.core.config import settings
 from app.core.session_context import build_retrieval_query, build_session_summary
 from app.core.text_utils import PRONOUN_REF_PATTERN, now_iso
@@ -10,7 +15,7 @@ from app.repositories import PgRepository
 
 
 DEFAULT_SESSION_TITLE = "新对话"
-STALE_STREAM_MESSAGE = "上一次回复已中断，请重新提问。"
+STALE_STREAM_MESSAGE = "上一条回复已中断，请重新提问。"
 
 
 class SessionNotFoundError(KeyError):
@@ -43,10 +48,19 @@ class SessionService:
     def __init__(self, repo: PgRepository):
         self.repo = repo
 
+    @staticmethod
+    def _serialize_session(session: Dict[str, Any], *, include_case_profile: bool = False) -> Dict[str, Any]:
+        payload = dict(session)
+        case_profile = normalize_case_profile((payload.get("meta_json") or {}).get("case_profile"))
+        payload["case_profile_completeness"] = case_profile["completeness"]
+        if include_case_profile:
+            payload["case_profile"] = case_profile
+        return payload
+
     def create_session(self, user_id: str, kb_id: str, title: Optional[str] = None) -> Dict[str, Any]:
         session_id = f"s_{uuid.uuid4().hex[:12]}"
         now = now_iso()
-        return self.repo.create_session(
+        created = self.repo.create_session(
             session_id=session_id,
             user_id=user_id,
             kb_id=kb_id,
@@ -58,15 +72,19 @@ class SessionService:
             status="active",
             meta_json={"preview": "", "last_message_role": None},
         )
+        return self._serialize_session(created, include_case_profile=True)
 
     def list_sessions(self, user_id: str, kb_id: str, limit: int = 20, status: Optional[str] = "active") -> List[Dict[str, Any]]:
-        return self.repo.list_sessions(user_id=user_id, kb_id=kb_id, limit=limit, status=status)
+        return [
+            self._serialize_session(item, include_case_profile=False)
+            for item in self.repo.list_sessions(user_id=user_id, kb_id=kb_id, limit=limit, status=status)
+        ]
 
     def get_session(self, user_id: str, session_id: str) -> Dict[str, Any]:
         session = self.repo.get_session(session_id, user_id=user_id)
         if session is None:
             raise SessionNotFoundError("会话不存在")
-        return session
+        return self._serialize_session(session, include_case_profile=True)
 
     def get_session_detail(self, user_id: str, session_id: str, message_limit: int = 50) -> Dict[str, Any]:
         with self.repo.transaction() as cur:
@@ -83,7 +101,13 @@ class SessionService:
                 include_citations=True,
             )
             snapshot = self.repo._get_active_context_snapshot(cur, session_id)
-            return {"session": session, "messages": messages, "active_summary": snapshot}
+            serialized = self._serialize_session(session, include_case_profile=True)
+            return {
+                "session": serialized,
+                "messages": messages,
+                "active_summary": snapshot,
+                "case_profile": serialized["case_profile"],
+            }
 
     def list_messages(self, user_id: str, session_id: str, limit: int = 50, before_seq: Optional[int] = None) -> List[Dict[str, Any]]:
         with self.repo.transaction() as cur:
@@ -120,7 +144,7 @@ class SessionService:
         )
         if updated is None:
             raise SessionNotFoundError("会话不存在")
-        return updated
+        return self._serialize_session(updated, include_case_profile=True)
 
     def delete_session(self, user_id: str, session_id: str) -> Dict[str, Any]:
         session = self.get_session(user_id, session_id)
@@ -133,7 +157,40 @@ class SessionService:
         )
         if deleted is None:
             raise SessionNotFoundError("会话不存在")
-        return deleted
+        return self._serialize_session(deleted, include_case_profile=True)
+
+    def update_case_profile(self, user_id: str, session_id: str, patch: Dict[str, Any]) -> Dict[str, Any]:
+        now = now_iso()
+        with self.repo.transaction() as cur:
+            session = self.repo._get_session(cur, session_id, user_id=user_id, for_update=True)
+            if session is None:
+                raise SessionNotFoundError("会话不存在")
+
+            session_meta = session.get("meta_json") or {}
+            case_profile = merge_case_profile(
+                session_meta.get("case_profile"),
+                patch,
+                source="user_edit",
+                allow_override=True,
+            )
+            session_meta["case_profile"] = case_profile
+            updated_session = self.repo._update_session(
+                cur,
+                session_id,
+                updated_at=now,
+                last_active_at=session.get("last_active_at"),
+                meta_json=session_meta,
+            )
+            if updated_session is None:
+                raise SessionNotFoundError("会话不存在")
+
+            serialized = self._serialize_session(updated_session, include_case_profile=True)
+            return {
+                "session": serialized,
+                "case_profile": serialized["case_profile"],
+                "case_profile_completeness": serialized["case_profile"]["completeness"],
+                "missing_fields": list(serialized["case_profile"].get("missing_fields") or []),
+            }
 
     def start_turn(
         self,
@@ -144,6 +201,7 @@ class SessionService:
         query: str,
         request_id: Optional[str] = None,
         title_from_query: bool = True,
+        case_profile_patch: Optional[Dict[str, Any]] = None,
     ) -> TurnStartContext:
         now = now_iso()
         normalized_query = query.strip()
@@ -186,6 +244,15 @@ class SessionService:
 
             self._repair_stale_streams(cur, session)
 
+            session_meta = session.get("meta_json") or {}
+            case_profile = merge_case_profile(
+                session_meta.get("case_profile"),
+                case_profile_patch,
+                source="query_extract",
+                allow_override=False,
+            )
+            session_meta["case_profile"] = case_profile
+
             if self.repo._request_id_exists(cur, session["session_id"], effective_request_id):
                 raise DuplicateRequestError("重复请求，请刷新当前会话后重试")
 
@@ -201,6 +268,7 @@ class SessionService:
                 short_query_chars=settings.RETRIEVAL_SHORT_QUERY_CHARS,
                 max_recent_user_messages=settings.RETRIEVAL_HISTORY_USER_MESSAGES,
                 pronoun_pattern=PRONOUN_REF_PATTERN,
+                case_profile_summary=get_case_profile_summary(case_profile),
             )
 
             next_seq = self.repo._get_next_session_seq(cur, session["session_id"])
@@ -238,12 +306,12 @@ class SessionService:
                 meta_json={},
             )
 
-            session_meta = session.get("meta_json") or {}
             session_meta.update(
                 {
                     "preview": self._preview(normalized_query, 80),
                     "last_message_role": "user",
                     "last_user_query": self._preview(normalized_query, 160),
+                    "case_profile": case_profile,
                 }
             )
             title = session.get("title") or DEFAULT_SESSION_TITLE
@@ -262,7 +330,7 @@ class SessionService:
                 raise SessionNotFoundError("会话不存在")
 
             return TurnStartContext(
-                session=updated_session,
+                session=self._serialize_session(updated_session, include_case_profile=True),
                 request_id=effective_request_id,
                 user_message=user_message,
                 assistant_message=assistant_message,
@@ -312,12 +380,7 @@ class SessionService:
                 meta_json=message_meta,
             )
             session_meta = session.get("meta_json") or {}
-            session_meta.update(
-                {
-                    "preview": self._preview(answer_md, 80),
-                    "last_message_role": "assistant",
-                }
-            )
+            session_meta.update({"preview": self._preview(answer_md, 80), "last_message_role": "assistant"})
             updated_session = self.repo._update_session(
                 cur,
                 session_id,
@@ -332,7 +395,11 @@ class SessionService:
             if snapshot is not None:
                 updated_session["active_summary_id"] = snapshot["snapshot_id"]
             updated_message["citations"] = citations
-            return {"session": updated_session, "message": updated_message, "active_summary": snapshot}
+            return {
+                "session": self._serialize_session(updated_session, include_case_profile=True),
+                "message": updated_message,
+                "active_summary": snapshot,
+            }
 
     def fail_turn(
         self,
@@ -352,7 +419,6 @@ class SessionService:
                 raise SessionNotFoundError("消息不存在")
 
             failure_text = partial_content.strip() or f"生成失败：{error_message}"
-            failure_text = failure_text.strip()
             message_meta = assistant_message.get("meta_json") or {}
             message_meta["error"] = error_message
 
@@ -367,12 +433,7 @@ class SessionService:
                 meta_json=message_meta,
             )
             session_meta = session.get("meta_json") or {}
-            session_meta.update(
-                {
-                    "preview": self._preview(failure_text, 80),
-                    "last_message_role": "assistant",
-                }
-            )
+            session_meta.update({"preview": self._preview(failure_text, 80), "last_message_role": "assistant"})
             updated_session = self.repo._update_session(
                 cur,
                 session_id,
@@ -380,10 +441,7 @@ class SessionService:
                 last_active_at=now,
                 meta_json=session_meta,
             )
-            return {
-                "session": updated_session,
-                "message": updated_message,
-            }
+            return {"session": self._serialize_session(updated_session, include_case_profile=True), "message": updated_message}
 
     def _build_prompt_context(self, cur, session_id: str) -> Dict[str, Any]:
         snapshot = self.repo._get_active_context_snapshot(cur, session_id)

@@ -44,8 +44,21 @@ def build_prompt_history(
     recent_messages: List[Dict[str, Any]],
     *,
     recent_limit: int,
+    case_profile_summary: str = "",
 ) -> List[Dict[str, str]]:
     prompt_messages: List[Dict[str, str]] = []
+
+    if case_profile_summary:
+        prompt_messages.append(
+            {
+                "role": "system",
+                "content": (
+                    "以下是用户已确认或已补充的案情档案，仅用于补充背景。"
+                    "不要把未填写的字段脑补成既定事实，也不要把字段空缺解释成不存在风险。\n"
+                    f"{case_profile_summary}"
+                ),
+            }
+        )
 
     if summary_text:
         prompt_messages.append(
@@ -78,12 +91,29 @@ def build_retrieval_query(
     short_query_chars: int,
     max_recent_user_messages: int,
     pronoun_pattern,
+    case_profile_summary: str = "",
 ) -> str:
     raw_query = (query or "").strip()
     if not raw_query:
         return raw_query
 
     need_context = len(raw_query) <= short_query_chars or bool(pronoun_pattern.search(raw_query))
+    if case_profile_summary:
+        parts: List[str] = [f"案情档案摘要:\n{normalize_text(case_profile_summary, 320)}"]
+        if need_context:
+            recent_user_messages = [
+                normalize_text(msg.get("content") or "", 180)
+                for msg in recent_messages
+                if msg.get("role") == "user" and (msg.get("content") or "").strip()
+            ]
+            recent_user_messages = recent_user_messages[-max_recent_user_messages:]
+            if summary_text:
+                parts.append(f"会话摘要:\n{normalize_text(summary_text, 320)}")
+            if recent_user_messages:
+                parts.append("最近用户问题:\n" + "\n".join(f"- {item}" for item in recent_user_messages))
+        parts.append(f"当前问题:\n{raw_query}")
+        return "\n\n".join(parts)
+
     if not need_context:
         return raw_query
 

@@ -1,4 +1,11 @@
-import type { CitationItem, ChatIntent, ChatResponseMode, ChatSessionSummary } from '@/lib/api/legalRag'
+import type {
+    CaseProfileCompleteness,
+    CaseProfileFieldKey,
+    CitationItem,
+    ChatIntent,
+    ChatResponseMode,
+    ChatSessionSummary,
+} from '@/lib/api/legalRag'
 
 export const DRAFT_VIEW_KEY = '__draft__'
 export const CHAT_EMPTY_SUGGESTIONS = [
@@ -6,6 +13,19 @@ export const CHAT_EMPTY_SUGGESTIONS = [
     '被辞退可以要求哪些赔偿？',
     '欠薪怎么投诉？',
 ] as const
+
+export const CASE_PROFILE_FIELD_LABELS: Record<CaseProfileFieldKey, string> = {
+    matter_type: '纠纷类型',
+    incident_time: '发生时间',
+    incident_region: '发生地区',
+    user_role: '身份角色',
+    claim_goal: '核心诉求',
+    facts_summary: '案情简述',
+    'labor.employment_status': '当前状态',
+    'labor.contract_status': '合同情况',
+    'labor.salary_status': '工资状态',
+    'labor.dispute_stage': '维权阶段',
+}
 
 export interface ChatMessage {
     id: string
@@ -154,4 +174,16 @@ export function getResponseModeNotice(responseMode?: ChatResponseMode, evidenceC
         return `本回答已引用当前知识库中的 ${evidenceCount} 条证据。`
     }
     return null
+}
+
+export function getCaseProfileCompletenessText(completeness?: CaseProfileCompleteness) {
+    if (completeness === 'ready') return '已完善'
+    if (completeness === 'partial') return '已补充部分'
+    return '未完善'
+}
+
+export function formatMissingCaseFields(fields?: CaseProfileFieldKey[]) {
+    const normalized = (fields || []).filter((field) => field in CASE_PROFILE_FIELD_LABELS)
+    if (normalized.length === 0) return null
+    return normalized.map((field) => CASE_PROFILE_FIELD_LABELS[field]).join('、')
 }
