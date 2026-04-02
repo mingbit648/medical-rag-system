@@ -69,6 +69,7 @@ export interface DocStatusResult {
     parse_status: string
     chunks: number
     created_at: string
+    category?: string | null
     latest_job?: DocLatestJob
 }
 
@@ -139,6 +140,7 @@ export interface DocumentDetail {
     parse_status: string
     chunks: number
     created_at: string
+    category?: string | null
     original_file_name?: string | null
     viewer_mode?: string | null
     download_url?: string | null
@@ -690,6 +692,14 @@ export async function listDocuments(kbId: string): Promise<{ items: DocStatusRes
 
 export async function deleteDocument(docId: string): Promise<{ doc_id: string; deleted: boolean }> {
     const envelope = await apiClient.delete<ApiEnvelope<{ doc_id: string; deleted: boolean }>>(`/api/v1/docs/${docId}`)
+    return unwrap(envelope)
+}
+
+export async function updateDocumentCategory(
+    docId: string,
+    payload: { category: string | null }
+): Promise<DocStatusResult> {
+    const envelope = await apiClient.patch<ApiEnvelope<DocStatusResult>>(`/api/v1/docs/${docId}/category`, payload)
     return unwrap(envelope)
 }
 

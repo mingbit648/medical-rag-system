@@ -440,7 +440,35 @@ class LegalRagService:
         self._ensure_knowledge_base_exists(kb_id)
         docs = self.repo.list_documents(include_text=False, kb_id=kb_id)
         return [{"doc_id": d["doc_id"], "title": d["title"], "doc_type": d["doc_type"],
-                 "parse_status": d["parse_status"], "chunks": d.get("chunks", 0), "created_at": d["created_at"], "kb_id": d.get("kb_id")} for d in docs]
+                 "parse_status": d["parse_status"], "chunks": d.get("chunks", 0), "created_at": d["created_at"], "kb_id": d.get("kb_id"),
+                 "category": d.get("category")} for d in docs]
+
+    def update_document_category(self, doc_id: str, category: Optional[str]) -> Dict[str, Any]:
+        doc = self.repo.get_document(doc_id, include_text=False)
+        if doc is None:
+            raise KeyError("文档不存在")
+
+        normalized_category = None
+        if category is not None:
+            normalized_category = " ".join(str(category).split()).strip()
+            if not normalized_category:
+                normalized_category = None
+            elif len(normalized_category) > 60:
+                raise ValueError("文档类别长度不能超过 60 个字符")
+
+        updated = self.repo.update_document_category(doc_id, normalized_category)
+        if updated is None:
+            raise KeyError("文档不存在")
+        return {
+            "doc_id": updated["doc_id"],
+            "title": updated["title"],
+            "doc_type": updated["doc_type"],
+            "parse_status": updated["parse_status"],
+            "chunks": updated.get("chunks", 0),
+            "created_at": updated["created_at"],
+            "kb_id": updated.get("kb_id"),
+            "category": updated.get("category"),
+        }
 
     def delete_document(self, doc_id: str) -> bool:
         """删除文档及其关联数据，并重建索引缓存。"""
@@ -1072,6 +1100,7 @@ class LegalRagService:
             "parse_status": doc["parse_status"],
             "chunks": doc.get("chunks", 0),
             "created_at": doc["created_at"],
+            "category": doc.get("category"),
             "original_file_name": doc.get("original_file_name"),
             "viewer_mode": doc.get("viewer_mode") or "structured_text",
             "download_url": f"{settings.API_PREFIX}/docs/{doc_id}/file" if doc.get("has_original_file") else None,

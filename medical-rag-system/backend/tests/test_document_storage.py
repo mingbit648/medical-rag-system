@@ -81,6 +81,34 @@ class FakeDetailRepo:
         return self.chunk_rows
 
 
+class FakeCategoryRepo:
+    def __init__(self, docs):
+        self.docs = {doc["doc_id"]: dict(doc) for doc in docs}
+        self.update_calls = []
+
+    def get_document(self, doc_id, *, include_text=True):
+        doc = self.docs.get(doc_id)
+        if doc is None:
+            return None
+        return dict(doc)
+
+    def list_documents(self, *, include_text=False, kb_id=None):
+        return [
+            dict(doc)
+            for doc in self.docs.values()
+            if kb_id is None or doc.get("kb_id") == kb_id
+        ]
+
+    def update_document_category(self, doc_id, category):
+        self.update_calls.append({"doc_id": doc_id, "category": category})
+        doc = self.docs.get(doc_id)
+        if doc is None:
+            return None
+        updated = {**doc, "category": category}
+        self.docs[doc_id] = updated
+        return dict(updated)
+
+
 class FakeIndexJobRepo:
     def __init__(self, doc=None, claim_result=None):
         self.doc = doc
@@ -155,6 +183,7 @@ class DocumentStorageTests(unittest.TestCase):
                 "meta_json": {
                     "text": "legacy text",
                     "chunks": 3,
+                    "category": "劳动争议",
                     "original_file_name": "current.txt",
                     "mime_type": "text/plain",
                     "has_original_file": True,
@@ -182,6 +211,8 @@ class DocumentStorageTests(unittest.TestCase):
 
         self.assertEqual(current["text"], "current text")
         self.assertEqual(legacy["text"], "legacy text")
+        self.assertEqual(current["category"], "劳动争议")
+        self.assertIsNone(legacy["category"])
 
     def test_get_document_file_resolves_relative_storage_path_from_data_dir(self):
         doc_id = "doc_path"
@@ -319,6 +350,7 @@ class DocumentStorageTests(unittest.TestCase):
                 "doc_type": "text",
                 "parse_status": "indexed",
                 "chunks": 2,
+                "category": "劳动争议",
                 "created_at": "2026-03-19T00:00:00Z",
                 "original_file_name": "detail.txt",
                 "viewer_mode": "structured_text",
@@ -360,8 +392,90 @@ class DocumentStorageTests(unittest.TestCase):
         self.assertEqual(result["title"], "detail.txt")
         self.assertEqual(result["download_url"], f"{settings.API_PREFIX}/docs/{doc_id}/file")
         self.assertEqual(result["text"], "part one\n\npart two")
+        self.assertEqual(result["category"], "劳动争议")
         self.assertEqual(len(result["chunk_items"]), 2)
         self.assertEqual(result["chunk_items"][1]["chunk_text"], "part two")
+
+    def test_list_docs_returns_category_for_each_document(self):
+        repo = FakeCategoryRepo(
+            [
+                {
+                    "doc_id": "doc_1",
+                    "kb_id": "kb_test",
+                    "title": "劳动法摘要",
+                    "doc_type": "text",
+                    "parse_status": "indexed",
+                    "chunks": 3,
+                    "created_at": "2026-03-19T00:00:00Z",
+                    "category": "劳动争议",
+                },
+                {
+                    "doc_id": "doc_2",
+                    "kb_id": "kb_test",
+                    "title": "仲裁申请书",
+                    "doc_type": "pdf",
+                    "parse_status": "pending",
+                    "chunks": 0,
+                    "created_at": "2026-03-20T00:00:00Z",
+                    "category": None,
+                },
+            ]
+        )
+        service = object.__new__(LegalRagService)
+        service.repo = repo
+        service._ensure_knowledge_base_exists = Mock()
+
+        result = LegalRagService.list_docs(service, "kb_test")
+
+        self.assertEqual([item["category"] for item in result], ["劳动争议", None])
+        service._ensure_knowledge_base_exists.assert_called_once_with("kb_test")
+
+    def test_update_document_category_normalizes_and_clears_blank_value(self):
+        repo = FakeCategoryRepo(
+            [
+                {
+                    "doc_id": "doc_1",
+                    "kb_id": "kb_test",
+                    "title": "劳动法摘要",
+                    "doc_type": "text",
+                    "parse_status": "indexed",
+                    "chunks": 3,
+                    "created_at": "2026-03-19T00:00:00Z",
+                    "category": None,
+                }
+            ]
+        )
+        service = object.__new__(LegalRagService)
+        service.repo = repo
+
+        updated = LegalRagService.update_document_category(service, "doc_1", "  劳动   争议  ")
+        cleared = LegalRagService.update_document_category(service, "doc_1", "   ")
+
+        self.assertEqual(updated["category"], "劳动 争议")
+        self.assertEqual(repo.update_calls[0], {"doc_id": "doc_1", "category": "劳动 争议"})
+        self.assertIsNone(cleared["category"])
+        self.assertEqual(repo.update_calls[1], {"doc_id": "doc_1", "category": None})
+
+    def test_update_document_category_rejects_overlong_value(self):
+        repo = FakeCategoryRepo(
+            [
+                {
+                    "doc_id": "doc_1",
+                    "kb_id": "kb_test",
+                    "title": "劳动法摘要",
+                    "doc_type": "text",
+                    "parse_status": "indexed",
+                    "chunks": 3,
+                    "created_at": "2026-03-19T00:00:00Z",
+                    "category": None,
+                }
+            ]
+        )
+        service = object.__new__(LegalRagService)
+        service.repo = repo
+
+        with self.assertRaises(ValueError):
+            LegalRagService.update_document_category(service, "doc_1", "x" * 61)
 
     def test_enqueue_index_job_marks_document_indexing(self):
         repo = FakeIndexJobRepo(doc={"doc_id": "doc_job", "kb_id": "kb_job"})

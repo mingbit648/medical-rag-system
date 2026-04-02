@@ -21,6 +21,10 @@ class IndexRequest(BaseModel):
     vector: VectorOption = VectorOption()
 
 
+class DocumentCategoryUpdateRequest(BaseModel):
+    category: Optional[str] = Field(default=None, max_length=60)
+
+
 class TopNOption(BaseModel):
     bm25: int = Field(default=50, ge=1, le=200)
     vector: int = Field(default=50, ge=1, le=200)

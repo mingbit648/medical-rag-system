@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 from app.core.doc_ingestion import DuplicateDocumentError
 from app.core.rag_engine import get_engine
 from app.dependencies import require_current_user, require_kb_read_access, require_kb_write_access
-from app.models.schemas import IndexRequest
+from app.models.schemas import DocumentCategoryUpdateRequest, IndexRequest
 from app.utils.response import make_trace_id, ok
 
 
@@ -151,5 +151,18 @@ async def delete_doc(doc_id: str, user=Depends(require_current_user)):
     try:
         get_engine().delete_document(doc_id)
         return ok({"doc_id": doc_id, "deleted": True}, trace_id=trace_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.patch("/{doc_id}/category")
+async def update_doc_category(doc_id: str, payload: DocumentCategoryUpdateRequest, user=Depends(require_current_user)):
+    trace_id = make_trace_id()
+    _resolve_document_for_write(doc_id, user)
+    try:
+        result = get_engine().update_document_category(doc_id, payload.category)
+        return ok(result, trace_id=trace_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))

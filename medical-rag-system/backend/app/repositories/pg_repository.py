@@ -396,6 +396,7 @@ class PgRepository:
         row["semantic_chunking_enabled"] = bool(meta.get("semantic_chunking_enabled"))
         row["page_spans"] = meta.get("page_spans") or []
         row["paragraph_spans"] = meta.get("paragraph_spans") or []
+        row["category"] = meta.get("category")
         return row
 
     @classmethod
@@ -602,6 +603,31 @@ class PgRepository:
                 """,
                 (parse_status, json.dumps(current_meta, ensure_ascii=False), doc_id),
             )
+
+    def update_document_category(self, doc_id: str, category: Optional[str]) -> Optional[Dict[str, Any]]:
+        with self._cursor() as cur:
+            cur.execute("SELECT meta_json FROM documents WHERE doc_id = %s FOR UPDATE", (doc_id,))
+            row = cur.fetchone()
+            if row is None:
+                return None
+            current_meta = self._load_json(row.get("meta_json"), {})
+            if category is None:
+                current_meta.pop("category", None)
+            else:
+                current_meta["category"] = category
+            cur.execute(
+                """
+                UPDATE documents
+                SET meta_json = %s::jsonb
+                WHERE doc_id = %s
+                RETURNING *
+                """,
+                (json.dumps(current_meta, ensure_ascii=False), doc_id),
+            )
+            updated = cur.fetchone()
+        if not updated:
+            return None
+        return self._doc_row_to_dict(dict(updated))
 
     def replace_chunks_and_update_document(
         self,
