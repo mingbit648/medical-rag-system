@@ -208,6 +208,22 @@ class SessionServiceTests(unittest.TestCase):
         self.assertEqual(len(repo.messages), 2)
         self.assertEqual(repo.messages[0]["content"], "公司拖欠工资怎么办？")
 
+    def test_start_turn_smalltalk_keeps_default_title(self):
+        repo = FakeRepo()
+        service = TestableSessionService(repo)
+
+        result = service.start_turn(
+            user_id="user_1",
+            kb_id="kb_1",
+            session_id=None,
+            query="你好",
+            request_id="req_smalltalk",
+            title_from_query=False,
+        )
+
+        self.assertEqual(result.session["title"], "新对话")
+        self.assertEqual(repo.sessions[result.session["session_id"]]["title"], "新对话")
+
 
 if __name__ == "__main__":
     unittest.main()

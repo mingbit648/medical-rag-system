@@ -7,11 +7,18 @@ from typing import Any, Dict, List
 
 import httpx
 
+from app.core.chat_intent import ChatIntent, ChatResponseMode
 from app.core.config import settings
 from app.core.session_context import build_prompt_history
 from .text_utils import DISCLAIMER, SYSTEM_PROMPT, now_iso
 
 logger = logging.getLogger(__name__)
+
+LEGAL_EXAMPLE_QUESTIONS = [
+    "未签劳动合同怎么维权？",
+    "被辞退可以要求哪些赔偿？",
+    "欠薪怎么投诉？",
+]
 
 
 def make_citation(repo, hit: Dict[str, Any], persist: bool = True, message_id: str | None = None) -> Dict[str, Any]:
@@ -72,39 +79,72 @@ def build_user_prompt(query: str, citation_like: List[Dict[str, Any]]) -> str:
         evidence_text = build_evidence_text(citation_like)
         return (
             f"用户问题：{query}\n\n"
-            "以下是知识库检索到的相关法律资料片段，请优先依据这些内容作答：\n"
+            "以下是当前知识库检索到的相关法律资料，请优先依据这些内容回答：\n"
             f"{evidence_text}\n\n"
             "输出要求：\n"
-            "1) 先直接回答用户问题，再分点说明理由、风险和建议；\n"
-            "2) 有知识库依据的结论，请使用[1][2]这类编号标注；\n"
-            "3) 如果某部分超出了检索证据支持范围，要明确说明该部分属于基于一般法律知识的审慎分析；\n"
+            "1) 先直接回答用户问题，再补充理由、风险和建议；\n"
+            "2) 有知识库依据的结论，使用[1][2]这类编号标注；\n"
+            "3) 超出当前证据支持范围的内容，要明确说明只是一般性法律分析；\n"
             f"4) 结尾附上这句话：{DISCLAIMER}"
         )
 
     return (
         f"用户问题：{query}\n\n"
-        "当前知识库没有检索到可直接引用的相关法律片段。\n"
-        "请继续正常回答，但必须遵守以下要求：\n"
-        "1) 可以基于一般法律知识给出谨慎、清晰、可执行的分析和建议；\n"
-        "2) 明确说明当前回答未基于知识库命中结果，结论可能因地区规定、案件事实和最新规则而变化；\n"
-        "3) 不要编造具体法条编号、案例名称、裁判结果或确定性结论；\n"
-        "4) 优先提示用户需要补充的关键事实、可行的下一步，以及在必要时咨询律师、劳动监察或仲裁机构；\n"
+        "当前知识库没有提供可直接引用的证据，但你仍需给出谨慎、清晰、可执行的初步判断。\n"
+        "输出要求：\n"
+        "1) 先直接回答，再说明判断依据、风险和下一步建议；\n"
+        "2) 明确说明“以下判断未引用当前知识库材料”，结论可能因地区规则、事实细节和最新规定而变化；\n"
+        "3) 不要编造具体法条编号、案例名称或确定性结论；\n"
+        "4) 优先告诉用户还需要补充哪些事实，以及下一步可以做什么；\n"
         "5) 不要使用[1][2]这类知识库引用编号；\n"
         f"6) 结尾附上这句话：{DISCLAIMER}"
+    )
+
+
+def build_smalltalk_answer(query: str) -> str:
+    normalized = query.strip()
+    if any(keyword in normalized for keyword in ("谢谢", "多谢", "感谢")):
+        opening = "不客气。"
+    elif any(keyword in normalized for keyword in ("再见", "拜拜")):
+        opening = "好，有需要随时来问。"
+    elif any(keyword in normalized for keyword in ("你是谁", "你能做什么", "你可以做什么", "你会什么")):
+        opening = "我是一个辅助法律咨询助手。"
+    else:
+        opening = "你好，我在。"
+
+    examples = "\n".join(f"{index}. {item}" for index, item in enumerate(LEGAL_EXAMPLE_QUESTIONS, start=1))
+    return (
+        f"{opening}我可以帮你梳理劳动争议、合同、赔偿、维权流程等常见法律问题。\n\n"
+        "你可以直接这样问我：\n"
+        f"{examples}\n\n"
+        f"> {DISCLAIMER}"
+    )
+
+
+def build_clarify_answer(query: str) -> str:
+    return (
+        f"你这句“{query}”信息还不够，我先不乱下结论。\n\n"
+        "请至少补充这 3 件事：\n"
+        "1. 事件类型：劳动争议、合同纠纷、借款、侵权，还是别的问题；\n"
+        "2. 发生时间和地区：什么时候发生，在哪个城市或省份；\n"
+        "3. 你的核心诉求：你想维权、拿赔偿、解除合同，还是确认自己有没有责任。\n\n"
+        "你把这三点补上，我再按法律咨询的方式帮你拆解。\n\n"
+        f"> {DISCLAIMER}"
     )
 
 
 def mock_answer(query: str, citation_like: List[Dict[str, Any]]) -> str:
     if not citation_like:
         return (
-            f"当前知识库未检索到与“{query}”直接相关的法律片段，但仍可以先按一般法律咨询思路处理。\n\n"
-            "建议先补充或核实以下关键信息：争议发生时间、所在地区、双方身份关系、现有证据材料、你的核心诉求，以及对方目前的处理态度。"
-            "在此基础上，再判断应优先协商、投诉、申请仲裁或诉讼，还是先固定证据。\n\n"
-            "如果你继续补充案情细节，我可以把问题进一步拆解成更具体的处理建议。\n\n"
+            f"关于“{query}”，我先给你一个一般性的处理思路。\n\n"
+            "以下判断未引用当前知识库材料，你还需要结合所在地规则、事实细节和最新规定再确认。\n\n"
+            "建议优先补充这些关键信息：争议发生时间、所在地区、双方身份关系、现有证据材料，以及你最想解决的问题。"
+            "把这些补齐后，再判断应优先协商、投诉、申请仲裁还是提起诉讼，会更稳。\n\n"
+            "如果你愿意，我可以继续按你的具体案情帮你拆解下一步。\n\n"
             f"> {DISCLAIMER}"
         )
 
-    lines = [f"基于当前检索证据，关于“{query}”可先参考："]
+    lines = [f"基于当前检索到的证据，关于“{query}”可以先参考："]
     for i, item in enumerate(citation_like[:3], start=1):
         snippet = item.get("snippet") or item.get("chunk_text", "")
         lines.append(f"{i}. {snippet[:120]}...[{i}]")
@@ -210,7 +250,14 @@ def generate_answer(
     llm: Dict[str, Any],
     history_messages: List[Dict[str, Any]],
     summary_text: str = "",
+    intent: ChatIntent = "legal_query",
+    response_mode: ChatResponseMode = "legal_without_evidence",
 ) -> str:
+    if intent == "smalltalk":
+        return build_smalltalk_answer(query)
+    if intent == "clarify":
+        return build_clarify_answer(query)
+
     provider = (llm.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
     if provider in {"mock", "simple-local", "local"}:
         return mock_answer(query, citation_like)
@@ -225,6 +272,8 @@ def generate_answer(
         logger.warning("真实 LLM 调用失败，降级为 mock 生成: %s", exc)
         answer = mock_answer(query, citation_like)
 
+    if response_mode == "legal_without_evidence" and "未引用当前知识库材料" not in answer:
+        answer = f"{answer}\n\n补充说明：以下判断未引用当前知识库材料，请结合具体事实再核实。"
     if DISCLAIMER not in answer:
         answer = f"{answer}\n\n> {DISCLAIMER}"
     return answer
@@ -236,7 +285,16 @@ async def generate_answer_stream(
     llm: Dict[str, Any],
     history_messages: List[Dict[str, Any]],
     summary_text: str = "",
+    intent: ChatIntent = "legal_query",
+    response_mode: ChatResponseMode = "legal_without_evidence",
 ):
+    if intent == "smalltalk":
+        yield build_smalltalk_answer(query)
+        return
+    if intent == "clarify":
+        yield build_clarify_answer(query)
+        return
+
     provider = (llm.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
     if provider in {"mock", "simple-local", "local"}:
         yield mock_answer(query, citation_like)
@@ -253,6 +311,8 @@ async def generate_answer_stream(
             yield chunk
 
         full_answer = "".join(answer_parts)
+        if response_mode == "legal_without_evidence" and "未引用当前知识库材料" not in full_answer:
+            yield "\n\n补充说明：以下判断未引用当前知识库材料，请结合具体事实再核实。"
         if DISCLAIMER not in full_answer:
             yield f"\n\n> {DISCLAIMER}"
     except Exception as exc:

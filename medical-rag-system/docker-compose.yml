@@ -32,6 +32,7 @@ services:
       context: ./backend
       dockerfile: dockerfile
       args:
+        INSTALL_DEV: ${BACKEND_INSTALL_DEV:-false}
         INSTALL_ML: ${BACKEND_INSTALL_ML:-false}
     container_name: legal-rag-backend
     ports:
@@ -73,6 +74,7 @@ services:
       context: ./backend
       dockerfile: dockerfile
       args:
+        INSTALL_DEV: ${BACKEND_INSTALL_DEV:-false}
         INSTALL_ML: ${BACKEND_INSTALL_ML:-false}
     container_name: legal-rag-backend-worker
     command: ["python", "-m", "app.workers.index_worker"]

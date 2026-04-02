@@ -168,6 +168,18 @@ export interface CitationItem {
     }
 }
 
+export type ChatIntent = 'smalltalk' | 'legal_query' | 'clarify'
+export type ChatResponseMode = 'smalltalk' | 'legal_with_evidence' | 'legal_without_evidence' | 'clarify'
+
+export interface ChatMessageMeta {
+    debug?: Record<string, any>
+    citations_count?: number
+    intent?: ChatIntent
+    response_mode?: ChatResponseMode
+    evidence_count?: number
+    [key: string]: any
+}
+
 export interface ChatSessionSummary {
     session_id: string
     kb_id: string
@@ -196,7 +208,7 @@ export interface ChatHistoryMessage {
     updated_at?: string
     completed_at?: string | null
     citations?: CitationItem[]
-    meta_json?: Record<string, any>
+    meta_json?: ChatMessageMeta
 }
 
 export interface ChatCompletionData {
@@ -205,6 +217,9 @@ export interface ChatCompletionData {
     citations: CitationItem[]
     user_message_id?: string
     assistant_message_id?: string
+    intent?: ChatIntent
+    response_mode?: ChatResponseMode
+    evidence_count?: number
     session?: ChatSessionSummary
 }
 
@@ -297,6 +312,9 @@ export interface StreamHandlers {
         user_message_id?: string
         assistant_message_id?: string
         citations: CitationItem[]
+        intent?: ChatIntent
+        response_mode?: ChatResponseMode
+        evidence_count?: number
         session?: ChatSessionSummary
     }) => void
     onDone?: (payload: {
@@ -304,6 +322,9 @@ export interface StreamHandlers {
         user_message_id?: string
         assistant_message_id?: string
         citations: CitationItem[]
+        intent?: ChatIntent
+        response_mode?: ChatResponseMode
+        evidence_count?: number
         session?: ChatSessionSummary
         trace_id: string
     }) => void

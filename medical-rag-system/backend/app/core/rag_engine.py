@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from rank_bm25 import BM25Okapi
 
+from app.core.chat_intent import classify_query_intent, resolve_response_mode, should_title_from_query
 from app.core.config import settings
 from app.repositories import PgRepository
 from app.services import AuthService, SessionService
@@ -566,7 +567,29 @@ class LegalRagService:
                  rerank_topk=30, rerank_topm=8, save_citations=True,
                  llm=None, history_messages=None, summary_text="",
                  user_query_for_answer=None, generate_answer_flag=True,
-                 assistant_message_id=None):
+                 assistant_message_id=None, intent="legal_query"):
+        if intent != "legal_query":
+            response_mode = resolve_response_mode(intent, 0)
+            answer = ""
+            if generate_answer_flag:
+                answer = generate_answer(
+                    query=user_query_for_answer or query,
+                    citation_like=[],
+                    llm=llm or {},
+                    history_messages=history_messages or [],
+                    summary_text=summary_text,
+                    intent=intent,
+                    response_mode=response_mode,
+                )
+            return {
+                "answer_md": answer,
+                "citations": [],
+                "intent": intent,
+                "response_mode": response_mode,
+                "evidence_count": 0,
+                "debug": {"bm25": [], "vector": [], "fusion": [], "rerank": []},
+            }
+
         chunk_ids = self._get_kb_chunk_ids(kb_id)
         query_tokens = tokenize(query)
         if not query_tokens:
@@ -601,6 +624,8 @@ class LegalRagService:
             make_citation(self.repo, hit, persist=save_citations, message_id=assistant_message_id)
             for hit in evidence
         ] if save_citations else []
+        evidence_count = len(citations if save_citations else evidence)
+        response_mode = resolve_response_mode(intent, evidence_count)
         answer = ""
         if generate_answer_flag:
             answer = generate_answer(
@@ -609,14 +634,44 @@ class LegalRagService:
                 llm=llm or {},
                 history_messages=history_messages or [],
                 summary_text=summary_text,
+                intent=intent,
+                response_mode=response_mode,
             )
-        return {"answer_md": answer, "citations": citations,
-                "debug": {"bm25": bm25_ranked, "vector": vector_ranked, "fusion": fused, "rerank": reranked}}
+        return {
+            "answer_md": answer,
+            "citations": citations,
+            "intent": intent,
+            "response_mode": response_mode,
+            "evidence_count": evidence_count,
+            "debug": {"bm25": bm25_ranked, "vector": vector_ranked, "fusion": fused, "rerank": reranked},
+        }
 
     async def retrieve_stream(self, query, kb_id, bm25_topn=50, vector_topn=50, fusion_k=60,
                  rerank_topk=30, rerank_topm=8, save_citations=True,
                  llm=None, history_messages=None, summary_text="",
-                 user_query_for_answer=None, assistant_message_id=None):
+                 user_query_for_answer=None, assistant_message_id=None, intent="legal_query"):
+        if intent != "legal_query":
+            response_mode = resolve_response_mode(intent, 0)
+            yield {
+                "type": "metadata",
+                "citations": [],
+                "intent": intent,
+                "response_mode": response_mode,
+                "evidence_count": 0,
+                "debug": {"bm25": [], "vector": [], "fusion": [], "rerank": []},
+            }
+            async for chunk in generate_answer_stream(
+                query=user_query_for_answer or query,
+                citation_like=[],
+                llm=llm or {},
+                history_messages=history_messages or [],
+                summary_text=summary_text,
+                intent=intent,
+                response_mode=response_mode,
+            ):
+                yield {"type": "chunk", "content": chunk}
+            return
+
         chunk_ids = self._get_kb_chunk_ids(kb_id)
         query_tokens = tokenize(query)
         if not query_tokens:
@@ -651,29 +706,39 @@ class LegalRagService:
             make_citation(self.repo, hit, persist=save_citations, message_id=assistant_message_id)
             for hit in evidence
         ] if save_citations else []
+        evidence_count = len(citations if save_citations else evidence)
+        response_mode = resolve_response_mode(intent, evidence_count)
         
-        # 产生第一条消息作为前置 metadata
-        yield {"type": "metadata", "citations": citations, 
-               "debug": {"bm25": bm25_ranked, "vector": vector_ranked, "fusion": fused, "rerank": reranked}}
+        yield {
+            "type": "metadata",
+            "citations": citations,
+            "intent": intent,
+            "response_mode": response_mode,
+            "evidence_count": evidence_count,
+            "debug": {"bm25": bm25_ranked, "vector": vector_ranked, "fusion": fused, "rerank": reranked},
+        }
         
-        # 产生文本 chunk
         async for chunk in generate_answer_stream(
             query=user_query_for_answer or query,
             citation_like=citations if save_citations else evidence,
             llm=llm or {},
             history_messages=history_messages or [],
             summary_text=summary_text,
+            intent=intent,
+            response_mode=response_mode,
         ):
             yield {"type": "chunk", "content": chunk}
 
 
     def chat(self, user_id, session_id, kb_id, query, topn, fusion, rerank, llm, request_id=None):
+        intent = classify_query_intent(query)
         turn = self.session_service.start_turn(
             user_id=user_id,
             kb_id=kb_id,
             session_id=session_id,
             query=query,
             request_id=request_id,
+            title_from_query=should_title_from_query(intent),
         )
         try:
             result = self.retrieve(
@@ -691,6 +756,7 @@ class LegalRagService:
                 user_query_for_answer=query,
                 generate_answer_flag=True,
                 assistant_message_id=turn.assistant_message["msg_id"],
+                intent=intent,
             )
             result["debug"]["retrieval_query"] = turn.retrieval_query
             completion = self.session_service.complete_turn(
@@ -699,6 +765,9 @@ class LegalRagService:
                 answer_md=result["answer_md"],
                 citations=result["citations"],
                 debug=result["debug"],
+                intent=result["intent"],
+                response_mode=result["response_mode"],
+                evidence_count=result["evidence_count"],
             )
             return {
                 "session_id": turn.session["session_id"],
@@ -706,6 +775,9 @@ class LegalRagService:
                 "assistant_message_id": turn.assistant_message["msg_id"],
                 "answer_md": result["answer_md"],
                 "citations": result["citations"],
+                "intent": result["intent"],
+                "response_mode": result["response_mode"],
+                "evidence_count": result["evidence_count"],
                 "debug": result["debug"],
                 "session": completion["session"],
             }
@@ -718,15 +790,19 @@ class LegalRagService:
             raise
 
     async def chat_stream(self, user_id, session_id, kb_id, query, topn, fusion, rerank, llm, request_id=None):
+        intent = classify_query_intent(query)
         turn = self.session_service.start_turn(
             user_id=user_id,
             kb_id=kb_id,
             session_id=session_id,
             query=query,
             request_id=request_id,
+            title_from_query=should_title_from_query(intent),
         )
         full_answer: List[str] = []
         citations = []
+        response_mode = resolve_response_mode(intent, 0)
+        evidence_count = 0
         debug_info: Dict[str, Any] = {}
 
         try:
@@ -744,9 +820,12 @@ class LegalRagService:
                 summary_text=turn.prompt_context["summary_text"],
                 user_query_for_answer=query,
                 assistant_message_id=turn.assistant_message["msg_id"],
+                intent=intent,
             ):
                 if getattr(item, "get", None) and item.get("type") == "metadata":
                     citations = item.get("citations", [])
+                    response_mode = item.get("response_mode", response_mode)
+                    evidence_count = item.get("evidence_count", evidence_count)
                     debug_info = item.get("debug", {})
                     debug_info["retrieval_query"] = turn.retrieval_query
                     yield {
@@ -755,6 +834,9 @@ class LegalRagService:
                         "user_message_id": turn.user_message["msg_id"],
                         "assistant_message_id": turn.assistant_message["msg_id"],
                         "citations": citations,
+                        "intent": intent,
+                        "response_mode": response_mode,
+                        "evidence_count": evidence_count,
                         "debug": debug_info,
                         "session": turn.session,
                     }
@@ -770,11 +852,17 @@ class LegalRagService:
                 answer_md=final_answer_md,
                 citations=citations,
                 debug=debug_info,
+                intent=intent,
+                response_mode=response_mode,
+                evidence_count=evidence_count,
             )
             yield {
                 "type": "completed",
                 "session_id": turn.session["session_id"],
                 "assistant_message_id": turn.assistant_message["msg_id"],
+                "intent": intent,
+                "response_mode": response_mode,
+                "evidence_count": evidence_count,
                 "session": completion["session"],
             }
         except Exception as exc:

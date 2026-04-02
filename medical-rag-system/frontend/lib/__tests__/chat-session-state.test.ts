@@ -1,5 +1,7 @@
 import {
+    CHAT_EMPTY_SUGGESTIONS,
     buildFallbackSessionSummary,
+    getResponseModeNotice,
     remapOptimisticMessages,
     resolveInitialActiveView,
     sortChatMessages,
@@ -56,6 +58,8 @@ describe('chat session state helpers', () => {
                 assistantMessageId: 'msg_assistant_real',
                 assistantContent: '已生成',
                 assistantStatus: 'completed',
+                responseMode: 'clarify',
+                evidenceCount: 0,
             })
         ).toEqual([
             { id: 'msg_user_real', role: 'user', content: '你好', timestamp: 1, status: 'completed' },
@@ -66,6 +70,8 @@ describe('chat session state helpers', () => {
                 timestamp: 2,
                 status: 'completed',
                 citations: undefined,
+                responseMode: 'clarify',
+                evidenceCount: 0,
             },
         ])
     })
@@ -108,6 +114,7 @@ describe('chat session state helpers', () => {
                 assistantMessageId: 'msg_assistant_current',
                 assistantContent: '当前回答',
                 assistantStatus: 'completed',
+                responseMode: 'smalltalk',
             }).map((item) => item.id)
         ).toEqual([
             'temp_user_old',
@@ -124,5 +131,19 @@ describe('chat session state helpers', () => {
         ]
 
         expect(sortChatMessages(messages).map((item) => item.id)).toEqual(['msg_user', 'msg_assistant'])
+    })
+
+    test('getResponseModeNotice returns copy for clarify and no-evidence modes', () => {
+        expect(getResponseModeNotice('clarify')).toContain('信息还不够')
+        expect(getResponseModeNotice('legal_without_evidence')).toContain('未引用当前知识库材料')
+        expect(getResponseModeNotice('smalltalk')).toBeNull()
+    })
+
+    test('chat empty suggestions exposes three starter prompts', () => {
+        expect(CHAT_EMPTY_SUGGESTIONS).toEqual([
+            '未签劳动合同怎么维权？',
+            '被辞退可以要求哪些赔偿？',
+            '欠薪怎么投诉？',
+        ])
     })
 })

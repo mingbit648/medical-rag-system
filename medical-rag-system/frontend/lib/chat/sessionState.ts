@@ -1,12 +1,20 @@
-import type { CitationItem, ChatSessionSummary } from '@/lib/api/legalRag'
+import type { CitationItem, ChatIntent, ChatResponseMode, ChatSessionSummary } from '@/lib/api/legalRag'
 
 export const DRAFT_VIEW_KEY = '__draft__'
+export const CHAT_EMPTY_SUGGESTIONS = [
+    '未签劳动合同怎么维权？',
+    '被辞退可以要求哪些赔偿？',
+    '欠薪怎么投诉？',
+] as const
 
 export interface ChatMessage {
     id: string
     role: 'user' | 'assistant'
     content: string
     citations?: CitationItem[]
+    intent?: ChatIntent
+    responseMode?: ChatResponseMode
+    evidenceCount?: number
     timestamp: number
     requestId?: string
     sessionSeq?: number
@@ -91,6 +99,9 @@ export function remapOptimisticMessages(
         assistantContent,
         citations,
         assistantStatus,
+        intent,
+        responseMode,
+        evidenceCount,
     }: {
         optimisticUserId?: string
         optimisticAssistantId?: string
@@ -99,6 +110,9 @@ export function remapOptimisticMessages(
         assistantContent?: string
         citations?: CitationItem[]
         assistantStatus?: ChatMessage['status']
+        intent?: ChatIntent
+        responseMode?: ChatResponseMode
+        evidenceCount?: number
     }
 ) {
     return messages.map((item) => {
@@ -112,6 +126,9 @@ export function remapOptimisticMessages(
                 content: assistantContent ?? item.content,
                 citations: citations ?? item.citations,
                 status: assistantStatus ?? item.status,
+                intent: intent ?? item.intent,
+                responseMode: responseMode ?? item.responseMode,
+                evidenceCount: evidenceCount ?? item.evidenceCount,
             }
         }
         return item
@@ -124,4 +141,17 @@ export function upsertConversation(conversations: ConversationRecord[], nextConv
         ? conversations.map((item) => (item.session_id === nextConversation.session_id ? nextConversation : item))
         : [nextConversation, ...conversations]
     return sortConversations(merged)
+}
+
+export function getResponseModeNotice(responseMode?: ChatResponseMode, evidenceCount = 0) {
+    if (responseMode === 'legal_without_evidence') {
+        return '本回答未引用当前知识库材料，请结合具体事实和当地规则再核实。'
+    }
+    if (responseMode === 'clarify') {
+        return '当前信息还不够，先补充事件类型、发生时间/地区和你的核心诉求。'
+    }
+    if (responseMode === 'legal_with_evidence' && evidenceCount > 0) {
+        return `本回答已引用当前知识库中的 ${evidenceCount} 条证据。`
+    }
+    return null
 }

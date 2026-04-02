@@ -28,11 +28,14 @@ import {
     getCitationView,
     listChatSessions,
     type ChatHistoryMessage,
+    type ChatIntent,
+    type ChatResponseMode,
     type ChatSessionSummary,
     type CitationItem,
     type CitationViewData,
 } from '@/lib/api/legalRag'
 import { buildScopedStorageKey, useAppSession } from '@/lib/session/AppSessionProvider'
+import { CHAT_EMPTY_SUGGESTIONS, getResponseModeNotice } from '@/lib/chat/sessionState'
 
 
 const { Header, Sider, Content } = Layout
@@ -45,6 +48,9 @@ interface UiMessage {
     role: 'user' | 'assistant'
     content: string
     citations?: CitationItem[]
+    intent?: ChatIntent
+    responseMode?: ChatResponseMode
+    evidenceCount?: number
     requestId?: string
     status: 'streaming' | 'completed' | 'error'
     timestamp: number
@@ -64,6 +70,9 @@ function mapServerMessage(item: ChatHistoryMessage): UiMessage | null {
         role: item.role,
         content: item.content,
         citations: item.citations,
+        intent: item.meta_json?.intent,
+        responseMode: item.meta_json?.response_mode,
+        evidenceCount: item.meta_json?.evidence_count,
         requestId: item.request_id,
         status: (item.status as UiMessage['status']) || 'completed',
         timestamp: new Date(item.created_at).getTime(),
@@ -128,6 +137,29 @@ function getDraftStorageKey(userId: string, kbId: string): string {
 }
 
 
+function WelcomeState({ onSelect }: { onSelect: (prompt: string) => void }) {
+    return (
+        <Space direction="vertical" size={16} style={{ width: '100%', alignItems: 'flex-start' }}>
+            <div>
+                <Typography.Title level={4} style={{ marginBottom: 8 }}>
+                    法律咨询工作台
+                </Typography.Title>
+                <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
+                    我会优先结合当前知识库回答法律问题；如果你只是寒暄，或问题信息不足，我会先自然回应并引导你补充案情。
+                </Typography.Paragraph>
+            </div>
+            <Space wrap>
+                {CHAT_EMPTY_SUGGESTIONS.map((prompt) => (
+                    <Button key={prompt} onClick={() => onSelect(prompt)}>
+                        {prompt}
+                    </Button>
+                ))}
+            </Space>
+        </Space>
+    )
+}
+
+
 function ChatWorkspace() {
     const router = useRouter()
     const { user, knowledgeBases, currentKnowledgeBase, currentKnowledgeBaseId, selectKnowledgeBase, logout } = useAppSession()
@@ -150,6 +182,14 @@ function ChatWorkspace() {
             window.localStorage.setItem(getDraftStorageKey(user.user_id, currentKnowledgeBaseId), value)
         },
         [currentKnowledgeBaseId, user?.user_id]
+    )
+
+    const applySuggestedPrompt = useCallback(
+        (prompt: string) => {
+            setInputValue(prompt)
+            persistDraft(prompt)
+        },
+        [persistDraft]
     )
 
     const loadSessionDetail = useCallback(async (sessionId: string) => {
@@ -354,7 +394,15 @@ function ChatWorkspace() {
                                         ...payload.session,
                                         messages: optimisticMessages.map((item) => {
                                             if (item.id === optimisticUserId) return { ...item, id: realUserId }
-                                            if (item.id === optimisticAssistantId) return { ...item, id: realAssistantId }
+                                            if (item.id === optimisticAssistantId) {
+                                                return {
+                                                    ...item,
+                                                    id: realAssistantId,
+                                                    intent: payload.intent,
+                                                    responseMode: payload.response_mode,
+                                                    evidenceCount: payload.evidence_count,
+                                                }
+                                            }
                                             return item
                                         }),
                                         loaded: true,
@@ -370,7 +418,11 @@ function ChatWorkspace() {
                                             ...item,
                                             messages: item.messages.map((msg) =>
                                                 msg.id === realAssistantId || msg.id === optimisticAssistantId
-                                                    ? { ...msg, id: realAssistantId, content: msg.content + token }
+                                                    ? {
+                                                        ...msg,
+                                                        id: realAssistantId,
+                                                        content: msg.content + token,
+                                                    }
                                                     : msg
                                             ),
                                         }
@@ -425,7 +477,15 @@ function ChatWorkspace() {
                             buildFallbackSession(createdSessionId, currentKnowledgeBaseId, currentKnowledgeBase?.name || null, query)
                         const mappedMessages = optimisticMessages.map((item) => {
                             if (item.id === optimisticUserId) return { ...item, id: realUserId }
-                            if (item.id === optimisticAssistantId) return { ...item, id: realAssistantId }
+                            if (item.id === optimisticAssistantId) {
+                                return {
+                                    ...item,
+                                    id: realAssistantId,
+                                    intent: payload.intent,
+                                    responseMode: payload.response_mode,
+                                    evidenceCount: payload.evidence_count,
+                                }
+                            }
                             return item
                         })
                         setSessions((prev) =>
@@ -611,7 +671,7 @@ function ChatWorkspace() {
                                 <Spin size="large" />
                             </div>
                         ) : currentMessages.length === 0 ? (
-                            <Empty description="从当前知识库开始提问" />
+                            <WelcomeState onSelect={applySuggestedPrompt} />
                         ) : (
                             <Space direction="vertical" size={16} style={{ width: '100%' }}>
                                 {sortMessages(currentMessages).map((msg) => (
@@ -628,6 +688,11 @@ function ChatWorkspace() {
                                         {msg.role === 'assistant' ? (
                                             <>
                                                 <div dangerouslySetInnerHTML={{ __html: md.render(msg.content || (msg.status === 'streaming' ? '...' : '')) }} />
+                                                {getResponseModeNotice(msg.responseMode, msg.evidenceCount) ? (
+                                                    <Typography.Text type="secondary" style={{ display: 'block', marginTop: 8 }}>
+                                                        {getResponseModeNotice(msg.responseMode, msg.evidenceCount)}
+                                                    </Typography.Text>
+                                                ) : null}
                                                 {msg.citations?.length ? (
                                                     <Space direction="vertical" size={8} style={{ width: '100%', marginTop: 12 }}>
                                                         {msg.citations.map((citation) => (
@@ -663,7 +728,9 @@ function ChatWorkspace() {
                     <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
                         <Space direction="vertical" size={12} style={{ width: '100%' }}>
                             <Typography.Text type="secondary">
-                                {streaming ? '正在生成回答，暂时不能切换知识库或会话。' : '当前提问会绑定到所选知识库。'}
+                                {streaming
+                                    ? '正在生成回答，暂时不能切换知识库或会话。'
+                                    : '法律问题会优先检索当前知识库；寒暄或信息不足的问题会先直接回应或引导你补充案情。'}
                             </Typography.Text>
                             <TextArea
                                 value={inputValue}

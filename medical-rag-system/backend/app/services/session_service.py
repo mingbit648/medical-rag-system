@@ -135,7 +135,16 @@ class SessionService:
             raise SessionNotFoundError("会话不存在")
         return deleted
 
-    def start_turn(self, *, user_id: str, kb_id: Optional[str], session_id: Optional[str], query: str, request_id: Optional[str] = None) -> TurnStartContext:
+    def start_turn(
+        self,
+        *,
+        user_id: str,
+        kb_id: Optional[str],
+        session_id: Optional[str],
+        query: str,
+        request_id: Optional[str] = None,
+        title_from_query: bool = True,
+    ) -> TurnStartContext:
         now = now_iso()
         normalized_query = query.strip()
         if not normalized_query:
@@ -158,7 +167,7 @@ class SessionService:
                     session_id=session_id,
                     user_id=user_id,
                     kb_id=kb_id,
-                    title=self._derive_title(normalized_query),
+                    title=self._derive_title(normalized_query) if title_from_query else DEFAULT_SESSION_TITLE,
                     created_at=now,
                     updated_at=now,
                     last_active_at=now,
@@ -238,7 +247,7 @@ class SessionService:
                 }
             )
             title = session.get("title") or DEFAULT_SESSION_TITLE
-            if session.get("message_count", 0) == 0 or title == DEFAULT_SESSION_TITLE:
+            if title_from_query and (session.get("message_count", 0) == 0 or title == DEFAULT_SESSION_TITLE):
                 title = self._derive_title(normalized_query)
             updated_session = self.repo._update_session(
                 cur,
@@ -269,6 +278,9 @@ class SessionService:
         answer_md: str,
         citations: List[Dict[str, Any]],
         debug: Optional[Dict[str, Any]] = None,
+        intent: Optional[str] = None,
+        response_mode: Optional[str] = None,
+        evidence_count: Optional[int] = None,
     ) -> Dict[str, Any]:
         now = now_iso()
         with self.repo.transaction() as cur:
@@ -281,6 +293,12 @@ class SessionService:
 
             message_meta = assistant_message.get("meta_json") or {}
             message_meta["citations_count"] = len(citations)
+            if intent:
+                message_meta["intent"] = intent
+            if response_mode:
+                message_meta["response_mode"] = response_mode
+            if evidence_count is not None:
+                message_meta["evidence_count"] = evidence_count
             if debug:
                 message_meta["debug"] = debug
 

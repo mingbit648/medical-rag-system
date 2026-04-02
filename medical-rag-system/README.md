@@ -66,6 +66,13 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 pip install -r requirements-ml.txt
 ```
 
+如需运行后端测试：
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
 ### 2) 前端
 
 ```bash

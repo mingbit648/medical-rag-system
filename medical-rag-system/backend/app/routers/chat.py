@@ -56,6 +56,9 @@ async def _stream_chat_response(
         user_message_id = None
         assistant_message_id = None
         session_payload = None
+        intent = None
+        response_mode = None
+        evidence_count = 0
         answer_chunks: list[str] = []
         turn_completed = False
         try:
@@ -79,6 +82,9 @@ async def _stream_chat_response(
                     user_message_id = item.get("user_message_id")
                     assistant_message_id = item.get("assistant_message_id")
                     session_payload = item.get("session")
+                    intent = item.get("intent")
+                    response_mode = item.get("response_mode")
+                    evidence_count = item.get("evidence_count", 0)
                     yield f"event: metadata\ndata: {json.dumps(jsonable_encoder(item), ensure_ascii=False)}\n\n"
                 elif item_type == "chunk":
                     chunk_text = item.get("content", "")
@@ -90,12 +96,18 @@ async def _stream_chat_response(
                     turn_completed = True
                     session_payload = item.get("session", session_payload)
                     assistant_message_id = item.get("assistant_message_id", assistant_message_id)
+                    intent = item.get("intent", intent)
+                    response_mode = item.get("response_mode", response_mode)
+                    evidence_count = item.get("evidence_count", evidence_count)
 
             done_payload = {
                 "session_id": current_session_id,
                 "user_message_id": user_message_id,
                 "assistant_message_id": assistant_message_id,
                 "citations": citations,
+                "intent": intent,
+                "response_mode": response_mode,
+                "evidence_count": evidence_count,
                 "session": session_payload,
                 "trace_id": trace_id,
             }

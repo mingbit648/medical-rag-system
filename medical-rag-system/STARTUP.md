@@ -146,6 +146,21 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 pip install -r requirements-ml.txt
 ```
 
+如需运行后端测试：
+
+```powershell
+cd C:\Users\lmd16\Desktop\medical-rag-system\medical-rag-system\backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+如需在 Docker 镜像里带上测试依赖，可在构建前设置：
+
+```powershell
+$env:BACKEND_INSTALL_DEV='true'
+docker compose -f medical-rag-system/docker-compose.yml build backend backend-worker
+```
+
 前端：
 
 ```powershell
