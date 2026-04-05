@@ -1,3 +1,4 @@
+import hashlib
 import sys
 import threading
 import unittest
@@ -11,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.core.config import settings
 from app.core.embedder import EmbeddingService, HashEmbeddingProvider
 from app.core.retriever import rerank
-from app.core.text_utils import ChunkRecord
+from app.core.text_utils import ChunkRecord, tokenize
 
 
 class FailingProvider:
@@ -34,6 +35,10 @@ class EmbeddingFallbackTests(unittest.TestCase):
     def test_service_falls_back_to_hash_when_provider_errors(self):
         service = object.__new__(EmbeddingService)
         service._lock = threading.Lock()
+        service._configured_provider = "siliconflow"
+        service._requested_model_name = "fake-model"
+        service._fallback_active = False
+        service._fallback_reason = None
         service._provider = FailingProvider()
 
         matrix = service.embed_texts(["劳动合同", "工资"])
@@ -43,6 +48,35 @@ class EmbeddingFallbackTests(unittest.TestCase):
         self.assertIsInstance(matrix, np.ndarray)
         self.assertEqual(matrix.shape[0], 2)
         self.assertEqual(matrix.shape[1], 256)
+        runtime = service.describe_runtime()
+        self.assertEqual(runtime["configured_provider"], "siliconflow")
+        self.assertEqual(runtime["effective_provider"], "hash")
+        self.assertTrue(runtime["fallback_active"])
+        self.assertIn("remote embedding unavailable", runtime["fallback_reason"])
+
+    def test_hash_provider_uses_stable_sha1_slot_mapping(self):
+        provider = HashEmbeddingProvider(dim=64)
+        text = "劳动合同 工资"
+
+        matrix = provider.embed_texts([text])
+        actual_nonzero_slots = {index for index, value in enumerate(matrix[0].tolist()) if value > 0}
+        expected_slots = {
+            int.from_bytes(hashlib.sha1(token.encode("utf-8")).digest()[:8], "big", signed=False) % 64
+            for token in tokenize(text)
+        }
+
+        self.assertEqual(actual_nonzero_slots, expected_slots)
+
+    def test_runtime_describes_configuration_fallback_when_siliconflow_missing_key(self):
+        with patch.object(settings, "EMBEDDING_PROVIDER", "siliconflow"):
+            with patch.object(settings, "SILICONFLOW_API_KEY", ""):
+                service = EmbeddingService("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+
+        runtime = service.describe_runtime()
+        self.assertEqual(runtime["configured_provider"], "siliconflow")
+        self.assertEqual(runtime["effective_provider"], "hash")
+        self.assertTrue(runtime["fallback_active"])
+        self.assertIn("SILICONFLOW_API_KEY", runtime["fallback_reason"])
 
     def test_heuristic_rerank_skips_remote_and_local_rerankers(self):
         chunk = ChunkRecord(

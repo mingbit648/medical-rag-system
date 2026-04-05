@@ -1,24 +1,31 @@
 import asyncio
 import json
+import logging
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 
 from app.core.rag_engine import get_engine
 from app.dependencies import require_current_user, require_kb_read_access
 from app.models.schemas import (
+    CaseArtifactGenerateRequest,
+    CaseArtifactUpdateRequest,
     CaseProfilePatchRequest,
+    CaseWorkbenchPatchRequest,
     ChatCompletionRequest,
     ChatSessionCreateRequest,
     ChatSessionMessageRequest,
     ChatSessionUpdateRequest,
+    EvidenceMatrixUpdateRequest,
 )
 from app.services import DuplicateRequestError, SessionBusyError, SessionNotFoundError, SessionStateError
 from app.utils.response import make_trace_id, ok
 
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 def _raise_chat_http_error(exc: Exception) -> None:
@@ -51,12 +58,21 @@ async def _stream_chat_response(
 ):
     trace_id = make_trace_id()
     engine = get_engine()
+    logger.info(
+        "chat stream start trace_id=%s request_id=%s session_id=%s kb_id=%s user_id=%s",
+        trace_id,
+        request_payload.request_id,
+        session_id,
+        kb_id,
+        user_id,
+    )
 
     async def event_stream():
         current_session_id = session_id
         user_message_id = None
         assistant_message_id = None
         session_payload = None
+        case_workbench = None
         intent = None
         response_mode = None
         evidence_count = 0
@@ -64,6 +80,15 @@ async def _stream_chat_response(
         case_profile_completeness = None
         missing_case_fields = []
         follow_up_fields = []
+        workflow_stage = None
+        identified_issues = []
+        can_estimate_compensation = False
+        claim_items = []
+        evidence_requirements = []
+        compensation_summary = None
+        evidence_checklist = []
+        action_plan = []
+        consultation_summary = None
         answer_chunks: list[str] = []
         turn_completed = False
         try:
@@ -87,6 +112,7 @@ async def _stream_chat_response(
                     user_message_id = item.get("user_message_id")
                     assistant_message_id = item.get("assistant_message_id")
                     session_payload = item.get("session")
+                    case_workbench = item.get("case_workbench")
                     intent = item.get("intent")
                     response_mode = item.get("response_mode")
                     evidence_count = item.get("evidence_count", 0)
@@ -94,6 +120,15 @@ async def _stream_chat_response(
                     case_profile_completeness = item.get("case_profile_completeness")
                     missing_case_fields = item.get("missing_case_fields", [])
                     follow_up_fields = item.get("follow_up_fields", [])
+                    workflow_stage = item.get("workflow_stage")
+                    identified_issues = item.get("identified_issues", [])
+                    can_estimate_compensation = item.get("can_estimate_compensation", False)
+                    claim_items = item.get("claim_items", [])
+                    evidence_requirements = item.get("evidence_requirements", [])
+                    compensation_summary = item.get("compensation_summary")
+                    evidence_checklist = item.get("evidence_checklist", [])
+                    action_plan = item.get("action_plan", [])
+                    consultation_summary = item.get("consultation_summary")
                     yield f"event: metadata\ndata: {json.dumps(jsonable_encoder(item), ensure_ascii=False)}\n\n"
                 elif item_type == "chunk":
                     chunk_text = item.get("content", "")
@@ -104,6 +139,7 @@ async def _stream_chat_response(
                 elif item_type == "completed":
                     turn_completed = True
                     session_payload = item.get("session", session_payload)
+                    case_workbench = item.get("case_workbench", case_workbench)
                     assistant_message_id = item.get("assistant_message_id", assistant_message_id)
                     intent = item.get("intent", intent)
                     response_mode = item.get("response_mode", response_mode)
@@ -112,6 +148,15 @@ async def _stream_chat_response(
                     case_profile_completeness = item.get("case_profile_completeness", case_profile_completeness)
                     missing_case_fields = item.get("missing_case_fields", missing_case_fields)
                     follow_up_fields = item.get("follow_up_fields", follow_up_fields)
+                    workflow_stage = item.get("workflow_stage", workflow_stage)
+                    identified_issues = item.get("identified_issues", identified_issues)
+                    can_estimate_compensation = item.get("can_estimate_compensation", can_estimate_compensation)
+                    claim_items = item.get("claim_items", claim_items)
+                    evidence_requirements = item.get("evidence_requirements", evidence_requirements)
+                    compensation_summary = item.get("compensation_summary", compensation_summary)
+                    evidence_checklist = item.get("evidence_checklist", evidence_checklist)
+                    action_plan = item.get("action_plan", action_plan)
+                    consultation_summary = item.get("consultation_summary", consultation_summary)
 
             done_payload = {
                 "session_id": current_session_id,
@@ -125,9 +170,28 @@ async def _stream_chat_response(
                 "case_profile_completeness": case_profile_completeness,
                 "missing_case_fields": missing_case_fields,
                 "follow_up_fields": follow_up_fields,
+                "workflow_stage": workflow_stage,
+                "identified_issues": identified_issues,
+                "can_estimate_compensation": can_estimate_compensation,
+                "claim_items": claim_items,
+                "evidence_requirements": evidence_requirements,
+                "compensation_summary": compensation_summary,
+                "evidence_checklist": evidence_checklist,
+                "action_plan": action_plan,
+                "consultation_summary": consultation_summary,
                 "session": session_payload,
+                "case_workbench": case_workbench,
                 "trace_id": trace_id,
             }
+            logger.info(
+                "chat stream done trace_id=%s request_id=%s session_id=%s kb_id=%s user_id=%s workflow_stage=%s",
+                trace_id,
+                request_payload.request_id,
+                current_session_id,
+                kb_id,
+                user_id,
+                workflow_stage,
+            )
             yield f"event: done\ndata: {json.dumps(jsonable_encoder(done_payload), ensure_ascii=False)}\n\n"
         except Exception as exc:
             if current_session_id and assistant_message_id and not turn_completed:
@@ -140,6 +204,14 @@ async def _stream_chat_response(
                     )
                 except Exception:
                     pass
+            logger.exception(
+                "chat stream error trace_id=%s request_id=%s session_id=%s kb_id=%s user_id=%s",
+                trace_id,
+                request_payload.request_id,
+                current_session_id,
+                kb_id,
+                user_id,
+            )
             err = {"message": str(exc), "trace_id": trace_id}
             yield f"event: error\ndata: {json.dumps(err, ensure_ascii=False)}\n\n"
 
@@ -246,6 +318,112 @@ async def update_case_profile(session_id: str, payload: CaseProfilePatchRequest,
         _raise_chat_http_error(exc)
 
 
+@router.get("/sessions/{session_id}/case-workbench")
+async def get_case_workbench(session_id: str, user=Depends(require_current_user)):
+    trace_id = make_trace_id()
+    try:
+        result = get_engine().get_case_workbench(user_id=user["user_id"], session_id=session_id)
+        return ok(result, trace_id=trace_id)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
+@router.patch("/sessions/{session_id}/case-workbench")
+async def update_case_workbench(session_id: str, payload: CaseWorkbenchPatchRequest, user=Depends(require_current_user)):
+    trace_id = make_trace_id()
+    try:
+        result = get_engine().update_case_workbench(
+            user_id=user["user_id"],
+            session_id=session_id,
+            payload=payload.model_dump(exclude_none=True, exclude_unset=True),
+        )
+        return ok(result, trace_id=trace_id)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
+@router.put("/sessions/{session_id}/evidence-matrix")
+async def update_evidence_matrix(session_id: str, payload: EvidenceMatrixUpdateRequest, user=Depends(require_current_user)):
+    trace_id = make_trace_id()
+    try:
+        result = get_engine().update_evidence_matrix(
+            user_id=user["user_id"],
+            session_id=session_id,
+            items=[item.model_dump(exclude_none=True, exclude_unset=True) for item in payload.items],
+        )
+        return ok(result, trace_id=trace_id)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
+@router.post("/sessions/{session_id}/artifacts:generate")
+async def generate_case_artifact(session_id: str, payload: CaseArtifactGenerateRequest, user=Depends(require_current_user)):
+    trace_id = make_trace_id()
+    try:
+        result = get_engine().generate_case_artifact(
+            user_id=user["user_id"],
+            session_id=session_id,
+            artifact_type=payload.artifact_type,
+            regenerate_from_version=payload.regenerate_from_version,
+        )
+        return ok(result, trace_id=trace_id)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
+@router.get("/sessions/{session_id}/artifacts/{artifact_id}")
+async def get_case_artifact(session_id: str, artifact_id: str, user=Depends(require_current_user)):
+    trace_id = make_trace_id()
+    try:
+        result = get_engine().get_case_artifact(
+            user_id=user["user_id"],
+            session_id=session_id,
+            artifact_id=artifact_id,
+        )
+        return ok(result, trace_id=trace_id)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
+@router.patch("/sessions/{session_id}/artifacts/{artifact_id}")
+async def update_case_artifact(
+    session_id: str,
+    artifact_id: str,
+    payload: CaseArtifactUpdateRequest,
+    user=Depends(require_current_user),
+):
+    trace_id = make_trace_id()
+    try:
+        result = get_engine().update_case_artifact(
+            user_id=user["user_id"],
+            session_id=session_id,
+            artifact_id=artifact_id,
+            payload=payload.model_dump(exclude_none=True, exclude_unset=True),
+        )
+        return ok(result, trace_id=trace_id)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
+@router.get("/sessions/{session_id}/artifacts/{artifact_id}/export")
+async def export_case_artifact(session_id: str, artifact_id: str, format: str = "txt", user=Depends(require_current_user)):
+    try:
+        result = get_engine().export_case_artifact(
+            user_id=user["user_id"],
+            session_id=session_id,
+            artifact_id=artifact_id,
+            export_format=format,
+        )
+        file_name = str(result["file_name"])
+        quoted_name = quote(file_name)
+        headers = {
+            "Content-Disposition": f"attachment; filename=\"artifact\"; filename*=UTF-8''{quoted_name}",
+        }
+        return Response(content=result["content_bytes"], media_type=result["media_type"], headers=headers)
+    except Exception as exc:
+        _raise_chat_http_error(exc)
+
+
 @router.delete("/sessions/{session_id}")
 async def delete_session(session_id: str, user=Depends(require_current_user)):
     trace_id = make_trace_id()
@@ -260,6 +438,14 @@ async def delete_session(session_id: str, user=Depends(require_current_user)):
 async def create_session_message(session_id: str, payload: ChatSessionMessageRequest, user=Depends(require_current_user)):
     trace_id = make_trace_id()
     try:
+        logger.info(
+            "chat message start trace_id=%s request_id=%s session_id=%s kb_id=%s user_id=%s",
+            trace_id,
+            payload.request_id,
+            session_id,
+            None,
+            user["user_id"],
+        )
         result = get_engine().chat(
             user_id=user["user_id"],
             session_id=session_id,
@@ -270,6 +456,14 @@ async def create_session_message(session_id: str, payload: ChatSessionMessageReq
             fusion=payload.fusion.model_dump(),
             rerank=payload.rerank.model_dump(),
             llm=payload.llm.model_dump(),
+        )
+        logger.info(
+            "chat message done trace_id=%s request_id=%s session_id=%s user_id=%s workflow_stage=%s",
+            trace_id,
+            payload.request_id,
+            result.get("session_id", session_id),
+            user["user_id"],
+            result.get("workflow_stage"),
         )
         return ok(result, trace_id=trace_id)
     except Exception as exc:
@@ -290,6 +484,14 @@ async def chat_completions(payload: ChatCompletionRequest, user=Depends(require_
     try:
         if effective_kb_id:
             require_kb_read_access(user, effective_kb_id)
+        logger.info(
+            "chat completion start trace_id=%s request_id=%s session_id=%s kb_id=%s user_id=%s",
+            trace_id,
+            payload.request_id,
+            payload.session_id,
+            effective_kb_id,
+            user["user_id"],
+        )
         result = get_engine().chat(
             user_id=user["user_id"],
             session_id=payload.session_id,
@@ -300,6 +502,15 @@ async def chat_completions(payload: ChatCompletionRequest, user=Depends(require_
             fusion=payload.fusion.model_dump(),
             rerank=payload.rerank.model_dump(),
             llm=payload.llm.model_dump(),
+        )
+        logger.info(
+            "chat completion done trace_id=%s request_id=%s session_id=%s kb_id=%s user_id=%s workflow_stage=%s",
+            trace_id,
+            payload.request_id,
+            result.get("session_id", payload.session_id),
+            effective_kb_id,
+            user["user_id"],
+            result.get("workflow_stage"),
         )
         return ok(result, trace_id=trace_id)
     except Exception as exc:

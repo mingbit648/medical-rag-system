@@ -1,6 +1,8 @@
 import {
     ALL_DOCUMENT_CATEGORY,
     UNCATEGORIZED_DOCUMENT_CATEGORY,
+    LABOR_DOCUMENT_CATEGORY_PRESETS,
+    buildCategoryDraftOptions,
     buildDocumentCategoryOptions,
     filterDocumentsByCategory,
     getDocumentCategoryLabel,
@@ -48,5 +50,12 @@ describe('knowledge category helpers', () => {
         expect(getDocumentCategoryLabel('劳动争议')).toBe('劳动争议')
         expect(getDocumentCategoryLabel('   ')).toBe('未分类')
         expect(getDocumentCategoryLabel(undefined)).toBe('未分类')
+    })
+    test('buildCategoryDraftOptions merges labor presets with existing categories and custom search', () => {
+        const options = buildCategoryDraftOptions(docs, '仲裁策略')
+
+        expect(options[0]).toEqual({ label: '新建类别：仲裁策略', value: '仲裁策略' })
+        expect(options).toEqual(expect.arrayContaining(LABOR_DOCUMENT_CATEGORY_PRESETS.map((item) => ({ label: item, value: item }))))
+        expect(options).toEqual(expect.arrayContaining([{ label: '劳动争议', value: '劳动争议' }]))
     })
 })

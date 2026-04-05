@@ -22,3 +22,16 @@ medical-rag-system/.agents/
 medical-rag-system/recent_changes.patch
 medical-rag-system/backend/tests/tmp*/
 /222226201150_李明道_开题报告.docx
+.tmp/
+medical-rag-system/.tmp/
+medical-rag-system/.cookies.txt
+medical-rag-system/.local-pgdata/
+medical-rag-system/frontend/.tmp-dev-*.out
+medical-rag-system/frontend/.tmp-dev-*.err
+medical-rag-system/frontend/.tmp-next-dev-*.out
+medical-rag-system/frontend/.tmp-next-dev-*.err
+medical-rag-system/frontend/build_log.txt
+medical-rag-system/frontend/build.out.txt
+medical-rag-system/frontend/ts_errors.txt
+medical-rag-system/frontend/playwright-report/
+medical-rag-system/frontend/test-results/

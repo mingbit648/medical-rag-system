@@ -8,7 +8,7 @@ from app.core.chunker import CHUNK_STRATEGY_VERSION, chunk_text
 
 
 class SemanticChunkerTests(unittest.TestCase):
-    def test_law_chunking_uses_article_units_and_stable_ids(self):
+    def test_law_chunking_uses_article_units_and_doc_scoped_ids(self):
         text = "\n".join(
             [
                 "中华人民共和国劳动法",
@@ -21,8 +21,10 @@ class SemanticChunkerTests(unittest.TestCase):
 
         first = chunk_text(text, 120, 20, "doc_random_a", doc_type="docx", document_meta=meta)
         second = chunk_text(text, 120, 20, "doc_random_b", doc_type="docx", document_meta=meta)
+        repeated = chunk_text(text, 120, 20, "doc_random_a", doc_type="docx", document_meta=meta)
 
-        self.assertEqual([item["chunk_id"] for item in first], [item["chunk_id"] for item in second])
+        self.assertNotEqual([item["chunk_id"] for item in first], [item["chunk_id"] for item in second])
+        self.assertEqual([item["chunk_id"] for item in first], [item["chunk_id"] for item in repeated])
         self.assertEqual(first[0]["article_no"], "第一条")
         self.assertEqual(first[0]["locator_json"]["unit_kind"], "article")
         self.assertEqual(first[0]["locator_json"]["title_path"], ["第一章 总则"])
@@ -58,6 +60,35 @@ class SemanticChunkerTests(unittest.TestCase):
             {row["locator_json"]["window_count"] for row in first_article_rows},
             {len(first_article_rows)},
         )
+
+    def test_clause_and_item_metadata_survive_window_split(self):
+        text = "\n".join(
+            [
+                "中华人民共和国劳动合同法",
+                "第一章 总则",
+                "第一条 "
+                + "第一款 用人单位应当依法建立用工管理制度。" * 4
+                + "第二款 劳动者依法享有获得劳动报酬的权利。"
+                + "（一）按时支付工资。"
+                + "（二）依法缴纳社保。"
+                + "第三款 发生争议时，可以申请调解仲裁。" * 2,
+                "第二条 法律另有规定的，依照其规定。",
+            ]
+        )
+
+        rows = chunk_text(
+            text,
+            80,
+            10,
+            "doc_clause_item",
+            doc_type="docx",
+            document_meta={"source_fingerprint": "fingerprint_003", "title": "中华人民共和国劳动合同法"},
+        )
+
+        second_clause_rows = [row for row in rows if row["locator_json"].get("clause_no") == "第二款"]
+        self.assertTrue(second_clause_rows)
+        self.assertTrue(any(row["locator_json"].get("item_no") == "（一）" for row in second_clause_rows))
+        self.assertTrue(all(row["locator_json"].get("semantic_unit_id") == "article::第一条" for row in second_clause_rows))
 
     def test_non_law_text_falls_back_to_generic_chunking(self):
         rows = chunk_text(

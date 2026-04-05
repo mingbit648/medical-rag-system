@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.rag_engine import get_engine
-from app.dependencies import require_admin, require_kb_read_access
+from app.dependencies import require_current_user, require_kb_read_access
 from app.models.schemas import ExperimentRunRequest
+from app.utils.audit import audit_event
 from app.utils.response import make_trace_id, ok
 
 
@@ -10,7 +11,7 @@ router = APIRouter()
 
 
 @router.post("/run")
-async def run_experiment(payload: ExperimentRunRequest, user=Depends(require_admin)):
+async def run_experiment(payload: ExperimentRunRequest, user=Depends(require_current_user)):
     trace_id = make_trace_id()
     require_kb_read_access(user, payload.kb_id)
     try:
@@ -22,13 +23,21 @@ async def run_experiment(payload: ExperimentRunRequest, user=Depends(require_adm
             fusion=payload.fusion.model_dump(),
             rerank=payload.rerank.model_dump(),
         )
+        audit_event(
+            "experiment.run",
+            user=user,
+            trace_id=trace_id,
+            resource_type="knowledge_base",
+            resource_id=payload.kb_id,
+            details={"run_id": result.get("run_id"), "dataset_size": len(payload.dataset)},
+        )
         return ok(result, trace_id=trace_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/runs/{run_id}")
-async def get_run(run_id: str, kb_id: str, user=Depends(require_admin)):
+async def get_run(run_id: str, kb_id: str, user=Depends(require_current_user)):
     trace_id = make_trace_id()
     require_kb_read_access(user, kb_id)
     try:
@@ -38,7 +47,7 @@ async def get_run(run_id: str, kb_id: str, user=Depends(require_admin)):
 
 
 @router.get("/runs")
-async def list_runs(kb_id: str, limit: int = 20, user=Depends(require_admin)):
+async def list_runs(kb_id: str, limit: int = 20, user=Depends(require_current_user)):
     trace_id = make_trace_id()
     if limit <= 0 or limit > 200:
         raise HTTPException(status_code=400, detail="limit 必须在 1~200 之间")

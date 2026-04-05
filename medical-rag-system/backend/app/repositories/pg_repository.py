@@ -186,6 +186,58 @@ class PgRepository:
                 )
                 """
             )
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS case_records (
+                    case_id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL UNIQUE REFERENCES sessions(session_id) ON DELETE CASCADE,
+                    user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+                    kb_id TEXT NOT NULL REFERENCES knowledge_bases(kb_id) ON DELETE RESTRICT,
+                    case_profile_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    workflow_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    claims_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+                    summary_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS case_evidence_items (
+                    evidence_item_id TEXT PRIMARY KEY,
+                    case_id TEXT NOT NULL REFERENCES case_records(case_id) ON DELETE CASCADE,
+                    issue_code TEXT,
+                    title TEXT NOT NULL,
+                    purpose TEXT,
+                    status TEXT NOT NULL DEFAULT 'missing',
+                    priority TEXT NOT NULL DEFAULT 'medium',
+                    source_hint TEXT,
+                    note TEXT,
+                    sort_order INTEGER NOT NULL DEFAULT 0,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    meta_json JSONB NOT NULL DEFAULT '{}'::jsonb
+                )
+                """
+            )
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS case_artifacts (
+                    artifact_id TEXT PRIMARY KEY,
+                    case_id TEXT NOT NULL REFERENCES case_records(case_id) ON DELETE CASCADE,
+                    artifact_type TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'generated',
+                    version INTEGER NOT NULL DEFAULT 1,
+                    source_artifact_id TEXT REFERENCES case_artifacts(artifact_id) ON DELETE SET NULL,
+                    content_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    created_by TEXT REFERENCES users(user_id) ON DELETE SET NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
 
             cur.execute(
                 """
@@ -295,6 +347,11 @@ class PgRepository:
             cur.execute("CREATE INDEX IF NOT EXISTS idx_sessions_kb_id ON sessions(kb_id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_sessions_status_updated_at ON sessions(status, updated_at DESC)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_session_snapshots_session_to_seq ON session_context_snapshots(session_id, to_seq DESC)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_case_records_session_id ON case_records(session_id)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_case_records_user_updated_at ON case_records(user_id, updated_at DESC)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_case_records_kb_id ON case_records(kb_id)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_case_evidence_case_sort ON case_evidence_items(case_id, sort_order ASC)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_case_artifacts_case_created_at ON case_artifacts(case_id, created_at DESC)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_citations_chunk_id ON citations(chunk_id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_citations_doc_id ON citations(doc_id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_citations_message_id ON citations(message_id)")
@@ -327,6 +384,12 @@ class PgRepository:
                 CREATE UNIQUE INDEX IF NOT EXISTS uidx_index_jobs_doc_active
                 ON index_jobs(doc_id)
                 WHERE status IN ('queued', 'running')
+                """
+            )
+            cur.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS uidx_case_artifacts_case_type_version
+                ON case_artifacts(case_id, artifact_type, version)
                 """
             )
             cur.execute(
@@ -459,6 +522,24 @@ class PgRepository:
     @classmethod
     def _index_job_row_to_dict(cls, row: Dict[str, Any]) -> Dict[str, Any]:
         row["payload"] = cls._load_json(row.get("payload_json"), {})
+        return row
+
+    @classmethod
+    def _case_record_row_to_dict(cls, row: Dict[str, Any]) -> Dict[str, Any]:
+        row["case_profile_json"] = cls._load_json(row.get("case_profile_json"), {})
+        row["workflow_json"] = cls._load_json(row.get("workflow_json"), {})
+        row["claims_json"] = cls._load_json(row.get("claims_json"), [])
+        row["summary_json"] = cls._load_json(row.get("summary_json"), {})
+        return row
+
+    @classmethod
+    def _case_evidence_row_to_dict(cls, row: Dict[str, Any]) -> Dict[str, Any]:
+        row["meta_json"] = cls._load_json(row.get("meta_json"), {})
+        return row
+
+    @classmethod
+    def _case_artifact_row_to_dict(cls, row: Dict[str, Any]) -> Dict[str, Any]:
+        row["content_json"] = cls._load_json(row.get("content_json"), {})
         return row
 
     def upsert_document(self, payload: Dict[str, Any]) -> None:
@@ -1914,6 +1995,289 @@ class PgRepository:
         if not row:
             return None
         return self._session_row_to_dict(dict(row))
+
+    def _get_case_record_by_session(
+        self,
+        cur,
+        *,
+        session_id: str,
+        user_id: Optional[str] = None,
+        for_update: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        sql = """
+            SELECT *
+            FROM case_records
+            WHERE session_id = %s
+        """
+        params: List[Any] = [session_id]
+        if user_id is not None:
+            sql += " AND user_id = %s"
+            params.append(user_id)
+        if for_update:
+            sql += " FOR UPDATE"
+        cur.execute(sql, params)
+        row = cur.fetchone()
+        if not row:
+            return None
+        return self._case_record_row_to_dict(dict(row))
+
+    def _upsert_case_record(
+        self,
+        cur,
+        *,
+        case_id: str,
+        session_id: str,
+        user_id: str,
+        kb_id: str,
+        case_profile_json: Dict[str, Any],
+        workflow_json: Dict[str, Any],
+        claims_json: List[Dict[str, Any]],
+        summary_json: Dict[str, Any],
+        created_at: str,
+        updated_at: str,
+    ) -> Dict[str, Any]:
+        cur.execute(
+            """
+            INSERT INTO case_records(
+                case_id, session_id, user_id, kb_id, case_profile_json, workflow_json, claims_json, summary_json, created_at, updated_at
+            )
+            VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT(session_id) DO UPDATE SET
+                user_id = EXCLUDED.user_id,
+                kb_id = EXCLUDED.kb_id,
+                case_profile_json = EXCLUDED.case_profile_json,
+                workflow_json = EXCLUDED.workflow_json,
+                claims_json = EXCLUDED.claims_json,
+                summary_json = EXCLUDED.summary_json,
+                updated_at = EXCLUDED.updated_at
+            RETURNING *
+            """,
+            (
+                case_id,
+                session_id,
+                user_id,
+                kb_id,
+                json.dumps(case_profile_json or {}, ensure_ascii=False),
+                json.dumps(workflow_json or {}, ensure_ascii=False),
+                json.dumps(claims_json or [], ensure_ascii=False),
+                json.dumps(summary_json or {}, ensure_ascii=False),
+                created_at,
+                updated_at,
+            ),
+        )
+        row = cur.fetchone()
+        return self._case_record_row_to_dict(dict(row))
+
+    def _list_case_evidence_items(self, cur, *, case_id: str) -> List[Dict[str, Any]]:
+        cur.execute(
+            """
+            SELECT *
+            FROM case_evidence_items
+            WHERE case_id = %s
+            ORDER BY sort_order ASC, created_at ASC
+            """,
+            (case_id,),
+        )
+        return [self._case_evidence_row_to_dict(dict(row)) for row in cur.fetchall()]
+
+    def _replace_case_evidence_items(
+        self,
+        cur,
+        *,
+        case_id: str,
+        items: Sequence[Dict[str, Any]],
+        now_value: str,
+    ) -> List[Dict[str, Any]]:
+        cur.execute("DELETE FROM case_evidence_items WHERE case_id = %s", (case_id,))
+        if items:
+            psycopg2.extras.execute_values(
+                cur,
+                """
+                INSERT INTO case_evidence_items(
+                    evidence_item_id, case_id, issue_code, title, purpose, status, priority,
+                    source_hint, note, sort_order, created_at, updated_at, meta_json
+                )
+                VALUES %s
+                """,
+                [
+                    (
+                        item["evidence_item_id"],
+                        case_id,
+                        item.get("issue_code"),
+                        item.get("title"),
+                        item.get("purpose"),
+                        item.get("status"),
+                        item.get("priority"),
+                        item.get("source_hint"),
+                        item.get("note"),
+                        item.get("sort_order", index),
+                        item.get("created_at") or now_value,
+                        now_value,
+                        json.dumps(item.get("meta_json") or {}, ensure_ascii=False),
+                    )
+                    for index, item in enumerate(items)
+                ],
+            )
+        return self._list_case_evidence_items(cur, case_id=case_id)
+
+    def _get_next_case_artifact_version(self, cur, *, case_id: str, artifact_type: str) -> int:
+        cur.execute(
+            """
+            SELECT COALESCE(MAX(version), 0) AS max_version
+            FROM case_artifacts
+            WHERE case_id = %s AND artifact_type = %s
+            """,
+            (case_id, artifact_type),
+        )
+        row = cur.fetchone() or {}
+        return int((row.get("max_version") or 0) + 1)
+
+    def _list_case_artifacts(self, cur, *, case_id: str) -> List[Dict[str, Any]]:
+        cur.execute(
+            """
+            SELECT *
+            FROM case_artifacts
+            WHERE case_id = %s
+            ORDER BY created_at DESC, version DESC
+            """,
+            (case_id,),
+        )
+        return [self._case_artifact_row_to_dict(dict(row)) for row in cur.fetchall()]
+
+    def _get_case_artifact(
+        self,
+        cur,
+        *,
+        artifact_id: str,
+        case_id: Optional[str] = None,
+        for_update: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        sql = """
+            SELECT *
+            FROM case_artifacts
+            WHERE artifact_id = %s
+        """
+        params: List[Any] = [artifact_id]
+        if case_id is not None:
+            sql += " AND case_id = %s"
+            params.append(case_id)
+        if for_update:
+            sql += " FOR UPDATE"
+        cur.execute(sql, params)
+        row = cur.fetchone()
+        if not row:
+            return None
+        return self._case_artifact_row_to_dict(dict(row))
+
+    def _get_case_artifact_by_version(
+        self,
+        cur,
+        *,
+        case_id: str,
+        artifact_type: str,
+        version: int,
+    ) -> Optional[Dict[str, Any]]:
+        cur.execute(
+            """
+            SELECT *
+            FROM case_artifacts
+            WHERE case_id = %s
+              AND artifact_type = %s
+              AND version = %s
+            LIMIT 1
+            """,
+            (case_id, artifact_type, version),
+        )
+        row = cur.fetchone()
+        if not row:
+            return None
+        return self._case_artifact_row_to_dict(dict(row))
+
+    def _insert_case_artifact(
+        self,
+        cur,
+        *,
+        artifact_id: str,
+        case_id: str,
+        artifact_type: str,
+        title: str,
+        status: str,
+        version: int,
+        source_artifact_id: Optional[str],
+        content_json: Dict[str, Any],
+        created_by: Optional[str],
+        created_at: str,
+        updated_at: str,
+    ) -> Dict[str, Any]:
+        cur.execute(
+            """
+            INSERT INTO case_artifacts(
+                artifact_id, case_id, artifact_type, title, status, version, source_artifact_id,
+                content_json, created_by, created_at, updated_at
+            )
+            VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING *
+            """,
+            (
+                artifact_id,
+                case_id,
+                artifact_type,
+                title,
+                status,
+                version,
+                source_artifact_id,
+                json.dumps(content_json or {}, ensure_ascii=False),
+                created_by,
+                created_at,
+                updated_at,
+            ),
+        )
+        row = cur.fetchone()
+        return self._case_artifact_row_to_dict(dict(row))
+
+    def _update_case_artifact(
+        self,
+        cur,
+        *,
+        artifact_id: str,
+        title: Optional[str] = None,
+        status: Optional[str] = None,
+        content_json: Optional[Dict[str, Any]] = None,
+        updated_at: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        fields: List[str] = []
+        params: List[Any] = []
+
+        if title is not None:
+            fields.append("title = %s")
+            params.append(title)
+        if status is not None:
+            fields.append("status = %s")
+            params.append(status)
+        if content_json is not None:
+            fields.append("content_json = %s")
+            params.append(json.dumps(content_json, ensure_ascii=False))
+        if updated_at is not None:
+            fields.append("updated_at = %s")
+            params.append(updated_at)
+
+        if not fields:
+            return self._get_case_artifact(cur, artifact_id=artifact_id)
+
+        params.append(artifact_id)
+        cur.execute(
+            f"""
+            UPDATE case_artifacts
+            SET {", ".join(fields)}
+            WHERE artifact_id = %s
+            RETURNING *
+            """,
+            params,
+        )
+        row = cur.fetchone()
+        if not row:
+            return None
+        return self._case_artifact_row_to_dict(dict(row))
 
     def append_message(
         self,

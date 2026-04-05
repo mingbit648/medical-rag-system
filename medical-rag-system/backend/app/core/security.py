@@ -49,4 +49,9 @@ def auth_cookie_secure() -> bool:
     raw = settings.AUTH_COOKIE_SECURE
     if isinstance(raw, bool):
         return raw
-    return str(raw).strip().lower() in {"1", "true", "yes", "on"}
+    normalized = str(raw).strip().lower()
+    if normalized in {"1", "true", "yes", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    return (settings.ENVIRONMENT or "").strip().lower() not in {"development", "dev", "local", "test", "testing"}

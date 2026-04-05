@@ -5,6 +5,41 @@
 # 如需启用真实 embedding / Cross-Encoder，可将 BACKEND_INSTALL_ML=true
 # ============================================================
 
+x-backend-common: &backend-common
+  build:
+    context: ./backend
+    dockerfile: dockerfile
+    args:
+      INSTALL_DEV: ${BACKEND_INSTALL_DEV:-false}
+      INSTALL_ML: ${BACKEND_INSTALL_ML:-false}
+  environment: &backend-env
+    TZ: Asia/Shanghai
+    DEBUG: "false"
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres123}@postgres:5432/${POSTGRES_DB:-legal_rag}
+    VECTOR_DB_BACKEND: ${VECTOR_DB_BACKEND:-memory}
+    CHROMA_PERSIST_DIR: /app/data/chroma
+    BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
+    BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    BOOTSTRAP_ADMIN_DISPLAY_NAME: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:-系统管理员}
+    AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-auto}
+    DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+    SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
+    SILICONFLOW_BASE_URL: ${SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
+    SILICONFLOW_EMBED_MODEL: ${SILICONFLOW_EMBED_MODEL:-BAAI/bge-large-zh-v1.5}
+    SILICONFLOW_RERANK_MODEL: ${SILICONFLOW_RERANK_MODEL:-BAAI/bge-reranker-v2-m3}
+    EMBEDDING_PROVIDER: ${BACKEND_EMBEDDING_PROVIDER:-hash}
+    RERANK_PROVIDER: ${BACKEND_RERANK_PROVIDER:-heuristic}
+  volumes:
+    - ./backend/data:/app/data
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks:
+    - rag_network
+  restart: unless-stopped
+
 services:
   postgres:
     image: postgres:15-alpine
@@ -28,82 +63,20 @@ services:
     restart: unless-stopped
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: dockerfile
-      args:
-        INSTALL_DEV: ${BACKEND_INSTALL_DEV:-false}
-        INSTALL_ML: ${BACKEND_INSTALL_ML:-false}
+    <<: *backend-common
     container_name: legal-rag-backend
     ports:
       - "8001:8000"
-    environment:
-      TZ: Asia/Shanghai
-      DEBUG: "false"
-      ENVIRONMENT: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres123}@postgres:5432/${POSTGRES_DB:-legal_rag}
-      VECTOR_DB_BACKEND: ${VECTOR_DB_BACKEND:-memory}
-      CHROMA_PERSIST_DIR: /app/data/chroma
-      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-Admin123456!}
-      BOOTSTRAP_ADMIN_DISPLAY_NAME: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:-系统管理员}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
-      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
-      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
-      SILICONFLOW_BASE_URL: ${SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
-      SILICONFLOW_EMBED_MODEL: ${SILICONFLOW_EMBED_MODEL:-BAAI/bge-large-zh-v1.5}
-      SILICONFLOW_RERANK_MODEL: ${SILICONFLOW_RERANK_MODEL:-BAAI/bge-reranker-v2-m3}
-      EMBEDDING_PROVIDER: ${BACKEND_EMBEDDING_PROVIDER:-hash}
-      RERANK_PROVIDER: ${BACKEND_RERANK_PROVIDER:-heuristic}
-    volumes:
-      - ./backend/data:/app/data
-    depends_on:
-      postgres:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
       timeout: 5s
       retries: 12
-    networks:
-      - rag_network
-    restart: unless-stopped
 
   backend-worker:
-    build:
-      context: ./backend
-      dockerfile: dockerfile
-      args:
-        INSTALL_DEV: ${BACKEND_INSTALL_DEV:-false}
-        INSTALL_ML: ${BACKEND_INSTALL_ML:-false}
+    <<: *backend-common
     container_name: legal-rag-backend-worker
     command: ["python", "-m", "app.workers.index_worker"]
-    environment:
-      TZ: Asia/Shanghai
-      DEBUG: "false"
-      ENVIRONMENT: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres123}@postgres:5432/${POSTGRES_DB:-legal_rag}
-      VECTOR_DB_BACKEND: ${VECTOR_DB_BACKEND:-memory}
-      CHROMA_PERSIST_DIR: /app/data/chroma
-      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-Admin123456!}
-      BOOTSTRAP_ADMIN_DISPLAY_NAME: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:-系统管理员}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
-      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
-      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
-      SILICONFLOW_BASE_URL: ${SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
-      SILICONFLOW_EMBED_MODEL: ${SILICONFLOW_EMBED_MODEL:-BAAI/bge-large-zh-v1.5}
-      SILICONFLOW_RERANK_MODEL: ${SILICONFLOW_RERANK_MODEL:-BAAI/bge-reranker-v2-m3}
-      EMBEDDING_PROVIDER: ${BACKEND_EMBEDDING_PROVIDER:-hash}
-      RERANK_PROVIDER: ${BACKEND_RERANK_PROVIDER:-heuristic}
-    volumes:
-      - ./backend/data:/app/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - rag_network
-    restart: unless-stopped
 
   frontend:
     build:

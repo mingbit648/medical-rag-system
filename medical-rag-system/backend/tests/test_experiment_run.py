@@ -80,7 +80,22 @@ class ExperimentRunTests(unittest.TestCase):
         service.vector_enabled = True
         service.bm25_index = object()
         service.bm25_chunk_ids = ["chk_bm", "chk_vec"]
-        service.embedding_service = type("Embedding", (), {"name": "hash-256"})()
+        service.embedding_service = type(
+            "Embedding",
+            (),
+            {
+                "name": "hash-256",
+                "describe_runtime": lambda self: {
+                    "configured_provider": "hash",
+                    "configured_model": "hash",
+                    "effective_provider": "hash",
+                    "effective_model": "hash-256",
+                    "service_name": "hash-256",
+                    "fallback_active": False,
+                    "fallback_reason": None,
+                },
+            },
+        )()
         service.vector_chunk_ids = ["chk_vec", "chk_bm"]
         service.vector_matrix = np.ones((2, 1), dtype=np.float32)
         service.vector_chunk_index = {"chk_vec": 0, "chk_bm": 1}
@@ -137,18 +152,37 @@ class ExperimentRunTests(unittest.TestCase):
         )
 
         self.assertEqual(result["config"]["dataset_version"], "dataset_v_test")
+        self.assertEqual(result["config"]["evaluation_schema_version"], "retrieval_benchmark_v2")
+        self.assertEqual(result["config"]["chunk_strategy_version"], "law_structured_v1")
         self.assertIn("groups", result["metrics"])
         self.assertEqual(
             sorted(result["metrics"]["groups"].keys()),
             ["bm25_only", "hybrid_no_rerank", "hybrid_rerank", "vector_only"],
         )
+        self.assertEqual(result["schema_version"], "retrieval_benchmark_v2")
         self.assertEqual(result["metrics"]["baseline"], result["metrics"]["groups"]["vector_only"])
         self.assertEqual(result["metrics"]["improved"], result["metrics"]["groups"]["hybrid_rerank"])
         self.assertEqual(result["metrics"]["groups"]["hybrid_rerank"]["mrr"], 1.0)
+        self.assertEqual(result["metrics"]["groups"]["hybrid_rerank"]["top1_hit"], 1.0)
         self.assertAlmostEqual(result["metrics"]["groups"]["bm25_only"]["mrr"], 0.5, places=4)
+        self.assertEqual(result["metrics"]["groups"]["hybrid_rerank"]["exact_chunk_hit@5"], 1.0)
+        self.assertEqual(result["metrics"]["groups"]["hybrid_rerank"]["exact_chunk_top1_hit"], 1.0)
+        self.assertEqual(result["metrics"]["groups"]["hybrid_rerank"]["exact_chunk_labeled_cases"], 1)
         self.assertIsNotNone(service.repo.saved_run)
         self.assertEqual(service.repo.saved_run["kb_id"], "kb_experiment")
         self.assertEqual(service.repo.saved_run["config"]["corpus_version"], result["config"]["corpus_version"])
+        self.assertIn("runtime_profile", result["config"])
+        self.assertEqual(result["config"]["embedding_provider"], "hash")
+        self.assertEqual(result["config"]["embedding_model"], "hash-256")
+        self.assertEqual(result["config"]["embedding_configured_provider"], "hash")
+        self.assertIn("rerank_fallback_active", result["config"])
+        self.assertTrue(result["config"]["rerank_provider"])
+        self.assertTrue(result["config"]["rerank_model"])
+        self.assertEqual(
+            result["config"]["rerank_provider"],
+            result["config"]["rerank_configured_provider"],
+        )
+        self.assertEqual(result["mode"], "four_group_retrieval_benchmark")
 
     def test_evaluate_experiment_group_falls_back_to_doc_labels(self):
         service = self._make_service()
@@ -171,6 +205,9 @@ class ExperimentRunTests(unittest.TestCase):
 
         self.assertEqual(metrics["hit@5"], 1.0)
         self.assertEqual(metrics["mrr"], 1.0)
+        self.assertEqual(metrics["top1_hit"], 1.0)
+        self.assertFalse(metrics["exact_chunk_labeled"])
+        self.assertIsNone(metrics["exact_chunk_hit@5"])
         self.assertTrue(entries[0]["matched_relevant_doc"])
 
 

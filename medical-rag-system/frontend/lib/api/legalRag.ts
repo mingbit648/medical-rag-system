@@ -23,6 +23,26 @@ export interface AuthResponse {
     default_kb_id?: string | null
 }
 
+export interface SystemRuntimeProfile {
+    name: 'demo' | 'ml' | string
+    label: string
+    configured_embedding_provider: string
+    configured_embedding_model: string
+    configured_rerank_provider: string
+    configured_rerank_model: string
+    auth_cookie_secure?: boolean
+    auth_cookie_secure_mode?: string
+}
+
+export interface SystemHealthResponse {
+    status: string
+    app: string
+    version: string
+    mode: string
+    runtime_profile?: SystemRuntimeProfile
+    embedding_runtime?: Record<string, any>
+}
+
 export interface KnowledgeBaseSummary {
     kb_id: string
     name: string
@@ -70,6 +90,7 @@ export interface DocStatusResult {
     chunks: number
     created_at: string
     category?: string | null
+    original_file_name?: string | null
     latest_job?: DocLatestJob
 }
 
@@ -182,12 +203,28 @@ export type CaseProfileFieldKey =
     | 'labor.contract_status'
     | 'labor.salary_status'
     | 'labor.dispute_stage'
+    | 'labor.employment_start_date'
+    | 'labor.termination_date'
+    | 'labor.avg_month_salary'
+    | 'labor.termination_reason'
+    | 'labor.social_insurance_status'
+    | 'labor.wage_arrears_status'
+    | 'labor.wage_arrears_amount_or_months'
+    | 'labor.overtime_dispute'
 
 export interface CaseProfileLabor {
     employment_status?: 'dismissed' | 'resigned' | 'employed' | null
     contract_status?: 'unsigned' | 'signed' | 'unknown' | null
     salary_status?: 'owed' | 'normal' | 'unknown' | null
     dispute_stage?: 'negotiation' | 'complaint' | 'arbitration' | 'litigation' | 'unknown' | null
+    employment_start_date?: string | null
+    termination_date?: string | null
+    avg_month_salary?: string | null
+    termination_reason?: string | null
+    social_insurance_status?: 'paid' | 'unpaid' | 'partial' | 'unknown' | null
+    wage_arrears_status?: 'owed' | 'none' | 'unknown' | null
+    wage_arrears_amount_or_months?: string | null
+    overtime_dispute?: 'yes' | 'no' | 'unknown' | null
 }
 
 export interface CaseProfile {
@@ -217,6 +254,149 @@ export interface CaseProfilePatch {
 
 export type ChatIntent = 'smalltalk' | 'legal_query' | 'clarify'
 export type ChatResponseMode = 'smalltalk' | 'legal_with_evidence' | 'legal_without_evidence' | 'clarify'
+export type WorkflowStage =
+    | 'intake'
+    | 'clarify'
+    | 'issue_identification'
+    | 'compensation_estimate'
+    | 'evidence_checklist'
+    | 'action_plan'
+    | 'summary'
+
+export interface CompensationSummaryItem {
+    title: string
+    amount?: number | null
+    formula?: string | null
+    detail?: string | null
+}
+
+export interface CompensationSummary {
+    currency: 'CNY' | string
+    items: CompensationSummaryItem[]
+    total_amount?: number | null
+    caution?: string | null
+}
+
+export interface EvidenceChecklistItem {
+    title: string
+    detail: string
+}
+
+export interface ActionPlanStep {
+    title: string
+    detail: string
+}
+
+export type ClaimItemStatus = 'ready' | 'needs_info' | string
+export type EvidenceMatrixStatus = 'missing' | 'ready' | 'weak' | 'not_applicable'
+export type ArtifactType = 'consultation_memo' | 'evidence_directory' | 'arbitration_application'
+
+export interface ClaimItem {
+    claim_type: string
+    title: string
+    status: ClaimItemStatus
+    blocking_fields?: CaseProfileFieldKey[]
+    estimated_amount?: number | null
+    formula?: string | null
+    reasoning?: string | null
+    note?: string | null
+    sort_order?: number
+}
+
+export interface EvidenceMatrixItem {
+    evidence_item_id: string
+    issue_code?: string | null
+    title: string
+    purpose?: string | null
+    status: EvidenceMatrixStatus
+    priority?: string | null
+    source_hint?: string | null
+    note?: string | null
+    sort_order?: number
+    created_at?: string
+    updated_at?: string
+}
+
+export interface CaseArtifactSection {
+    id?: string | null
+    title: string
+    body: string
+}
+
+export interface CaseArtifactContent {
+    artifact_type: ArtifactType
+    title: string
+    sections: CaseArtifactSection[]
+    plain_text?: string
+    html?: string
+}
+
+export interface CaseArtifactSummary {
+    artifact_id: string
+    artifact_type: ArtifactType
+    artifact_type_label?: string
+    title: string
+    status: 'generated' | 'edited' | string
+    version: number
+    source_artifact_id?: string | null
+    preview?: string | null
+    created_at?: string
+    updated_at?: string
+}
+
+export interface CaseArtifactDetail {
+    artifact_id: string
+    artifact_type: ArtifactType
+    title: string
+    status: 'generated' | 'edited' | string
+    version: number
+    source_artifact_id?: string | null
+    content: CaseArtifactContent
+    created_at?: string
+    updated_at?: string
+}
+
+export interface CaseWorkbenchSummary {
+    case_title?: string | null
+    claimant_name?: string | null
+    respondent_name?: string | null
+    notes?: string | null
+}
+
+export interface CaseWorkbenchWorkflow {
+    workflow_stage?: WorkflowStage
+    identified_issue_codes?: string[]
+    identified_issues?: string[]
+    can_estimate_compensation?: boolean
+    claim_items?: ClaimItem[]
+    evidence_requirements?: EvidenceMatrixItem[]
+    compensation_summary?: CompensationSummary | null
+    evidence_checklist?: EvidenceChecklistItem[]
+    action_plan?: ActionPlanStep[]
+    consultation_summary?: string | null
+    missing_case_fields?: CaseProfileFieldKey[]
+    follow_up_fields?: CaseProfileFieldKey[]
+    blocking_missing_fields?: CaseProfileFieldKey[]
+}
+
+export interface CaseWorkbenchRecord {
+    case_id: string
+    session_id: string
+    user_id: string
+    kb_id: string
+    case_profile: CaseProfile
+    workflow: CaseWorkbenchWorkflow
+    summary: CaseWorkbenchSummary
+    created_at?: string
+    updated_at?: string
+}
+
+export interface CaseWorkbenchData {
+    case_record: CaseWorkbenchRecord
+    claim_items: ClaimItem[]
+    evidence_items: EvidenceMatrixItem[]
+    artifacts: CaseArtifactSummary[]
+}
 
 export interface ChatMessageMeta {
     debug?: Record<string, any>
@@ -224,6 +404,15 @@ export interface ChatMessageMeta {
     intent?: ChatIntent
     response_mode?: ChatResponseMode
     evidence_count?: number
+    workflow_stage?: WorkflowStage
+    identified_issues?: string[]
+    can_estimate_compensation?: boolean
+    claim_items?: ClaimItem[]
+    evidence_requirements?: EvidenceMatrixItem[]
+    compensation_summary?: CompensationSummary | null
+    evidence_checklist?: EvidenceChecklistItem[]
+    action_plan?: ActionPlanStep[]
+    consultation_summary?: string | null
     [key: string]: any
 }
 
@@ -273,13 +462,24 @@ export interface ChatCompletionData {
     case_profile_completeness?: CaseProfileCompleteness
     missing_case_fields?: CaseProfileFieldKey[]
     follow_up_fields?: CaseProfileFieldKey[]
+    workflow_stage?: WorkflowStage
+    identified_issues?: string[]
+    can_estimate_compensation?: boolean
+    claim_items?: ClaimItem[]
+    evidence_requirements?: EvidenceMatrixItem[]
+    compensation_summary?: CompensationSummary | null
+    evidence_checklist?: EvidenceChecklistItem[]
+    action_plan?: ActionPlanStep[]
+    consultation_summary?: string | null
     session?: ChatSessionSummary
+    case_workbench?: CaseWorkbenchData | null
 }
 
 export interface ChatSessionDetail {
     session: ChatSessionSummary
     messages: ChatHistoryMessage[]
     case_profile?: CaseProfile | null
+    case_workbench?: CaseWorkbenchData | null
     active_summary?: {
         snapshot_id: string
         from_seq: number
@@ -373,7 +573,17 @@ export interface StreamHandlers {
         case_profile_completeness?: CaseProfileCompleteness
         missing_case_fields?: CaseProfileFieldKey[]
         follow_up_fields?: CaseProfileFieldKey[]
+        workflow_stage?: WorkflowStage
+        identified_issues?: string[]
+        can_estimate_compensation?: boolean
+        claim_items?: ClaimItem[]
+        evidence_requirements?: EvidenceMatrixItem[]
+        compensation_summary?: CompensationSummary | null
+        evidence_checklist?: EvidenceChecklistItem[]
+        action_plan?: ActionPlanStep[]
+        consultation_summary?: string | null
         session?: ChatSessionSummary
+        case_workbench?: CaseWorkbenchData | null
     }) => void
     onDone?: (payload: {
         session_id: string
@@ -387,7 +597,17 @@ export interface StreamHandlers {
         case_profile_completeness?: CaseProfileCompleteness
         missing_case_fields?: CaseProfileFieldKey[]
         follow_up_fields?: CaseProfileFieldKey[]
+        workflow_stage?: WorkflowStage
+        identified_issues?: string[]
+        can_estimate_compensation?: boolean
+        claim_items?: ClaimItem[]
+        evidence_requirements?: EvidenceMatrixItem[]
+        compensation_summary?: CompensationSummary | null
+        evidence_checklist?: EvidenceChecklistItem[]
+        action_plan?: ActionPlanStep[]
+        consultation_summary?: string | null
         session?: ChatSessionSummary
+        case_workbench?: CaseWorkbenchData | null
         trace_id: string
     }) => void
     onError?: (message: string) => void
@@ -397,6 +617,10 @@ export interface ExperimentCaseInput {
     query: string
     relevant_chunk_ids?: string[]
     relevant_doc_ids?: string[]
+    expected_categories?: string[]
+    expected_workflow_stage?: WorkflowStage
+    expected_issue_codes?: string[]
+    expected_can_estimate_compensation?: boolean
 }
 
 export interface ExperimentRunResult {
@@ -489,6 +713,14 @@ async function consumeEventStream(response: Response, handlers: StreamHandlers =
 export async function getCurrentUser(): Promise<AuthResponse> {
     const envelope = await apiClient.get<ApiEnvelope<AuthResponse>>('/api/v1/auth/me')
     return unwrap(envelope)
+}
+
+export async function getSystemHealth(): Promise<SystemHealthResponse> {
+    const response = await fetch(`${apiClient.getBaseUrl()}/health`, { credentials: 'include' })
+    if (!response.ok) {
+        throw new Error('加载系统状态失败')
+    }
+    return response.json()
 }
 
 export async function login(payload: { email: string; password: string }): Promise<AuthResponse> {
@@ -771,6 +1003,7 @@ export async function patchChatSessionCaseProfile(
     case_profile: CaseProfile
     case_profile_completeness: CaseProfileCompleteness
     missing_fields: CaseProfileFieldKey[]
+    case_workbench?: CaseWorkbenchData
 }> {
     const envelope = await apiClient.patch<
         ApiEnvelope<{
@@ -778,8 +1011,68 @@ export async function patchChatSessionCaseProfile(
             case_profile: CaseProfile
             case_profile_completeness: CaseProfileCompleteness
             missing_fields: CaseProfileFieldKey[]
+            case_workbench?: CaseWorkbenchData
         }>
     >(`/api/v1/chat/sessions/${sessionId}/case-profile`, payload)
+    return unwrap(envelope)
+}
+
+export async function getChatSessionCaseWorkbench(sessionId: string): Promise<CaseWorkbenchData> {
+    const envelope = await apiClient.get<ApiEnvelope<CaseWorkbenchData>>(`/api/v1/chat/sessions/${sessionId}/case-workbench`)
+    return unwrap(envelope)
+}
+
+export async function patchChatSessionCaseWorkbench(
+    sessionId: string,
+    payload: {
+        case_profile?: CaseProfilePatch
+        claim_items?: Array<Pick<ClaimItem, 'claim_type' | 'note'>>
+        summary?: Partial<CaseWorkbenchSummary>
+    }
+): Promise<CaseWorkbenchData> {
+    const envelope = await apiClient.patch<ApiEnvelope<CaseWorkbenchData>>(
+        `/api/v1/chat/sessions/${sessionId}/case-workbench`,
+        payload
+    )
+    return unwrap(envelope)
+}
+
+export async function putChatSessionEvidenceMatrix(
+    sessionId: string,
+    items: Array<Pick<EvidenceMatrixItem, 'evidence_item_id' | 'status' | 'note'>>
+): Promise<CaseWorkbenchData> {
+    const envelope = await apiClient.put<ApiEnvelope<CaseWorkbenchData>>(
+        `/api/v1/chat/sessions/${sessionId}/evidence-matrix`,
+        { items }
+    )
+    return unwrap(envelope)
+}
+
+export async function generateChatSessionArtifact(
+    sessionId: string,
+    payload: { artifact_type: ArtifactType; regenerate_from_version?: number }
+): Promise<{ artifact: CaseArtifactDetail; workbench: CaseWorkbenchData }> {
+    const envelope = await apiClient.post<ApiEnvelope<{ artifact: CaseArtifactDetail; workbench: CaseWorkbenchData }>>(
+        `/api/v1/chat/sessions/${sessionId}/artifacts:generate`,
+        payload
+    )
+    return unwrap(envelope)
+}
+
+export async function getChatSessionArtifact(sessionId: string, artifactId: string): Promise<CaseArtifactDetail> {
+    const envelope = await apiClient.get<ApiEnvelope<CaseArtifactDetail>>(`/api/v1/chat/sessions/${sessionId}/artifacts/${artifactId}`)
+    return unwrap(envelope)
+}
+
+export async function patchChatSessionArtifact(
+    sessionId: string,
+    artifactId: string,
+    payload: { title?: string; sections?: CaseArtifactSection[] }
+): Promise<CaseArtifactDetail> {
+    const envelope = await apiClient.patch<ApiEnvelope<CaseArtifactDetail>>(
+        `/api/v1/chat/sessions/${sessionId}/artifacts/${artifactId}`,
+        payload
+    )
     return unwrap(envelope)
 }
 

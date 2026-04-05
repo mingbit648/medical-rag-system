@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import Link from 'next/link'
-import { ArrowLeftOutlined, DownloadOutlined, FileTextOutlined } from '@ant-design/icons'
-import { Empty, Spin, message } from 'antd'
+import { ArrowLeft, Download, FileText, Loader2, FileQuestion } from 'lucide-react'
+import { useToast } from '@/hooks/use-toast'
 import { resolveApiUrl } from '@/lib/api/client'
 import { getDocumentViewerContent, type DocumentViewerContent } from '@/lib/api/legalRag'
 import styles from './page.module.css'
@@ -51,6 +51,7 @@ export default function DocumentViewerPage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const highlightRef = useRef<HTMLElement>(null)
+    const { toast } = useToast()
 
     useEffect(() => {
         const nextParams = readViewerParams()
@@ -79,7 +80,7 @@ export default function DocumentViewerPage() {
                 if (cancelled) return
                 const nextError = err?.message || '文档视图加载失败'
                 setError(nextError)
-                message.error(nextError)
+                toast({ title: '错误', description: nextError, variant: 'destructive' })
             } finally {
                 if (!cancelled) setLoading(false)
             }
@@ -125,12 +126,12 @@ export default function DocumentViewerPage() {
                                 target="_blank"
                                 rel="noreferrer"
                             >
-                                <DownloadOutlined />
+                                <Download className="w-4 h-4 mr-2" />
                                 下载原件
                             </a>
                         ) : null}
                         <Link href="/chat" className={`${styles.toolbarLink} ${styles.toolbarLinkSubtle}`}>
-                            <ArrowLeftOutlined />
+                            <ArrowLeft className="w-4 h-4 mr-2" />
                             返回聊天页
                         </Link>
                     </div>
@@ -154,17 +155,20 @@ export default function DocumentViewerPage() {
                 <main className={styles.main}>
                     {loading ? (
                         <div className={styles.loading}>
-                            <Spin size="large" />
+                            <Loader2 className="w-8 h-8 animate-spin text-primary" />
                         </div>
                     ) : error ? (
                         <div className={styles.empty}>
-                            <Empty description={error} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                            <div className="flex flex-col items-center justify-center text-muted-foreground p-8">
+                                <FileQuestion className="w-12 h-12 mb-4 opacity-50" />
+                                <p>{error}</p>
+                            </div>
                         </div>
                     ) : content ? (
                         <section className={styles.paper}>
                             <div className={styles.paperHead}>
                                 <div className={styles.paperTitle}>
-                                    <FileTextOutlined />
+                                    <FileText className="w-5 h-5 mr-2" />
                                     <span>原文视图</span>
                                 </div>
                                 <div className={styles.paperNote}>
@@ -178,7 +182,10 @@ export default function DocumentViewerPage() {
                         </section>
                     ) : (
                         <div className={styles.empty}>
-                            <Empty description="暂无可展示的文档内容" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                            <div className="flex flex-col items-center justify-center text-muted-foreground p-8">
+                                <FileQuestion className="w-12 h-12 mb-4 opacity-50" />
+                                <p>暂无可展示的文档内容</p>
+                            </div>
                         </div>
                     )}
                 </main>

@@ -84,6 +84,7 @@ def chunk_text(
             rows.append(
                 {
                     "chunk_id": _build_chunk_id(
+                        doc_id,
                         source_fingerprint,
                         unit.semantic_unit_id,
                         window_index,
@@ -336,7 +337,13 @@ def _trim_relative_span(text: str, start: int, end: int) -> Optional[Dict[str, A
     }
 
 
-def _build_chunk_id(source_fingerprint: str, semantic_unit_id: str, window_index: int, chunk_text: str) -> str:
+def _build_chunk_id(
+    doc_id: str,
+    source_fingerprint: str,
+    semantic_unit_id: str,
+    window_index: int,
+    chunk_text: str,
+) -> str:
     normalized_text_hash = hashlib.sha1(chunk_text.strip().encode("utf-8")).hexdigest()[:16]
-    raw = f"{source_fingerprint}|{semantic_unit_id}|{window_index}|{normalized_text_hash}"
+    raw = f"{doc_id}|{source_fingerprint}|{semantic_unit_id}|{window_index}|{normalized_text_hash}"
     return f"chk_{hashlib.sha1(raw.encode('utf-8')).hexdigest()[:16]}"

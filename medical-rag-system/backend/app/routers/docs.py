@@ -1,12 +1,15 @@
+from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 
+from app.core.config import settings
 from app.core.doc_ingestion import DuplicateDocumentError
 from app.core.rag_engine import get_engine
 from app.dependencies import require_current_user, require_kb_read_access, require_kb_write_access
 from app.models.schemas import DocumentCategoryUpdateRequest, IndexRequest
+from app.utils.audit import audit_event
 from app.utils.response import make_trace_id, ok
 
 
@@ -33,6 +36,23 @@ def _resolve_document_for_write(doc_id: str, user):
     return doc
 
 
+def _allowed_upload_extensions() -> set[str]:
+    return {item.strip().lower() for item in (settings.ALLOWED_UPLOAD_EXTENSIONS or "").split(",") if item.strip()}
+
+
+def _enforce_upload_policy(*, file_name: str, content: bytes) -> None:
+    max_bytes = max(1, int(settings.MAX_UPLOAD_FILE_SIZE_MB)) * 1024 * 1024
+    if len(content) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"上传文件不能超过 {settings.MAX_UPLOAD_FILE_SIZE_MB} MB",
+        )
+    suffix = Path(file_name or "").suffix.lower()
+    allowed_suffixes = _allowed_upload_extensions()
+    if suffix and allowed_suffixes and suffix not in allowed_suffixes:
+        raise HTTPException(status_code=400, detail=f"不支持的文件类型: {suffix}")
+
+
 @router.post("/import")
 async def import_doc(
     file: UploadFile = File(...),
@@ -48,6 +68,7 @@ async def import_doc(
         content = await file.read()
         if not content:
             raise ValueError("上传文件不能为空")
+        _enforce_upload_policy(file_name=file.filename or "uploaded_file", content=content)
         result = get_engine().import_document(
             kb_id=kb_id,
             uploaded_by=user["user_id"],
@@ -57,8 +78,30 @@ async def import_doc(
             source_url=source_url,
             overwrite_doc_id=overwrite_doc_id,
         )
+        audit_event(
+            "document.import",
+            user=user,
+            trace_id=trace_id,
+            resource_type="document",
+            resource_id=result.get("doc_id"),
+            details={
+                "kb_id": kb_id,
+                "file_name": file.filename or "uploaded_file",
+                "size_bytes": len(content),
+                "overwrite_doc_id": overwrite_doc_id,
+            },
+        )
         return ok(result, trace_id=trace_id)
     except DuplicateDocumentError as exc:
+        audit_event(
+            "document.import",
+            status="conflict",
+            user=user,
+            trace_id=trace_id,
+            resource_type="document",
+            resource_id=exc.existing_doc.get("doc_id"),
+            details={"kb_id": kb_id, "file_name": file.filename or "uploaded_file"},
+        )
         raise HTTPException(
             status_code=409,
             detail={
@@ -67,7 +110,23 @@ async def import_doc(
                 "existing_doc": exc.existing_doc,
             },
         )
+    except HTTPException as exc:
+        audit_event(
+            "document.import",
+            status="rejected",
+            user=user,
+            trace_id=trace_id,
+            details={"kb_id": kb_id, "file_name": file.filename or "uploaded_file", "reason": exc.detail},
+        )
+        raise
     except ValueError as exc:
+        audit_event(
+            "document.import",
+            status="invalid",
+            user=user,
+            trace_id=trace_id,
+            details={"kb_id": kb_id, "file_name": file.filename or "uploaded_file", "reason": str(exc)},
+        )
         raise HTTPException(status_code=400, detail=str(exc))
 
 
@@ -80,6 +139,14 @@ async def index_doc(doc_id: str, payload: IndexRequest, user=Depends(require_cur
             doc_id=doc_id,
             requested_by=user["user_id"],
             options=payload.model_dump(),
+        )
+        audit_event(
+            "document.index.enqueue",
+            user=user,
+            trace_id=trace_id,
+            resource_type="document",
+            resource_id=doc_id,
+            details={"job_id": result.get("job_id"), "options": payload.model_dump()},
         )
         return ok(result, trace_id=trace_id)
     except ValueError as exc:
@@ -150,6 +217,13 @@ async def delete_doc(doc_id: str, user=Depends(require_current_user)):
     _resolve_document_for_write(doc_id, user)
     try:
         get_engine().delete_document(doc_id)
+        audit_event(
+            "document.delete",
+            user=user,
+            trace_id=trace_id,
+            resource_type="document",
+            resource_id=doc_id,
+        )
         return ok({"doc_id": doc_id, "deleted": True}, trace_id=trace_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
@@ -161,6 +235,14 @@ async def update_doc_category(doc_id: str, payload: DocumentCategoryUpdateReques
     _resolve_document_for_write(doc_id, user)
     try:
         result = get_engine().update_document_category(doc_id, payload.category)
+        audit_event(
+            "document.category.update",
+            user=user,
+            trace_id=trace_id,
+            resource_type="document",
+            resource_id=doc_id,
+            details={"category": payload.category},
+        )
         return ok(result, trace_id=trace_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

@@ -89,7 +89,34 @@ class ChatExperienceTests(unittest.TestCase):
 
         self.assertIn("未引用当前知识库材料", answer)
         self.assertIn("发生时间", answer)
+        self.assertIn("## 结论", answer)
+        self.assertIn("## 依据", answer)
+        self.assertIn("## 风险提示", answer)
+        self.assertIn("## 下一步建议", answer)
         self.assertNotIn("未检索到", answer)
+        self.assertNotIn("## 引用依据", answer)
+
+    @patch("app.core.generator.call_openai_compatible_llm", return_value="## 结论\n建议优先处理劳动仲裁。")
+    def test_generate_answer_with_evidence_appends_reference_appendix_when_model_omits_refs(self, _):
+        answer = generate_answer(
+            query="被辞退后怎么维权？",
+            citation_like=[
+                {
+                    "source": {"title": "劳动合同法"},
+                    "snippet": "用人单位违法解除劳动合同的，应当依法承担赔偿责任。",
+                }
+            ],
+            llm={"provider": "deepseek"},
+            history_messages=[],
+            summary_text="",
+            intent="legal_query",
+            response_mode="legal_with_evidence",
+            follow_up_fields=["incident_time"],
+        )
+
+        self.assertIn("## 引用依据", answer)
+        self.assertIn("[1] 劳动合同法", answer)
+        self.assertIn("## 风险提示", answer)
 
     @patch("app.core.rag_engine.rank_bm25", side_effect=AssertionError("smalltalk should skip retrieval"))
     @patch("app.core.rag_engine.rank_dense", side_effect=AssertionError("smalltalk should skip retrieval"))
@@ -115,6 +142,8 @@ class ChatExperienceTests(unittest.TestCase):
         self.assertEqual(result["citations"], [])
         self.assertEqual(result["case_profile_completeness"], "partial")
         self.assertIn("incident_time", result["follow_up_fields"])
+        self.assertEqual(result["workflow_stage"], "intake")
+        self.assertFalse(result["can_estimate_compensation"])
 
     def test_chat_stream_clarify_exposes_metadata_and_completion_modes(self):
         service = object.__new__(LegalRagService)
@@ -144,7 +173,12 @@ class ChatExperienceTests(unittest.TestCase):
         self.assertEqual(metadata["response_mode"], "clarify")
         self.assertEqual(metadata["case_profile_completeness"], "partial")
         self.assertIn("incident_region", metadata["missing_case_fields"])
+        self.assertIn("labor.avg_month_salary", metadata["follow_up_fields"])
+        self.assertIn("workflow_stage", metadata)
+        self.assertIn("identified_issues", metadata)
         self.assertEqual(completed["response_mode"], "clarify")
+        self.assertEqual(completed["workflow_stage"], metadata["workflow_stage"])
+        self.assertEqual(completed["follow_up_fields"], metadata["follow_up_fields"])
 
 
 if __name__ == "__main__":

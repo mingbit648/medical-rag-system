@@ -1,85 +1,133 @@
-﻿# 法律 RAG 工程壳（可运行）
+# 法律辅助咨询 RAG 系统
 
-已按《需求文档.md》《技术方案.md》实现基础链路：
-- 后端：`/api/v1/docs`、`/api/v1/chat`、`/api/v1/retrieve`、`/api/v1/citations`、`/api/v1/experiments`
-- 数据层：PostgreSQL 持久化（documents/chunks/citations/messages/runs）
-- 前端：`legalRag` 接口层 + `/legal-shell` 联调页（阻塞/流式问答、引用高亮、实验评测）
+面向中国劳动争议场景的法律辅助咨询系统，包含知识库导入、混合检索、引用回溯、劳动争议 workflow、咨询纪要导出与实验评测能力。
 
-> 仅供学习与辅助检索，不构成正式法律意见。
+> 本系统仅提供法律信息辅助，不构成正式法律意见。
 
-## 目录
+## 当前定位
 
-```text
-medical-rag-system/
-├── backend/
-│   └── app/
-│       ├── core/rag_engine.py             # 业务层
-│       ├── repositories/pg_repository.py  # 数据层
-│       ├── routers/{docs,chat,retrieve,citations}.py
-│       └── main.py
-└── frontend/
-    ├── app/legal-shell/page.tsx
-    └── lib/api/legalRag.ts
-```
+本仓库当前按毕业设计演示版收口，重点保证：
 
-## 启动说明
+- Docker 默认启动可复现
+- 劳动争议 workflow 可演示
+- 知识库分类与推荐材料可控
+- 检索和 workflow 有量化评测
+- 前后端与测试链路具备基本工程闭环
 
-清晰版启动文档见 [STARTUP.md](./STARTUP.md)。
+默认 Docker 启动优先保证演示闭环与可复现工程链路：
 
-## Docker 部署
+- 检索默认使用演示优先配置：内存向量库 + 稳定 hash embedding + 启发式 rerank
+- 若要做论文/答辩中的算法效果对比，请切换到 `STARTUP.md` 中的 ML 增强模式，并在报告中明确记录实际运行配置与 fallback 情况
 
-默认命令：
+当前正式演示入口已经统一为：
 
-```bash
-docker compose -f medical-rag-system/docker-compose.yml up -d --build
-```
+- `/login`：登录
+- `/chat`：聊天工作台、workflow、案情档案、引用查看
+- `/knowledge`：知识库管理
 
-默认构建的是“基础可部署版”：
-- 可以完整启动 PostgreSQL、后端、前端
-- 后端默认使用内存向量检索 + hash embedding + 启发式 rerank 回退路径
-- 不会在构建阶段强制下载超大的 `torch` wheel
+`/legal-shell` 仅保留为兼容说明页，不再作为主入口。
 
-如果确实需要真实 embedding / Cross-Encoder / Chroma 持久化：
+## 核心模块
+
+- 后端：FastAPI + PostgreSQL，负责知识库、检索、聊天、workflow、实验评测
+- 前端：Next.js 14，负责聊天工作台、workflow 面板、案情档案、知识库管理
+- 脚本：验收报告、一键检查、规则模块评测、系统评测、检索实验归档、语料导入
+
+## 默认启动方式
+
+默认使用 Docker。首次启动前请先显式设置 bootstrap 管理员密码，仓库不再内置默认口令：
 
 ```bash
-$env:BACKEND_INSTALL_ML='true'
-docker compose -f medical-rag-system/docker-compose.yml up -d --build
+$env:BOOTSTRAP_ADMIN_PASSWORD='请改成你自己的强密码'
+docker compose up -d --build
 ```
 
 启动后访问：
+
 - 前端：`http://localhost:3000`
 - 后端健康检查：`http://localhost:8001/health`
 
-## 本地启动（推荐先跑后端）
+详细说明见 [STARTUP.md](./STARTUP.md)。
 
-### 1) 后端
+## 运行模式
 
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-如需 ML 增强：
+演示模式：
 
 ```bash
-pip install -r requirements-ml.txt
+$env:BOOTSTRAP_ADMIN_PASSWORD='请改成你自己的强密码'
+$env:BACKEND_INSTALL_ML='false'
+$env:BACKEND_EMBEDDING_PROVIDER='hash'
+$env:BACKEND_RERANK_PROVIDER='heuristic'
+docker compose up -d --build
 ```
 
-如需运行后端测试：
+ML 增强模式：
 
 ```bash
-pip install -r requirements-dev.txt
-python -m pytest
+$env:BOOTSTRAP_ADMIN_PASSWORD='请改成你自己的强密码'
+$env:BACKEND_INSTALL_ML='true'
+$env:BACKEND_EMBEDDING_PROVIDER='siliconflow'
+$env:BACKEND_RERANK_PROVIDER='cross-encoder'
+docker compose up -d --build
 ```
 
-### 2) 前端
+当前运行模式可通过 `GET /health` 查看，前端聊天工作台头部也会显示模式标签。
+
+建议答辩时这样描述两种模式：
+
+- 演示模式：优先保证 Docker 默认可复现、可验收、可演示。
+- ML 增强模式：优先用于论文/答辩中的效果对比，必须记录实际 `embedding / rerank / fallback`。
+
+## 默认演示场景
+
+- 未签劳动合同
+- 被辞退 / 经济补偿
+- 拖欠工资
+- 劳动仲裁流程
+- 咨询纪要 / 文书模板
+
+演示知识库素材见 [docs/labor-demo-kb/README.md](./docs/labor-demo-kb/README.md)。
+
+论文扩展语料与导入说明见 [docs/corpus-profiles.md](./docs/corpus-profiles.md)。
+
+## 工程检查
+
+本地可执行：
 
 ```bash
-cd frontend
-npm install
-npm run dev
+python scripts/check_all.py
 ```
 
-联调页：`http://localhost:3000/legal-shell/`
+该脚本会依次执行：
 
+- 后端单测
+- 前端单测
+- 前端构建
+- Docker 启动与健康检查
+- 登录与聊天最小冒烟
+
+说明：
+
+- 本地直接执行 `npm run build` 在部分 Windows 环境下可能触发 `Next` worker 的 `spawn EPERM`。
+- 正式交付建议以 Docker 构建和容器健康检查作为前端构建证据。
+- 浏览器级 UI 闭环可通过 `cd frontend && npm run test:e2e` 留档，详见 `docs/browser-e2e-smoke.md`。
+
+## 文档索引
+
+- [STARTUP.md](./STARTUP.md)：启动与环境说明
+- [docs/defense-overview.md](./docs/defense-overview.md)：答辩速览
+- [docs/defense-runtime-modes.md](./docs/defense-runtime-modes.md)：演示模式 / ML 增强模式统一口径
+- [docs/evaluation-protocol.md](./docs/evaluation-protocol.md)：评测口径与主测试集说明
+- [docs/corpus-profiles.md](./docs/corpus-profiles.md)：演示语料 / 论文语料说明
+- [docs/submission-checklist.md](./docs/submission-checklist.md)：提交冻结清单
+- [docs/browser-e2e-smoke.md](./docs/browser-e2e-smoke.md)：浏览器级 UI 闭环冒烟
+- [docs/implementation-gap.md](./docs/implementation-gap.md)：实现与开题差异说明
+- [../RIPER-5审查与整改报告.md](../RIPER-5审查与整改报告.md)：RIPER-5 审查与整改报告
+- [docs/labor-demo-acceptance-report.md](./docs/labor-demo-acceptance-report.md)：演示验收记录
+- [docs/labor-demo-kb/README.md](./docs/labor-demo-kb/README.md)：演示知识库清单
+- [docs/labor-rule-module-benchmark.md](./docs/labor-rule-module-benchmark.md)：规则模块评测
+- [docs/labor-system-evaluation.md](./docs/labor-system-evaluation.md)：系统端到端评测
+- [docs/labor-retrieval-benchmark.md](./docs/labor-retrieval-benchmark.md)：四组检索对比实验
+- [docs/paper-labor-system-evaluation.md](./docs/paper-labor-system-evaluation.md)：paper profile 系统评测抽样报告
+- [docs/paper-labor-retrieval-benchmark.md](./docs/paper-labor-retrieval-benchmark.md)：paper profile 检索对比实验
+- [docs/labor-special-benchmark.md](./docs/labor-special-benchmark.md)：兼容摘要入口

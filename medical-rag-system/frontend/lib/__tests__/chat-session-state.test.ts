@@ -1,10 +1,14 @@
 import {
     CASE_PROFILE_FIELD_LABELS,
     CHAT_EMPTY_SUGGESTIONS,
+    applyAssistantMessagePayload,
     buildFallbackSessionSummary,
+    buildConsultationMemoFilename,
+    buildConsultationMemoText,
     formatMissingCaseFields,
     getCaseProfileCompletenessText,
     getResponseModeNotice,
+    getWorkflowStageLabel,
     remapOptimisticMessages,
     resolveInitialActiveView,
     sortChatMessages,
@@ -12,7 +16,6 @@ import {
     type ChatMessage,
     type ConversationRecord,
 } from '@/lib/chat/sessionState'
-
 
 function makeConversation(sessionId: string, updatedAt: string): ConversationRecord {
     return {
@@ -31,7 +34,6 @@ function makeConversation(sessionId: string, updatedAt: string): ConversationRec
         loaded: true,
     }
 }
-
 
 describe('chat session state helpers', () => {
     test('resolveInitialActiveView falls back to draft when no persisted sessions exist', () => {
@@ -118,6 +120,7 @@ describe('chat session state helpers', () => {
 
     test('case profile helpers expose labels and completeness copy', () => {
         expect(CASE_PROFILE_FIELD_LABELS['labor.contract_status']).toContain('合同')
+        expect(CASE_PROFILE_FIELD_LABELS['labor.avg_month_salary']).toContain('工资')
         expect(getCaseProfileCompletenessText('empty')).toBe('未完善')
         expect(getCaseProfileCompletenessText('partial')).toBe('已补充部分')
         expect(getCaseProfileCompletenessText('ready')).toBe('已完善')
@@ -134,5 +137,93 @@ describe('chat session state helpers', () => {
             '被辞退可以要求哪些赔偿？',
             '欠薪怎么投诉？',
         ])
+    })
+
+    test('workflow helpers expose readable stage labels', () => {
+        expect(getWorkflowStageLabel('compensation_estimate')).toBe('赔偿测算')
+        expect(getWorkflowStageLabel(undefined)).toBeNull()
+    })
+
+    test('applyAssistantMessagePayload maps workflow metadata into the assistant message shape', () => {
+        const updated = applyAssistantMessagePayload(
+            {
+                id: 'temp_assistant',
+                role: 'assistant',
+                content: '',
+                timestamp: 1,
+                status: 'streaming',
+            },
+            {
+                response_mode: 'legal_without_evidence',
+                evidence_count: 0,
+                missing_case_fields: ['incident_time'],
+                follow_up_fields: ['incident_time', 'labor.avg_month_salary'],
+                workflow_stage: 'clarify',
+                identified_issues: ['未签劳动合同'],
+                can_estimate_compensation: false,
+                consultation_summary: '案情摘要：待补充',
+            },
+            'msg_assistant_real'
+        )
+
+        expect(updated).toMatchObject({
+            id: 'msg_assistant_real',
+            responseMode: 'legal_without_evidence',
+            evidenceCount: 0,
+            missingCaseFields: ['incident_time'],
+            followUpFields: ['incident_time', 'labor.avg_month_salary'],
+            workflowStage: 'clarify',
+            identifiedIssues: ['未签劳动合同'],
+            canEstimateCompensation: false,
+            consultationSummary: '案情摘要：待补充',
+        })
+    })
+
+    test('consultation memo helpers build deterministic text output', () => {
+        const memo = buildConsultationMemoText({
+            caseProfile: {
+                version: 1,
+                matter_type: 'labor',
+                incident_time: '2026-01',
+                incident_region: '深圳',
+                user_role: '劳动者',
+                claim_goal: '申请赔偿/补偿',
+                facts_summary: '未签劳动合同后被辞退',
+                labor: {
+                    employment_status: 'dismissed',
+                    contract_status: 'unsigned',
+                    salary_status: 'normal',
+                    dispute_stage: 'negotiation',
+                    employment_start_date: '2024-03',
+                    termination_date: '2026-01-15',
+                    avg_month_salary: '8000',
+                    termination_reason: '裁员',
+                    social_insurance_status: 'paid',
+                    wage_arrears_status: 'none',
+                    wage_arrears_amount_or_months: null,
+                    overtime_dispute: 'no',
+                },
+                completeness: 'ready',
+                missing_fields: [],
+                last_updated_at: null,
+                field_sources: {},
+            },
+            assistantContent: '## 当前阶段\n赔偿测算\n\n## 法律分析\n建议主张未签劳动合同双倍工资。',
+            consultationSummary: '案情摘要：深圳劳动争议',
+            identifiedIssues: ['未签劳动合同', '解除/辞退补偿'],
+            compensationSummary: {
+                currency: 'CNY',
+                items: [{ title: '未签劳动合同双倍工资提示', amount: 88000, formula: '8000 × 11 月' }],
+                caution: '仅作演示用途',
+            },
+            evidenceChecklist: [{ title: '劳动关系证明', detail: '工资转账记录' }],
+            actionPlan: [{ title: '准备劳动仲裁路径', detail: '整理证据清单' }],
+        })
+
+        expect(memo).toContain('案情摘要')
+        expect(memo).toContain('初步法律判断')
+        expect(memo).toContain('建议主张未签劳动合同双倍工资')
+        expect(memo).toContain('未签劳动合同双倍工资提示')
+        expect(buildConsultationMemoFilename(new Date('2026-04-02T08:09:10'))).toBe('咨询纪要-20260402-080910.txt')
     })
 })

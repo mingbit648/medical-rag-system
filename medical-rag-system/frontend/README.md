@@ -1,117 +1,85 @@
-﻿# 辅助诊断系统 - 医生端
+# 法律辅助咨询 RAG 系统前端
 
-基于 Next.js 14 (App Router) 构建的 AI 辅助诊断医生 Web 端应用，参考 ChatGPT 界面设计。
+本前端基于 Next.js 14 构建，服务于“法律辅助咨询 RAG 系统”的 Web 演示端，当前主场景为中国劳动争议咨询。
+
+## 核心能力
+
+- 登录、注册、知识库切换
+- 会话式法律问答
+- RAG 引用回溯与摘录查看
+- 劳动争议 workflow 阶段栏与办案面板
+- 案情档案补充与缺失字段提示
+- 咨询纪要复制与 TXT 导出
+- 知识库分类预设与文档管理
+
+> 本系统仅提供法律信息辅助，不构成正式法律意见。
 
 ## 技术栈
 
 - Next.js 14 (App Router) + TypeScript
-- Ant Design 5 + @ant-design/x
-- Tailwind CSS
-- Jest (单元测试)
+- Tailwind CSS + Radix/shadcn + lucide-react
+- framer-motion
+- Jest
 
-## 快速开始
+## 启动
+
+默认以仓库根目录的 Docker Compose 启动整个项目。
+
+如需单独启动前端：
 
 ```bash
-# 安装依赖
+cd frontend
 npm install
-
-# 启动开发服务器
 npm run dev
-
-# 构建生产版本 (静态导出)
-npm run build
-
-# 启动生产服务器
-npm start
-
-# 代码检查
-npm run lint
-
-# 运行测试
-npm test
 ```
 
-开发服务器启动后访问 [http://localhost:3000](http://localhost:3000)
+默认访问地址：
 
-## 环境变量
+- `http://localhost:3000/login`
+- `http://localhost:3000/chat`
+- `http://localhost:3000/knowledge`
 
-创建 `.env.local` 或修改 `.env.development`：
+说明：
+
+- `/chat` 是正式演示入口。
+- `/legal-shell` 已降级为兼容说明页，不再承担主工作台职责。
+- 演示时只建议展示 `/login -> /chat -> /knowledge` 这条链路。
+
+## 常用命令
 
 ```bash
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8002
+npm test -- --runInBand
+npm run build
 ```
 
-## 项目结构
+## 构建说明
 
-```
-doctor-web/
+- 当前仓库以 Docker 构建前端作为正式交付路径。
+- 在部分 Windows 本地环境下，直接执行 `npm run build` 可能触发 Next.js worker 的 `spawn EPERM`。
+- 若答辩或交付需要“构建通过”的硬证据，优先使用 Docker 构建日志和容器健康检查，不建议把本地桌面环境差异当成项目缺陷。
+
+## 目录约定
+
+```text
+frontend/
 ├── app/
-│   ├── layout.tsx           # 根布局
-│   ├── page.tsx             # 首页
-│   ├── login/               # 登录页
-│   └── chat/                # 聊天模块
-│       ├── layout.tsx       # 聊天布局
-│       ├── page.tsx         # 聊天首页
-│       └── conversation/    # 对话详情页
-├── components/
-│   ├── AuthGuard/           # 认证守卫
-│   ├── CustomSpeechButton/  # 语音按钮
-│   ├── MedicalGuides/       # 医疗指南
-│   ├── MobileHeader/        # 移动端头部
-│   ├── QuotaDisplay/        # 额度显示
-│   ├── RemarkModal/         # 备注弹窗
-│   ├── StatusBar/           # 状态栏
-│   └── StatusSkeleton/      # 加载骨架屏
+│   ├── chat/            # 聊天工作台与劳动 workflow 页面
+│   ├── knowledge/       # 知识库管理
+│   ├── login/           # 登录页
+│   └── register/        # 注册页
+├── components/          # 通用组件
 ├── lib/
-│   ├── api/                 # API 服务
-│   │   ├── auth.ts          # 认证 API
-│   │   ├── client.ts        # HTTP 客户端
-│   │   ├── diagnosis.ts     # 诊断 API
-│   │   └── types.ts         # 类型定义
-│   ├── contexts/            # React Context
-│   │   ├── ChatLoadingContext.tsx
-│   │   └── UserContext.tsx
-│   ├── hooks/               # 自定义 Hooks
-│   │   ├── useCustomSpeech.ts
-│   │   ├── useFileUpload.ts
-│   │   ├── useMediaQuery.ts
-│   │   └── usePreventRefresh.ts
-│   ├── utils/               # 工具函数
-│   │   ├── deviceDetector.ts
-│   │   ├── errorHandler.ts
-│   │   ├── exportUtils.ts
-│   │   ├── fileValidation.ts
-│   │   ├── markdown.ts
-│   │   └── typewriter.ts
-│   └── workflow/            # 工作流配置
+│   ├── api/             # 前后端接口契约
+│   ├── chat/            # workflow label、导出 helper、消息状态映射
+│   ├── knowledge/       # 分类预设与知识库工具
+│   └── session/         # 登录态与本地缓存
 └── scripts/
-    └── build.js             # 构建脚本
+    └── build.js         # 构建脚本
 ```
 
-## 功能特性
+## 验收关注点
 
-- 响应式设计，支持桌面端和移动端
-- 类 ChatGPT 对话界面
-- 会话管理（创建、查看、删除）
-- AI 诊断对话
-- Markdown 消息渲染
-- 语音输入支持
-- 医疗指南查看
-- 对话导出功能
-- 用户认证与 Token 管理
-
-## API 集成
-
-- 用户登录 `POST /api/v1/users/login`
-- 会话列表 `GET /api/v1/diagnosis/sessions`
-- 创建会话 `POST /api/v1/diagnosis/sessions`
-- 会话详情 `GET /api/v1/diagnosis/sessions/{session_id}`
-- 消息列表 `GET /api/v1/diagnosis/sessions/{session_id}/messages`
-- AI 对话 `POST /api/v1/diagnosis/sessions/{session_id}/chat`
-
-## 部署
-
-项目配置为静态导出模式 (`output: 'export'`)，构建产物在 `out/` 目录，可直接部署到 Nginx 等静态服务器。
-
-Docker 部署参考 `dockerfile` 和 `nginx.conf`。
-
+- `/chat` 页面会固定渲染案情档案卡片和 workflow 面板
+- `chat` / `chat_stream` 的 workflow 元数据需要映射到前端消息状态
+- 咨询纪要导出文件名格式固定为 `咨询纪要-YYYYMMDD-HHmmss.txt`
+- 演示时建议搭配 `docs/labor-demo-kb` 中的分类化演示知识库使用

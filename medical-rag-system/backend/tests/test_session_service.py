@@ -29,6 +29,9 @@ class FakeRepo:
     def __init__(self):
         self.sessions = {}
         self.messages = []
+        self.case_records = {}
+        self.case_evidence_items = {}
+        self.case_artifacts = {}
 
     @contextmanager
     def transaction(self):
@@ -85,6 +88,15 @@ class FakeRepo:
         self.messages.append(dict(payload))
         return dict(payload)
 
+    def _list_messages(self, cur, *, session_id, limit=50, statuses=None, include_citations=False, before_seq=None):
+        del cur, include_citations
+        items = [dict(item) for item in self.messages if item["session_id"] == session_id]
+        if statuses:
+            items = [item for item in items if item.get("status") in statuses]
+        if before_seq is not None:
+            items = [item for item in items if (item.get("session_seq") or 0) < before_seq]
+        return items[-limit:]
+
     def _update_session(
         self,
         cur,
@@ -116,6 +128,66 @@ class FakeRepo:
             session["preview"] = meta_json.get("preview", "")
         self.sessions[session_id] = session
         return dict(session)
+
+    def _get_case_record_by_session(self, cur, *, session_id, user_id=None, for_update=False):
+        del cur, for_update
+        for record in self.case_records.values():
+            if record.get("session_id") != session_id:
+                continue
+            if user_id and record.get("user_id") != user_id:
+                continue
+            return dict(record)
+        return None
+
+    def _upsert_case_record(
+        self,
+        cur,
+        *,
+        case_id,
+        session_id,
+        user_id,
+        kb_id,
+        case_profile_json,
+        workflow_json,
+        claims_json,
+        summary_json,
+        created_at,
+        updated_at,
+    ):
+        del cur
+        record = {
+            "case_id": case_id,
+            "session_id": session_id,
+            "user_id": user_id,
+            "kb_id": kb_id,
+            "case_profile_json": dict(case_profile_json or {}),
+            "workflow_json": dict(workflow_json or {}),
+            "claims_json": list(claims_json or []),
+            "summary_json": dict(summary_json or {}),
+            "created_at": created_at,
+            "updated_at": updated_at,
+        }
+        self.case_records[case_id] = record
+        return dict(record)
+
+    def _list_case_evidence_items(self, cur, *, case_id):
+        del cur
+        return [dict(item) for item in self.case_evidence_items.get(case_id, [])]
+
+    def _replace_case_evidence_items(self, cur, *, case_id, items, now_value):
+        del cur
+        normalized = []
+        for item in items:
+            payload = dict(item)
+            payload["created_at"] = payload.get("created_at") or now_value
+            payload["updated_at"] = now_value
+            normalized.append(payload)
+        self.case_evidence_items[case_id] = normalized
+        return [dict(item) for item in normalized]
+
+    def _list_case_artifacts(self, cur, *, case_id):
+        del cur
+        return [dict(item) for item in self.case_artifacts.get(case_id, [])]
 
 
 class TestableSessionService(SessionService):
@@ -232,6 +304,8 @@ class SessionServiceTests(unittest.TestCase):
         self.assertEqual(result["case_profile"]["incident_region"], "深圳")
         self.assertEqual(result["session"]["case_profile_completeness"], "partial")
         self.assertIn("incident_time", result["missing_fields"])
+        self.assertIn("case_workbench", result)
+        self.assertEqual(result["case_workbench"]["case_record"]["session_id"], "s_1")
 
 
 if __name__ == "__main__":

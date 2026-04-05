@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.rag_engine import get_engine
+from app.core.runtime_profile import describe_runtime_profile
+from app.core.security import auth_cookie_secure
 from app.routers import auth, chat, citations, docs, experiments, knowledge_bases, retrieve
 
 
@@ -43,11 +45,18 @@ app.add_middleware(
 
 @app.get("/health", tags=["system"])
 def health_check():
+    engine = get_engine()
     return {
         "status": "ok",
         "app": settings.APP_NAME,
         "version": app.version,
         "mode": "multi-user",
+        "runtime_profile": {
+            **describe_runtime_profile(),
+            "auth_cookie_secure": auth_cookie_secure(),
+            "auth_cookie_secure_mode": str(settings.AUTH_COOKIE_SECURE),
+        },
+        "embedding_runtime": engine.embedding_service.describe_runtime(),
     }
 
 

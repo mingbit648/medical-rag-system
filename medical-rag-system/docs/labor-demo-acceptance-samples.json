@@ -1,0 +1,391 @@
+{
+  "mode": "api",
+  "kb": {
+    "kb_id": "kb_a07d6ced70ea",
+    "kb_name": "劳动争议演示库-v2",
+    "runtime_profile": {
+      "name": "demo",
+      "label": "演示优先",
+      "configured_embedding_provider": "hash",
+      "configured_embedding_model": "hash-256",
+      "configured_rerank_provider": "heuristic",
+      "configured_rerank_model": "heuristic",
+      "auth_cookie_secure": true,
+      "auth_cookie_secure_mode": "auto"
+    }
+  },
+  "items": [
+    {
+      "name": "没签劳动合同被辞退",
+      "query": "我在深圳于2024年3月入职，2026年1月15日被公司辞退，月工资8000元，公司一直没给我签劳动合同，赔偿怎么算？",
+      "response": {
+        "workflow_stage": "compensation_estimate",
+        "identified_issues": [
+          "未签劳动合同",
+          "解除/辞退补偿"
+        ],
+        "can_estimate_compensation": false,
+        "compensation_summary": null,
+        "evidence_checklist": [
+          {
+            "title": "劳动关系证明",
+            "detail": "如录用通知、工牌、考勤、工作群记录、工资转账记录。"
+          },
+          {
+            "title": "未签合同证明",
+            "detail": "保存劳动合同空白页、催签记录、入职登记表或录音。"
+          },
+          {
+            "title": "解除通知与沟通记录",
+            "detail": "如辞退通知、裁员公告、微信聊天、录音。"
+          }
+        ],
+        "action_plan": [
+          {
+            "title": "先补齐案情关键信息",
+            "detail": "确认入职时间、解除时间、月工资、解除原因和争议地区。"
+          },
+          {
+            "title": "判断解除是否合法",
+            "detail": "核对辞退理由、通知方式和是否存在规章制度依据。"
+          },
+          {
+            "title": "准备劳动仲裁路径",
+            "detail": "如协商无果，整理证据清单、仲裁请求事项和时间线。"
+          }
+        ],
+        "consultation_summary": "案情摘要：地区：深圳；时间：2024年3月；诉求：申请赔偿/补偿；解除原因：单位提出解除/辞退\n争议焦点：未签劳动合同、解除/辞退补偿\n证据清单：劳动关系证明；未签合同证明；解除通知与沟通记录\n下一步路径：先补齐案情关键信息；判断解除是否合法；准备劳动仲裁路径\n说明：本轮已结合当前知识库中的 8 条证据。",
+        "citations": [
+          {
+            "title": "# 劳动合同法-未签合同与解除摘录",
+            "doc_id": "doc_e82c43c075d0",
+            "page": null
+          },
+          {
+            "title": "# 劳动报酬与解除补偿演示要点",
+            "doc_id": "doc_51175968bebf",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁申请书示范模板",
+            "doc_id": "doc_067d157e7ea5",
+            "page": null
+          },
+          {
+            "title": "# 未签合同与辞退补偿审查要点",
+            "doc_id": "doc_7d24f9ed512c",
+            "page": null
+          },
+          {
+            "title": "# 劳动争议调解仲裁法-程序摘录",
+            "doc_id": "doc_9fe6033306da",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁演示流程清单",
+            "doc_id": "doc_48715bcaf29f",
+            "page": null
+          },
+          {
+            "title": "# 考勤与解除通知样本",
+            "doc_id": "doc_e870ad21990e",
+            "page": null
+          },
+          {
+            "title": "# 劳动关系与欠薪证据清单样本",
+            "doc_id": "doc_9ca95ce3837e",
+            "page": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "公司拖欠工资",
+      "query": "公司拖欠工资两个月，我现在怎么办？",
+      "response": {
+        "workflow_stage": "action_plan",
+        "identified_issues": [
+          "拖欠工资"
+        ],
+        "can_estimate_compensation": false,
+        "compensation_summary": {
+          "currency": "CNY",
+          "items": [
+            {
+              "title": "拖欠工资处理提示",
+              "amount": null,
+              "formula": "两个月",
+              "detail": "拖欠工资部分通常按实际欠付金额主张，同时可并行投诉或申请仲裁。"
+            }
+          ],
+          "total_amount": null,
+          "caution": "以下结果为规则测算，实际金额需结合解除原因、工资口径、证据充分程度和当地裁判规则核实。"
+        },
+        "evidence_checklist": [
+          {
+            "title": "劳动关系证明",
+            "detail": "如录用通知、工牌、考勤、工作群记录、工资转账记录。"
+          },
+          {
+            "title": "工资欠付证明",
+            "detail": "如工资条、银行流水、薪资约定、催薪通知。"
+          }
+        ],
+        "action_plan": [
+          {
+            "title": "先补齐案情关键信息",
+            "detail": "确认入职时间、解除时间、月工资、解除原因和争议地区。"
+          },
+          {
+            "title": "同步保全工资证据",
+            "detail": "优先固定工资约定、银行流水、催薪记录，再考虑投诉或仲裁。"
+          },
+          {
+            "title": "准备劳动仲裁路径",
+            "detail": "如协商无果，整理证据清单、仲裁请求事项和时间线。"
+          }
+        ],
+        "consultation_summary": "案情摘要：诉求：确认维权处理路径\n争议焦点：拖欠工资\n赔偿/补偿估算：拖欠工资处理提示（两个月）\n证据清单：劳动关系证明；工资欠付证明\n下一步路径：先补齐案情关键信息；同步保全工资证据；准备劳动仲裁路径\n说明：本轮已结合当前知识库中的 8 条证据。",
+        "citations": [
+          {
+            "title": "# 拖欠工资维权提示",
+            "doc_id": "doc_b3744f119bdf",
+            "page": null
+          },
+          {
+            "title": "# 劳动争议调解仲裁法-程序摘录",
+            "doc_id": "doc_9fe6033306da",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁申请书示范模板",
+            "doc_id": "doc_067d157e7ea5",
+            "page": null
+          },
+          {
+            "title": "# 劳动关系与欠薪证据清单样本",
+            "doc_id": "doc_9ca95ce3837e",
+            "page": null
+          },
+          {
+            "title": "# 未签合同与辞退补偿审查要点",
+            "doc_id": "doc_7d24f9ed512c",
+            "page": null
+          },
+          {
+            "title": "# 劳动报酬与解除补偿演示要点",
+            "doc_id": "doc_51175968bebf",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁演示流程清单",
+            "doc_id": "doc_48715bcaf29f",
+            "page": null
+          },
+          {
+            "title": "# 劳动合同法-未签合同与解除摘录",
+            "doc_id": "doc_e82c43c075d0",
+            "page": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "想申请劳动仲裁",
+      "query": "我想申请劳动仲裁，下一步流程怎么走？",
+      "response": {
+        "workflow_stage": "action_plan",
+        "identified_issues": [],
+        "can_estimate_compensation": false,
+        "compensation_summary": null,
+        "evidence_checklist": [
+          {
+            "title": "劳动关系证明",
+            "detail": "如录用通知、工牌、考勤、工作群记录、工资转账记录。"
+          }
+        ],
+        "action_plan": [
+          {
+            "title": "先补齐案情关键信息",
+            "detail": "确认入职时间、解除时间、月工资、解除原因和争议地区。"
+          },
+          {
+            "title": "准备劳动仲裁路径",
+            "detail": "如协商无果，整理证据清单、仲裁请求事项和时间线。"
+          },
+          {
+            "title": "更新当前维权进度",
+            "detail": "你已进入正式维权阶段，下一轮重点补材料和请求事项。"
+          }
+        ],
+        "consultation_summary": "案情摘要：诉求：申请劳动仲裁\n证据清单：劳动关系证明\n下一步路径：先补齐案情关键信息；准备劳动仲裁路径；更新当前维权进度\n说明：本轮已结合当前知识库中的 8 条证据。",
+        "citations": [
+          {
+            "title": "# 劳动争议调解仲裁法-程序摘录",
+            "doc_id": "doc_9fe6033306da",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁演示流程清单",
+            "doc_id": "doc_48715bcaf29f",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁申请书示范模板",
+            "doc_id": "doc_067d157e7ea5",
+            "page": null
+          },
+          {
+            "title": "# 劳动报酬与解除补偿演示要点",
+            "doc_id": "doc_51175968bebf",
+            "page": null
+          },
+          {
+            "title": "# 拖欠工资维权提示",
+            "doc_id": "doc_b3744f119bdf",
+            "page": null
+          },
+          {
+            "title": "# 未签合同与辞退补偿审查要点",
+            "doc_id": "doc_7d24f9ed512c",
+            "page": null
+          },
+          {
+            "title": "# 劳动合同法-未签合同与解除摘录",
+            "doc_id": "doc_e82c43c075d0",
+            "page": null
+          },
+          {
+            "title": "# 劳动关系与欠薪证据清单样本",
+            "doc_id": "doc_9ca95ce3837e",
+            "page": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "只有一句“怎么办”",
+      "query": "怎么办",
+      "response": {
+        "workflow_stage": "intake",
+        "identified_issues": [],
+        "can_estimate_compensation": false,
+        "compensation_summary": null,
+        "evidence_checklist": [],
+        "action_plan": [],
+        "consultation_summary": null,
+        "citations": []
+      }
+    },
+    {
+      "name": "案情已补全后再次追问赔偿",
+      "query": "案情我都补全了，再帮我算赔偿。",
+      "response": {
+        "workflow_stage": "compensation_estimate",
+        "identified_issues": [
+          "解除/辞退补偿",
+          "拖欠工资"
+        ],
+        "can_estimate_compensation": true,
+        "compensation_summary": {
+          "currency": "CNY",
+          "items": [
+            {
+              "title": "解除/辞退经济补偿估算",
+              "amount": 24000.0,
+              "formula": "12000 × 2.0 月",
+              "detail": "规则测算按工作年限折算补偿月数，仅作演示用途；是否属于违法解除、是否应支付赔偿金需结合解除原因另行判断。"
+            },
+            {
+              "title": "拖欠工资处理提示",
+              "amount": 24000.0,
+              "formula": "24000",
+              "detail": "拖欠工资部分通常按实际欠付金额主张，同时可并行投诉或申请仲裁。"
+            }
+          ],
+          "total_amount": 48000.0,
+          "caution": "以下结果为规则测算，实际金额需结合解除原因、工资口径、证据充分程度和当地裁判规则核实。"
+        },
+        "evidence_checklist": [
+          {
+            "title": "劳动关系证明",
+            "detail": "如录用通知、工牌、考勤、工作群记录、工资转账记录。"
+          },
+          {
+            "title": "解除通知与沟通记录",
+            "detail": "如辞退通知、裁员公告、微信聊天、录音。"
+          },
+          {
+            "title": "工资欠付证明",
+            "detail": "如工资条、银行流水、薪资约定、催薪通知。"
+          }
+        ],
+        "action_plan": [
+          {
+            "title": "先补齐案情关键信息",
+            "detail": "确认入职时间、解除时间、月工资、解除原因和争议地区。"
+          },
+          {
+            "title": "同步保全工资证据",
+            "detail": "优先固定工资约定、银行流水、催薪记录，再考虑投诉或仲裁。"
+          },
+          {
+            "title": "判断解除是否合法",
+            "detail": "核对辞退理由、通知方式和是否存在规章制度依据。"
+          },
+          {
+            "title": "准备劳动仲裁路径",
+            "detail": "如协商无果，整理证据清单、仲裁请求事项和时间线。"
+          },
+          {
+            "title": "更新当前维权进度",
+            "detail": "你已进入正式维权阶段，下一轮重点补材料和请求事项。"
+          }
+        ],
+        "consultation_summary": "案情摘要：地区：深圳；时间：2026-01；诉求：测算赔偿与补偿；解除原因：裁员\n争议焦点：解除/辞退补偿、拖欠工资\n赔偿/补偿估算：解除/辞退经济补偿估算（12000 × 2.0 月，预计金额 24000 元）；拖欠工资处理提示（24000，预计金额 24000 元）\n证据清单：劳动关系证明；解除通知与沟通记录；工资欠付证明\n下一步路径：先补齐案情关键信息；同步保全工资证据；判断解除是否合法\n说明：本轮已结合当前知识库中的 8 条证据。",
+        "citations": [
+          {
+            "title": "# 劳动合同法-未签合同与解除摘录",
+            "doc_id": "doc_e82c43c075d0",
+            "page": null
+          },
+          {
+            "title": "# 劳动报酬与解除补偿演示要点",
+            "doc_id": "doc_51175968bebf",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁申请书示范模板",
+            "doc_id": "doc_067d157e7ea5",
+            "page": null
+          },
+          {
+            "title": "# 未签合同与辞退补偿审查要点",
+            "doc_id": "doc_7d24f9ed512c",
+            "page": null
+          },
+          {
+            "title": "# 拖欠工资维权提示",
+            "doc_id": "doc_b3744f119bdf",
+            "page": null
+          },
+          {
+            "title": "# 劳动关系与欠薪证据清单样本",
+            "doc_id": "doc_9ca95ce3837e",
+            "page": null
+          },
+          {
+            "title": "# 劳动争议调解仲裁法-程序摘录",
+            "doc_id": "doc_9fe6033306da",
+            "page": null
+          },
+          {
+            "title": "# 劳动仲裁演示流程清单",
+            "doc_id": "doc_48715bcaf29f",
+            "page": null
+          }
+        ]
+      }
+    }
+  ]
+}

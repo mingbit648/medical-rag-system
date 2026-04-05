@@ -1,0 +1,886 @@
+{
+  "schema_version": "labor_system_eval_v2",
+  "dataset_size": 12,
+  "sampled_from_size": 95,
+  "dataset_version": "cd54c7b43d95d4df",
+  "metrics": {
+    "workflow_stage_accuracy": 1.0,
+    "issue_extraction_accuracy": 1.0,
+    "compensation_eligibility_accuracy": 1.0,
+    "citation_hit_rate": 1.0,
+    "citation_top1_hit_rate": 0.0,
+    "citation_reference_rate": 1.0,
+    "citation_precision@3": 0.4166,
+    "exact_chunk_hit@3": null,
+    "exact_chunk_labeled_cases": 0,
+    "empty_recall_rate": 0.0,
+    "avg_retrieval_ms": 222.8,
+    "avg_generation_ms": 21129.4,
+    "avg_total_ms": 21400.17
+  },
+  "kb_meta": {
+    "kb_id": "kb_077e2c08aad1",
+    "kb_name": "默认知识库",
+    "runtime_profile": {
+      "name": "demo",
+      "label": "演示优先",
+      "configured_embedding_provider": "hash",
+      "configured_embedding_model": "hash-256",
+      "configured_rerank_provider": "heuristic",
+      "configured_rerank_model": "heuristic",
+      "auth_cookie_secure": true,
+      "auth_cookie_secure_mode": "auto"
+    },
+    "document_count": 23,
+    "corpus_version": "5ac8363f8d59ae83",
+    "chunk_strategy_version": "law_structured_v1"
+  },
+  "runtime_meta": {
+    "embedding_runtime": {
+      "configured_provider": "hash",
+      "configured_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "effective_provider": "hash",
+      "effective_model": "hash-256",
+      "service_name": "hash-256",
+      "fallback_active": false,
+      "fallback_reason": null
+    },
+    "rerank_runtime": {
+      "configured_provider": "heuristic",
+      "configured_model": "heuristic",
+      "effective_provider": "heuristic",
+      "effective_model": "heuristic",
+      "fallback_active": false,
+      "fallback_reason": null
+    }
+  },
+  "manual_review_queue": [
+    {
+      "case_id": "paper_labor_001",
+      "query": "未签劳动合同可以主张哪些权利",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "issue_identification",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    },
+    {
+      "case_id": "paper_labor_002",
+      "query": "请问未签劳动合同可以主张哪些权利",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "issue_identification",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    },
+    {
+      "case_id": "paper_labor_003",
+      "query": "我想确认一下，未签劳动合同可以主张哪些权利",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "issue_identification",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    },
+    {
+      "case_id": "paper_labor_006",
+      "query": "公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "action_plan",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    },
+    {
+      "case_id": "paper_labor_007",
+      "query": "请问公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "action_plan",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    },
+    {
+      "case_id": "paper_labor_008",
+      "query": "我想确认一下，公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "action_plan",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    },
+    {
+      "case_id": "paper_labor_009",
+      "query": "如果按我的情况，公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "action_plan",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    },
+    {
+      "case_id": "paper_labor_011",
+      "query": "经济性裁员的经济补偿怎么算",
+      "reason": "引用精度较低，建议人工核对",
+      "actual_stage": "compensation_estimate",
+      "citation_precision@3": 0.3333,
+      "citation_count": 8
+    }
+  ],
+  "details": [
+    {
+      "case_id": "paper_labor_001",
+      "query": "未签劳动合同可以主张哪些权利",
+      "expected_stage": "issue_identification",
+      "actual_stage": "issue_identification",
+      "expected_issue_labels": [
+        "未签劳动合同"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df",
+        "chk_e8e0605f89a81ee5",
+        "chk_9e2aad5f24767a82",
+        "chk_1313ccde6f99d818",
+        "chk_4f8a69b99487ecc8",
+        "chk_001ea660418eff6e"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 6,
+      "empty_recall": false,
+      "retrieval_ms": 916.95,
+      "generation_ms": 19573.48,
+      "total_ms": 20553.04
+    },
+    {
+      "case_id": "paper_labor_002",
+      "query": "请问未签劳动合同可以主张哪些权利",
+      "expected_stage": "issue_identification",
+      "actual_stage": "issue_identification",
+      "expected_issue_labels": [
+        "未签劳动合同"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df",
+        "chk_e8e0605f89a81ee5",
+        "chk_9e2aad5f24767a82",
+        "chk_1313ccde6f99d818",
+        "chk_4f8a69b99487ecc8",
+        "chk_001ea660418eff6e"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 3,
+      "empty_recall": false,
+      "retrieval_ms": 130.97,
+      "generation_ms": 16491.9,
+      "total_ms": 16665.15
+    },
+    {
+      "case_id": "paper_labor_003",
+      "query": "我想确认一下，未签劳动合同可以主张哪些权利",
+      "expected_stage": "issue_identification",
+      "actual_stage": "issue_identification",
+      "expected_issue_labels": [
+        "未签劳动合同"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f",
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df",
+        "chk_4f8a69b99487ecc8",
+        "chk_e8e0605f89a81ee5",
+        "chk_1313ccde6f99d818",
+        "chk_c3b7f91b8b6ac708",
+        "chk_001ea660418eff6e"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 4,
+      "empty_recall": false,
+      "retrieval_ms": 234.89,
+      "generation_ms": 20920.96,
+      "total_ms": 21214.32
+    },
+    {
+      "case_id": "paper_labor_004",
+      "query": "如果按我的情况，未签劳动合同可以主张哪些权利",
+      "expected_stage": "issue_identification",
+      "actual_stage": "issue_identification",
+      "expected_issue_labels": [
+        "未签劳动合同"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9e2aad5f24767a82",
+        "chk_3573cb8e9c93533e",
+        "chk_e8e0605f89a81ee5",
+        "chk_cfe2e2e021d3c969",
+        "chk_f47e78b403cf57df",
+        "chk_4f8a69b99487ecc8",
+        "chk_1313ccde6f99d818"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9e2aad5f24767a82",
+        "chk_3573cb8e9c93533e"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.6667,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 152.05,
+      "generation_ms": 18687.54,
+      "total_ms": 18905.9
+    },
+    {
+      "case_id": "paper_labor_005",
+      "query": "麻烦结合劳动法规说明：未签劳动合同可以主张哪些权利",
+      "expected_stage": "issue_identification",
+      "actual_stage": "issue_identification",
+      "expected_issue_labels": [
+        "未签劳动合同"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9e2aad5f24767a82",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df",
+        "chk_1313ccde6f99d818",
+        "chk_d08fbf7fbb9887dc",
+        "chk_dfd9a809c6c700c3",
+        "chk_c3b7f91b8b6ac708"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9e2aad5f24767a82",
+        "chk_3573cb8e9c93533e"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.6667,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 4,
+      "empty_recall": false,
+      "retrieval_ms": 158.47,
+      "generation_ms": 18771.79,
+      "total_ms": 18971.3
+    },
+    {
+      "case_id": "paper_labor_006",
+      "query": "公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_7bc57421ef9370a6",
+        "chk_9e2aad5f24767a82",
+        "chk_9d5b5d3331938ea8",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df",
+        "chk_c3b7f91b8b6ac708",
+        "chk_1313ccde6f99d818"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_7bc57421ef9370a6",
+        "chk_9e2aad5f24767a82"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 5,
+      "empty_recall": false,
+      "retrieval_ms": 151.72,
+      "generation_ms": 22022.9,
+      "total_ms": 22205.03
+    },
+    {
+      "case_id": "paper_labor_007",
+      "query": "请问公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_7bc57421ef9370a6",
+        "chk_9e2aad5f24767a82",
+        "chk_9d5b5d3331938ea8",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df",
+        "chk_c3b7f91b8b6ac708",
+        "chk_1313ccde6f99d818"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_7bc57421ef9370a6",
+        "chk_9e2aad5f24767a82"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 5,
+      "empty_recall": false,
+      "retrieval_ms": 154.8,
+      "generation_ms": 24661.03,
+      "total_ms": 24842.17
+    },
+    {
+      "case_id": "paper_labor_008",
+      "query": "我想确认一下，公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca",
+        "doc_536580e90bca"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_7bc57421ef9370a6",
+        "chk_3573cb8e9c93533e",
+        "chk_9d5b5d3331938ea8",
+        "chk_f47e78b403cf57df",
+        "chk_c3b7f91b8b6ac708",
+        "chk_9e2aad5f24767a82",
+        "chk_c6a4d5864ed2ff12"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_7bc57421ef9370a6",
+        "chk_3573cb8e9c93533e"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 5,
+      "empty_recall": false,
+      "retrieval_ms": 171.37,
+      "generation_ms": 23790.22,
+      "total_ms": 23996.23
+    },
+    {
+      "case_id": "paper_labor_009",
+      "query": "如果按我的情况，公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9e2aad5f24767a82",
+        "chk_7bc57421ef9370a6",
+        "chk_3573cb8e9c93533e",
+        "chk_9d5b5d3331938ea8",
+        "chk_c3b7f91b8b6ac708",
+        "chk_f47e78b403cf57df",
+        "chk_1313ccde6f99d818"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_607dcbcaf816"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9e2aad5f24767a82",
+        "chk_7bc57421ef9370a6"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 5,
+      "empty_recall": false,
+      "retrieval_ms": 145.47,
+      "generation_ms": 20253.52,
+      "total_ms": 20448.53
+    },
+    {
+      "case_id": "paper_labor_010",
+      "query": "麻烦结合劳动法规说明：公司没签劳动合同又把我辞退了，维权路径怎么走",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_607dcbcaf816",
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca",
+        "doc_536580e90bca"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9d5b5d3331938ea8",
+        "chk_9e2aad5f24767a82",
+        "chk_7bc57421ef9370a6",
+        "chk_3573cb8e9c93533e",
+        "chk_f47e78b403cf57df",
+        "chk_1313ccde6f99d818",
+        "chk_c6a4d5864ed2ff12"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_536580e90bca"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_9d5b5d3331938ea8",
+        "chk_9e2aad5f24767a82"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.6667,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 4,
+      "empty_recall": false,
+      "retrieval_ms": 146.83,
+      "generation_ms": 28070.41,
+      "total_ms": 28265.31
+    },
+    {
+      "case_id": "paper_labor_011",
+      "query": "经济性裁员的经济补偿怎么算",
+      "expected_stage": "compensation_estimate",
+      "actual_stage": "compensation_estimate",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_8901078e8b12",
+        "doc_8901078e8b12",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_4fbd94dec09d"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_12b688d1d9c897a1",
+        "chk_e8e0605f89a81ee5",
+        "chk_f32e35c92afbd446",
+        "chk_f47e78b403cf57df",
+        "chk_cfe2e2e021d3c969",
+        "chk_9d5b5d3331938ea8",
+        "chk_c59750094573b8b3"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_8901078e8b12"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_12b688d1d9c897a1",
+        "chk_e8e0605f89a81ee5"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 147.25,
+      "generation_ms": 19255.28,
+      "total_ms": 19456.48
+    },
+    {
+      "case_id": "paper_labor_012",
+      "query": "请问经济性裁员的经济补偿怎么算",
+      "expected_stage": "compensation_estimate",
+      "actual_stage": "compensation_estimate",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_536580e90bca",
+        "doc_f86ec6589d0f"
+      ],
+      "relevant_chunk_ids": [],
+      "citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_8901078e8b12",
+        "doc_8901078e8b12",
+        "doc_f86ec6589d0f",
+        "doc_536580e90bca",
+        "doc_536580e90bca",
+        "doc_4fbd94dec09d"
+      ],
+      "citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_12b688d1d9c897a1",
+        "chk_e8e0605f89a81ee5",
+        "chk_f32e35c92afbd446",
+        "chk_f47e78b403cf57df",
+        "chk_cfe2e2e021d3c969",
+        "chk_9d5b5d3331938ea8",
+        "chk_c59750094573b8b3"
+      ],
+      "top3_citation_doc_ids": [
+        "doc_8901078e8b12",
+        "doc_536580e90bca",
+        "doc_8901078e8b12"
+      ],
+      "top3_citation_chunk_ids": [
+        "chk_a22f6d21110ea373",
+        "chk_12b688d1d9c897a1",
+        "chk_e8e0605f89a81ee5"
+      ],
+      "citation_hit": true,
+      "top1_citation_hit": false,
+      "citation_precision@3": 0.3333,
+      "exact_chunk_hit@3": null,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 162.78,
+      "generation_ms": 21053.8,
+      "total_ms": 21278.55
+    }
+  ]
+}

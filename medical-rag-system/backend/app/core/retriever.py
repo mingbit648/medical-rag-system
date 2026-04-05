@@ -101,31 +101,40 @@ def rrf_fusion(bm25_ranked: List[Dict[str, Any]], vector_ranked: List[Dict[str, 
 def load_cross_encoder(model_name: str, device: str, state: dict) -> Optional[Any]:
     """加载或返回已缓存的 CrossEncoder。state 是一个可变容器 dict。"""
     if state.get("disabled"):
+        state.setdefault("last_error", "CrossEncoder 已禁用")
         return None
     if state.get("model") is not None:
+        state["last_error"] = None
         return state["model"]
     if CrossEncoder is None:
         state["disabled"] = True
+        state["last_error"] = "CrossEncoder 不可用"
         logger.warning("CrossEncoder 不可用，回退启发式 rerank")
         return None
     try:
         state["model"] = CrossEncoder(model_name, device=device)
+        state["last_error"] = None
         return state["model"]
     except Exception as exc:  # pragma: no cover
         state["disabled"] = True
+        state["last_error"] = str(exc)
         logger.warning("加载 CrossEncoder 失败，回退启发式 rerank: %s", exc)
         return None
 
 
-def score_cross_encoder(query: str, candidates: List[ChunkRecord], encoder) -> List[float]:
+def score_cross_encoder(query: str, candidates: List[ChunkRecord], encoder, state: Optional[dict] = None) -> List[float]:
     if not candidates or encoder is None:
         return []
     pairs = [(query, chunk.chunk_text) for chunk in candidates]
     try:
         scores = encoder.predict(pairs, show_progress_bar=False)
         scores = np.asarray(scores, dtype=np.float32).reshape(-1)
+        if state is not None:
+            state["last_error"] = None
         return [float(x) for x in scores.tolist()]
     except Exception as exc:  # pragma: no cover
+        if state is not None:
+            state["last_error"] = str(exc)
         logger.warning("CrossEncoder rerank 失败，回退启发式 rerank: %s", exc)
         return []
 
@@ -137,6 +146,7 @@ def siliconflow_rerank(
     base_url: str,
     model: str,
     top_n: int = 30,
+    state: Optional[dict] = None,
 ) -> List[float]:
     """调用 SiliconFlow rerank API，返回与 candidates 对齐的分数列表。"""
     if not candidates or not api_key:
@@ -166,8 +176,12 @@ def siliconflow_rerank(
         for item in results:
             score_map[item["index"]] = float(item["relevance_score"])
         # 按 candidates 原始顺序返回分数，未返回的设为 0
+        if state is not None:
+            state["last_error"] = None
         return [score_map.get(i, 0.0) for i in range(len(candidates))]
     except Exception as exc:
+        if state is not None:
+            state["last_error"] = str(exc)
         logger.warning("SiliconFlow rerank 失败，回退启发式 rerank: %s", exc)
         return []
 
@@ -182,6 +196,7 @@ def rerank(
     chunk_terms: Dict[str, List[str]],
     cross_encoder_state: dict,
     cross_encoder_model_name: str,
+    runtime_info: Optional[dict] = None,
 ) -> List[Dict[str, Any]]:
     bm25_map = {item["chunk_id"]: item["score"] for item in bm25_ranked}
     vector_map = {item["chunk_id"]: item["score"] for item in vector_ranked}
@@ -190,11 +205,24 @@ def rerank(
 
     # 根据 RERANK_PROVIDER 选择重排序方式
     rerank_provider = (settings.RERANK_PROVIDER or "").strip().lower()
+    configured_provider = rerank_provider or "cross-encoder"
+    configured_model = (
+        settings.SILICONFLOW_RERANK_MODEL
+        if configured_provider == "siliconflow"
+        else cross_encoder_model_name
+        if configured_provider not in {"heuristic", "none", "disabled", "simple"}
+        else "heuristic"
+    )
     cross_scores: List[float] = []
+    effective_provider = "heuristic"
+    effective_model = "heuristic"
+    fallback_active = False
+    fallback_reason = None
 
     if rerank_provider in {"heuristic", "none", "disabled", "simple"}:
         cross_scores = []
     elif rerank_provider == "siliconflow" and settings.SILICONFLOW_API_KEY:
+        siliconflow_state: dict[str, Any] = {}
         cross_scores = siliconflow_rerank(
             query=query,
             candidates=candidates,
@@ -202,12 +230,47 @@ def rerank(
             base_url=settings.SILICONFLOW_BASE_URL,
             model=settings.SILICONFLOW_RERANK_MODEL,
             top_n=len(candidates),
+            state=siliconflow_state,
         )
+        if len(cross_scores) == len(candidates):
+            effective_provider = "siliconflow"
+            effective_model = settings.SILICONFLOW_RERANK_MODEL
+        elif candidates:
+            fallback_active = True
+            fallback_reason = siliconflow_state.get("last_error") or "SiliconFlow rerank 不可用"
+    elif rerank_provider == "siliconflow":
+        fallback_active = True
+        fallback_reason = "SILICONFLOW_API_KEY 未设置"
     else:
         encoder = load_cross_encoder(cross_encoder_model_name, settings.CROSS_ENCODER_DEVICE, cross_encoder_state)
-        cross_scores = score_cross_encoder(query, candidates, encoder)
+        cross_scores = score_cross_encoder(query, candidates, encoder, cross_encoder_state)
+        if len(cross_scores) == len(candidates):
+            effective_provider = "cross-encoder"
+            effective_model = cross_encoder_model_name
+        elif candidates:
+            fallback_active = True
+            fallback_reason = cross_encoder_state.get("last_error") or "CrossEncoder rerank 不可用"
 
     has_cross_scores = len(cross_scores) == len(candidates) and len(candidates) > 0
+    if not has_cross_scores and effective_provider != "heuristic":
+        effective_provider = "heuristic"
+        effective_model = "heuristic"
+    if has_cross_scores:
+        fallback_active = False
+        fallback_reason = None
+
+    if runtime_info is not None:
+        runtime_info.clear()
+        runtime_info.update(
+            {
+                "configured_provider": configured_provider,
+                "configured_model": configured_model,
+                "effective_provider": effective_provider,
+                "effective_model": effective_model,
+                "fallback_active": fallback_active,
+                "fallback_reason": fallback_reason,
+            }
+        )
 
     ranked = []
     qset = set(query_tokens)

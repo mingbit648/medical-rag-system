@@ -1,6 +1,25 @@
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _detect_backend_root() -> Path:
+    current = Path(__file__).resolve()
+    candidates = [current.parents[index] for index in range(1, min(len(current.parents), 5))]
+    for candidate in candidates:
+        if (candidate / "app").is_dir() and (candidate / "requirements.txt").exists():
+            return candidate
+    return current.parents[2]
+
+
+BACKEND_ROOT = _detect_backend_root()
+REPO_ROOT = (
+    BACKEND_ROOT.parent
+    if (BACKEND_ROOT.parent / "frontend").exists() or (BACKEND_ROOT.parent / "docker-compose.yml").exists()
+    else BACKEND_ROOT
+)
+ENV_FILE = REPO_ROOT / ".env" if (REPO_ROOT / ".env").exists() else BACKEND_ROOT / ".env"
 
 
 class Settings(BaseSettings):
@@ -12,6 +31,9 @@ class Settings(BaseSettings):
     CORS_ALLOW_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
     DATA_DIR: str = "data"
     UPLOAD_DIR: str = "data/uploads"
+    AUDIT_LOG_PATH: str = "data/audit/audit.log"
+    MAX_UPLOAD_FILE_SIZE_MB: int = 20
+    ALLOWED_UPLOAD_EXTENSIONS: str = ".txt,.md,.docx,.pdf,.html,.htm"
     DATABASE_URL: str = "postgresql://postgres:postgres123@localhost:5432/legal_rag"
     DEFAULT_KB_NAME: str = "默认知识库"
     DEFAULT_KB_DESCRIPTION: str = "迁移后的默认共享知识库"
@@ -20,7 +42,7 @@ class Settings(BaseSettings):
 
     AUTH_COOKIE_NAME: str = "legal_rag_session"
     AUTH_SESSION_DAYS: int = 14
-    AUTH_COOKIE_SECURE: bool | str = False
+    AUTH_COOKIE_SECURE: bool | str = "auto"
     BOOTSTRAP_ADMIN_EMAIL: str = ""
     BOOTSTRAP_ADMIN_PASSWORD: str = ""
     BOOTSTRAP_ADMIN_DISPLAY_NAME: str = "系统管理员"
@@ -70,9 +92,11 @@ class Settings(BaseSettings):
     DEEPSEEK_BASE_URL: str = "https://api.deepseek.com"
     DEEPSEEK_API_KEY: str = ""
 
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
+    model_config = SettingsConfigDict(
+        env_file=str(ENV_FILE),
+        case_sensitive=True,
+        extra="ignore",
+    )
 
 
 @lru_cache()

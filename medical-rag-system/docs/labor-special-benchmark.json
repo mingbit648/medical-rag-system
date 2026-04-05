@@ -1,0 +1,26 @@
+{
+  "deprecated": true,
+  "dataset_version": "4753a2a90eccb295",
+  "dataset_size": 30,
+  "rule_module_metrics": {
+    "workflow_stage_accuracy": 0.9333,
+    "issue_extraction_accuracy": 1.0,
+    "compensation_eligibility_accuracy": 1.0
+  },
+  "system_metrics": {
+    "workflow_stage_accuracy": 0.9333,
+    "issue_extraction_accuracy": 1.0,
+    "compensation_eligibility_accuracy": 1.0,
+    "citation_hit_rate": 1.0,
+    "citation_reference_rate": 1.0,
+    "empty_recall_rate": 0.0,
+    "avg_retrieval_ms": 5.94,
+    "avg_generation_ms": 21738.6,
+    "avg_total_ms": 21760.5
+  },
+  "system_error": null,
+  "canonical_reports": {
+    "rule_module": "docs/labor-rule-module-benchmark.md",
+    "system": "docs/labor-system-evaluation.md"
+  }
+}

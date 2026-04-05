@@ -10,6 +10,25 @@ export interface DocumentCategoryOption {
     value: DocumentCategoryFilter
 }
 
+export const LABOR_DOCUMENT_CATEGORY_PRESETS = [
+    '法条',
+    '司法解释',
+    '指导意见',
+    '裁判规则',
+    '仲裁流程',
+    '文书模板',
+    '企业制度',
+    '证据样本',
+] as const
+
+export const LABOR_DOCUMENT_CATEGORY_SCENARIOS = [
+    { scenario: '未签劳动合同', categories: ['法条', '司法解释', '裁判规则'] },
+    { scenario: '被辞退/经济补偿', categories: ['法条', '司法解释', '裁判规则'] },
+    { scenario: '拖欠工资', categories: ['法条', '指导意见', '裁判规则'] },
+    { scenario: '劳动仲裁流程', categories: ['仲裁流程', '文书模板'] },
+    { scenario: '咨询纪要/文书模板', categories: ['文书模板', '证据样本'] },
+] as const
+
 export function normalizeDocumentCategory(category?: string | null): string | null {
     if (typeof category !== 'string') return null
     const normalized = category.trim().replace(/\s+/g, ' ')
@@ -37,6 +56,26 @@ export function buildDocumentCategoryOptions(
     ]
 
     return options.concat(categories.map((category) => ({ label: category, value: category })))
+}
+
+export function buildCategoryDraftOptions(
+    docs: Pick<DocStatusResult, 'category'>[],
+    search?: string
+): Array<{ label: string; value: string }> {
+    const existingCategories = docs
+        .map((doc) => normalizeDocumentCategory(doc.category))
+        .filter((category): category is string => Boolean(category))
+
+    const normalizedSearch = normalizeDocumentCategory(search)
+    const merged = Array.from(new Set([...LABOR_DOCUMENT_CATEGORY_PRESETS, ...existingCategories])).sort((left, right) =>
+        left.localeCompare(right, 'zh-CN')
+    )
+
+    const options = merged.map((category) => ({ label: category, value: category }))
+    if (normalizedSearch && !merged.includes(normalizedSearch)) {
+        return [{ label: `新建类别：${normalizedSearch}`, value: normalizedSearch }, ...options]
+    }
+    return options
 }
 
 export function filterDocumentsByCategory<T extends Pick<DocStatusResult, 'category'>>(

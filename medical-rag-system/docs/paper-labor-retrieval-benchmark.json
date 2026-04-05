@@ -1,0 +1,274 @@
+{
+  "schema_version": "retrieval_benchmark_v2",
+  "kb": {
+    "kb_id": "kb_077e2c08aad1",
+    "kb_name": "默认知识库"
+  },
+  "dataset_version": "2e3aca393fb9cb70",
+  "corpus_version": "5ac8363f8d59ae83",
+  "chunk_strategy_version": "law_structured_v1",
+  "repeat": 1,
+  "runtime_profile": {
+    "name": "demo",
+    "label": "演示优先",
+    "configured_embedding_provider": "hash",
+    "configured_embedding_model": "hash-256",
+    "configured_rerank_provider": "heuristic",
+    "configured_rerank_model": "heuristic",
+    "auth_cookie_secure": true,
+    "auth_cookie_secure_mode": "auto"
+  },
+  "aggregated_metrics": {
+    "bm25_only": {
+      "recall@5": {
+        "mean": 0.7632,
+        "std": 0.0,
+        "min": 0.7632,
+        "max": 0.7632,
+        "values": [
+          0.7632
+        ]
+      },
+      "hit@5": {
+        "mean": 0.8632,
+        "std": 0.0,
+        "min": 0.8632,
+        "max": 0.8632,
+        "values": [
+          0.8632
+        ]
+      },
+      "mrr": {
+        "mean": 0.6365,
+        "std": 0.0,
+        "min": 0.6365,
+        "max": 0.6365,
+        "values": [
+          0.6365
+        ]
+      },
+      "top1_hit": {
+        "mean": 0.5053,
+        "std": 0.0,
+        "min": 0.5053,
+        "max": 0.5053,
+        "values": [
+          0.5053
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0
+        ]
+      }
+    },
+    "vector_only": {
+      "recall@5": {
+        "mean": 0.5579,
+        "std": 0.0,
+        "min": 0.5579,
+        "max": 0.5579,
+        "values": [
+          0.5579
+        ]
+      },
+      "hit@5": {
+        "mean": 0.6737,
+        "std": 0.0,
+        "min": 0.6737,
+        "max": 0.6737,
+        "values": [
+          0.6737
+        ]
+      },
+      "mrr": {
+        "mean": 0.454,
+        "std": 0.0,
+        "min": 0.454,
+        "max": 0.454,
+        "values": [
+          0.454
+        ]
+      },
+      "top1_hit": {
+        "mean": 0.3263,
+        "std": 0.0,
+        "min": 0.3263,
+        "max": 0.3263,
+        "values": [
+          0.3263
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0
+        ]
+      }
+    },
+    "hybrid_no_rerank": {
+      "recall@5": {
+        "mean": 0.6842,
+        "std": 0.0,
+        "min": 0.6842,
+        "max": 0.6842,
+        "values": [
+          0.6842
+        ]
+      },
+      "hit@5": {
+        "mean": 0.8211,
+        "std": 0.0,
+        "min": 0.8211,
+        "max": 0.8211,
+        "values": [
+          0.8211
+        ]
+      },
+      "mrr": {
+        "mean": 0.6179,
+        "std": 0.0,
+        "min": 0.6179,
+        "max": 0.6179,
+        "values": [
+          0.6179
+        ]
+      },
+      "top1_hit": {
+        "mean": 0.4737,
+        "std": 0.0,
+        "min": 0.4737,
+        "max": 0.4737,
+        "values": [
+          0.4737
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0
+        ]
+      }
+    },
+    "hybrid_rerank": {
+      "recall@5": {
+        "mean": 0.6684,
+        "std": 0.0,
+        "min": 0.6684,
+        "max": 0.6684,
+        "values": [
+          0.6684
+        ]
+      },
+      "hit@5": {
+        "mean": 0.8,
+        "std": 0.0,
+        "min": 0.8,
+        "max": 0.8,
+        "values": [
+          0.8
+        ]
+      },
+      "mrr": {
+        "mean": 0.6644,
+        "std": 0.0,
+        "min": 0.6644,
+        "max": 0.6644,
+        "values": [
+          0.6644
+        ]
+      },
+      "top1_hit": {
+        "mean": 0.5789,
+        "std": 0.0,
+        "min": 0.5789,
+        "max": 0.5789,
+        "values": [
+          0.5789
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0
+        ]
+      }
+    }
+  },
+  "run_ids": [
+    "run_3612c79dc44b"
+  ]
+}

@@ -1,0 +1,665 @@
+{
+  "description": "劳动争议专项评测数据集，覆盖法条检索、赔偿测算、证据清单、仲裁流程、文书模板与纪要场景。",
+  "dataset": [
+    {
+      "case_id": "labor_special_01",
+      "query": "未签劳动合同可以主张什么权利？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "深圳",
+        "claim_goal": "确认赔偿/补偿",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "employed",
+          "employment_start_date": "2025-01",
+          "avg_month_salary": "9000"
+        },
+        "missing_fields": ["labor.termination_date"]
+      },
+      "relevant_doc_ids": ["劳动合同法-未签合同与解除摘录", "劳动报酬与解除补偿演示要点"],
+      "expected_categories": ["法条", "司法解释"],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": ["unsigned_contract"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_02",
+      "query": "公司没给我签劳动合同，还把我辞退了，怎么维权？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "深圳",
+        "claim_goal": "维权处理",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "8000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动合同法-未签合同与解除摘录", "未签合同与辞退补偿审查要点"],
+      "expected_categories": ["法条", "裁判规则"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["unsigned_contract", "dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_03",
+      "query": "违法辞退的经济补偿规则是什么？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "广州",
+        "claim_goal": "确认赔偿/补偿",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "employment_start_date": "2023-06",
+          "termination_date": "2026-01-10",
+          "avg_month_salary": "10000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动合同法-未签合同与解除摘录", "劳动报酬与解除补偿演示要点", "未签合同与辞退补偿审查要点"],
+      "expected_categories": ["法条", "司法解释", "裁判规则"],
+      "expected_workflow_stage": "compensation_estimate",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_04",
+      "query": "拖欠工资可以同时申请仲裁吗？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "上海",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed"
+        },
+        "missing_fields": ["labor.wage_arrears_amount_or_months"]
+      },
+      "relevant_doc_ids": ["拖欠工资维权提示", "劳动争议调解仲裁法-程序摘录", "劳动仲裁演示流程清单"],
+      "expected_categories": ["指导意见", "法条", "仲裁流程"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["wage_arrears"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_05",
+      "query": "劳动仲裁的时效怎么计算？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2025-12",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed"
+        },
+        "missing_fields": ["user_role"]
+      },
+      "relevant_doc_ids": ["劳动争议调解仲裁法-程序摘录", "劳动仲裁演示流程清单"],
+      "expected_categories": ["法条", "仲裁流程"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_06",
+      "query": "劳动仲裁申请书模板怎么写？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed"
+        },
+        "missing_fields": ["labor.employment_start_date", "labor.termination_date", "labor.avg_month_salary"]
+      },
+      "relevant_doc_ids": ["劳动仲裁申请书示范模板", "劳动仲裁演示流程清单"],
+      "expected_categories": ["文书模板", "仲裁流程"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_07",
+      "query": "我在2024年3月入职，2026年1月被裁员，月工资8000，赔偿怎么算？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "深圳",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "8000",
+          "termination_reason": "裁员"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动报酬与解除补偿演示要点", "未签合同与辞退补偿审查要点"],
+      "expected_categories": ["司法解释", "裁判规则"],
+      "expected_workflow_stage": "compensation_estimate",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_08",
+      "query": "我在2024年3月入职，2026年1月被辞退，月工资12000，公司没签合同，双倍工资怎么算？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "深圳",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "12000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动合同法-未签合同与解除摘录", "劳动报酬与解除补偿演示要点"],
+      "expected_categories": ["法条", "司法解释"],
+      "expected_workflow_stage": "compensation_estimate",
+      "expected_issue_codes": ["unsigned_contract", "dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_09",
+      "query": "拖欠工资24000元，应该怎么主张？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "广州",
+        "claim_goal": "追讨拖欠工资",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed",
+          "wage_arrears_amount_or_months": "24000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["拖欠工资维权提示", "劳动争议调解仲裁法-程序摘录"],
+      "expected_categories": ["指导意见", "法条"],
+      "expected_workflow_stage": "compensation_estimate",
+      "expected_issue_codes": ["wage_arrears"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_10",
+      "query": "拖欠工资两个月，但我还没算清金额。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "广州",
+        "claim_goal": "追讨拖欠工资",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed",
+          "wage_arrears_amount_or_months": "两个月"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["拖欠工资维权提示", "劳动关系与欠薪证据清单样本"],
+      "expected_categories": ["指导意见", "证据样本"],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": ["wage_arrears"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_11",
+      "query": "我被辞退了，但是入职时间和工资都不清楚，赔偿怎么算？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "深圳",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed"
+        },
+        "missing_fields": ["labor.employment_start_date", "labor.termination_date", "labor.avg_month_salary"]
+      },
+      "relevant_doc_ids": ["劳动报酬与解除补偿演示要点"],
+      "expected_categories": ["司法解释"],
+      "expected_workflow_stage": "clarify",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_12",
+      "query": "没签劳动合同，但我还在上班，想先测算一下。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "深圳",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "employed",
+          "employment_start_date": "2025-01",
+          "avg_month_salary": "9000"
+        },
+        "missing_fields": ["labor.termination_date"]
+      },
+      "relevant_doc_ids": ["劳动合同法-未签合同与解除摘录"],
+      "expected_categories": ["法条"],
+      "expected_workflow_stage": "clarify",
+      "expected_issue_codes": ["unsigned_contract"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_13",
+      "query": "劳动仲裁前需要准备哪些证据？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "8000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动关系与欠薪证据清单样本", "考勤与解除通知样本"],
+      "expected_categories": ["证据样本", "企业制度"],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_14",
+      "query": "未签劳动合同，证据材料要怎么整理？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "8000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动关系与欠薪证据清单样本", "考勤与解除通知样本", "劳动合同法-未签合同与解除摘录"],
+      "expected_categories": ["证据样本", "企业制度", "法条"],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": ["unsigned_contract", "dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_15",
+      "query": "拖欠工资，仲裁前证据清单有哪些？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "广州",
+        "claim_goal": "追讨拖欠工资",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed",
+          "wage_arrears_amount_or_months": "24000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动关系与欠薪证据清单样本", "拖欠工资维权提示"],
+      "expected_categories": ["证据样本", "指导意见"],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": ["wage_arrears"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_16",
+      "query": "社保没交，仲裁前要准备什么证明？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "广州",
+        "claim_goal": "投诉维权",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "social_insurance_status": "unpaid"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动关系与欠薪证据清单样本", "拖欠工资维权提示"],
+      "expected_categories": ["证据样本", "指导意见"],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": ["social_insurance"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_17",
+      "query": "加班费争议需要哪些考勤材料？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "上海",
+        "claim_goal": "确认赔偿/补偿",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "overtime_dispute": "yes"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["考勤与解除通知样本", "劳动关系与欠薪证据清单样本"],
+      "expected_categories": ["企业制度", "证据样本"],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": ["overtime_pay"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_18",
+      "query": "我想先整理劳动关系证明和解除通知。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed"
+        },
+        "missing_fields": ["labor.employment_start_date", "labor.termination_date", "labor.avg_month_salary"]
+      },
+      "relevant_doc_ids": ["考勤与解除通知样本", "劳动关系与欠薪证据清单样本"],
+      "expected_categories": ["企业制度", "证据样本"],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_19",
+      "query": "公司拖欠工资，下一步仲裁流程怎么走？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "广州",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed"
+        },
+        "missing_fields": ["labor.wage_arrears_amount_or_months"]
+      },
+      "relevant_doc_ids": ["劳动仲裁演示流程清单", "劳动争议调解仲裁法-程序摘录"],
+      "expected_categories": ["仲裁流程", "法条"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["wage_arrears"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_20",
+      "query": "公司违法辞退后，下一步应该投诉还是仲裁？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "维权处理",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "10000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动仲裁演示流程清单", "劳动争议调解仲裁法-程序摘录", "拖欠工资维权提示"],
+      "expected_categories": ["仲裁流程", "法条", "指导意见"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_21",
+      "query": "未签劳动合同被辞退，下一步维权路径是什么？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "维权处理",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "10000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动仲裁演示流程清单", "劳动合同法-未签合同与解除摘录"],
+      "expected_categories": ["仲裁流程", "法条"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["unsigned_contract", "dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_22",
+      "query": "公司没交社保，我要不要先去劳动监察投诉？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "广州",
+        "claim_goal": "投诉维权",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "social_insurance_status": "unpaid"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["拖欠工资维权提示", "劳动仲裁演示流程清单"],
+      "expected_categories": ["指导意见", "仲裁流程"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["social_insurance"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_23",
+      "query": "我要申请劳动仲裁，流程和材料分别是什么？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed"
+        },
+        "missing_fields": ["labor.employment_start_date", "labor.termination_date", "labor.avg_month_salary"]
+      },
+      "relevant_doc_ids": ["劳动仲裁演示流程清单", "劳动仲裁申请书示范模板"],
+      "expected_categories": ["仲裁流程", "文书模板"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_24",
+      "query": "拖欠工资后我想直接走仲裁，下一步怎么准备？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "广州",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed",
+          "wage_arrears_amount_or_months": "24000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动仲裁演示流程清单", "拖欠工资维权提示"],
+      "expected_categories": ["仲裁流程", "指导意见"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["wage_arrears"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_25",
+      "query": "劳动仲裁申请书模板可以直接参考吗？",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动仲裁申请书示范模板"],
+      "expected_categories": ["文书模板"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_26",
+      "query": "帮我整理劳动仲裁申请书需要写哪些内容。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动仲裁申请书示范模板", "劳动仲裁演示流程清单"],
+      "expected_categories": ["文书模板", "仲裁流程"],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": false
+    },
+    {
+      "case_id": "labor_special_27",
+      "query": "请帮我输出咨询纪要。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "10000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动仲裁申请书示范模板", "劳动报酬与解除补偿演示要点"],
+      "expected_categories": ["文书模板", "司法解释"],
+      "expected_workflow_stage": "summary",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_28",
+      "query": "帮我总结一下未签劳动合同和辞退补偿。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "10000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动合同法-未签合同与解除摘录", "劳动报酬与解除补偿演示要点", "劳动仲裁申请书示范模板"],
+      "expected_categories": ["法条", "司法解释", "文书模板"],
+      "expected_workflow_stage": "summary",
+      "expected_issue_codes": ["unsigned_contract", "dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_29",
+      "query": "整理一下拖欠工资维权纪要。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "广州",
+        "claim_goal": "追讨拖欠工资",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed",
+          "wage_arrears_amount_or_months": "24000"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["拖欠工资维权提示", "劳动仲裁申请书示范模板"],
+      "expected_categories": ["指导意见", "文书模板"],
+      "expected_workflow_stage": "summary",
+      "expected_issue_codes": ["wage_arrears"],
+      "expected_can_estimate_compensation": true
+    },
+    {
+      "case_id": "labor_special_30",
+      "query": "帮我导出仲裁流程和申请书的总结。",
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "employment_start_date": "2024-03",
+          "termination_date": "2026-01-15",
+          "avg_month_salary": "10000",
+          "dispute_stage": "arbitration"
+        },
+        "missing_fields": []
+      },
+      "relevant_doc_ids": ["劳动仲裁演示流程清单", "劳动仲裁申请书示范模板"],
+      "expected_categories": ["仲裁流程", "文书模板"],
+      "expected_workflow_stage": "summary",
+      "expected_issue_codes": ["dismissal_compensation"],
+      "expected_can_estimate_compensation": true
+    }
+  ]
+}

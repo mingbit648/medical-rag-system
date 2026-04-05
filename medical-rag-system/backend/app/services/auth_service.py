@@ -18,6 +18,8 @@ from app.repositories import PgRepository
 
 logger = logging.getLogger(__name__)
 
+_FORBIDDEN_BOOTSTRAP_PASSWORDS = frozenset({"Admin123456!", "ChangeMe123!"})
+
 
 class AuthError(RuntimeError):
     pass
@@ -45,6 +47,12 @@ class AuthService:
     def __init__(self, repo: PgRepository):
         self.repo = repo
 
+    def _validate_bootstrap_admin_credentials(self, admin_email: str, admin_password: str) -> None:
+        if not admin_email or not admin_password:
+            raise RuntimeError("缺少 BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD，无法初始化管理员。")
+        if admin_password in _FORBIDDEN_BOOTSTRAP_PASSWORDS:
+            raise RuntimeError("BOOTSTRAP_ADMIN_PASSWORD 不能使用仓库中的演示默认口令，请在 .env 或 docker compose 环境变量中显式覆盖。")
+
     def ensure_bootstrap_admin(self) -> Dict[str, Any]:
         admin_email = normalize_email(settings.BOOTSTRAP_ADMIN_EMAIL)
         admin_password = settings.BOOTSTRAP_ADMIN_PASSWORD.strip()
@@ -55,8 +63,7 @@ class AuthService:
         if existing_admin:
             return self._public_user(existing_admin)
 
-        if not admin_email or not admin_password:
-            raise RuntimeError("缺少 BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD，无法初始化管理员。")
+        self._validate_bootstrap_admin_credentials(admin_email, admin_password)
 
         existing = self.repo.get_user_by_email(admin_email)
         if existing:

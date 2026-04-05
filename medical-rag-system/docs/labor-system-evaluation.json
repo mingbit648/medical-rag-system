@@ -1,0 +1,1209 @@
+{
+  "dataset_size": 30,
+  "dataset_version": "4753a2a90eccb295",
+  "metrics": {
+    "workflow_stage_accuracy": 0.9333,
+    "issue_extraction_accuracy": 1.0,
+    "compensation_eligibility_accuracy": 1.0,
+    "citation_hit_rate": 1.0,
+    "citation_reference_rate": 1.0,
+    "empty_recall_rate": 0.0,
+    "avg_retrieval_ms": 5.94,
+    "avg_generation_ms": 21738.6,
+    "avg_total_ms": 21760.5
+  },
+  "kb_meta": {
+    "kb_id": "kb_b811e235a3f2",
+    "kb_name": "劳动争议演示库-v2",
+    "runtime_profile": {
+      "name": "demo",
+      "label": "演示优先",
+      "configured_embedding_provider": "hash",
+      "configured_embedding_model": "hash-256",
+      "configured_rerank_provider": "heuristic",
+      "configured_rerank_model": "heuristic",
+      "auth_cookie_secure": true,
+      "auth_cookie_secure_mode": "auto"
+    }
+  },
+  "details": [
+    {
+      "case_id": "labor_special_01",
+      "query": "未签劳动合同可以主张什么权利？",
+      "expected_stage": "issue_identification",
+      "actual_stage": "issue_identification",
+      "expected_issue_labels": [
+        "未签劳动合同"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_cd02054d78be",
+        "doc_7d60be5fe30b",
+        "doc_17c8fe682764",
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 8.23,
+      "generation_ms": 22192.25,
+      "total_ms": 22228.3
+    },
+    {
+      "case_id": "labor_special_02",
+      "query": "公司没给我签劳动合同，还把我辞退了，怎么维权？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_17c8fe682764",
+        "doc_9f99f89a970d"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be",
+        "doc_40a17a7ab228",
+        "doc_71194bee4bda"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 5.74,
+      "generation_ms": 23557.03,
+      "total_ms": 23576.89
+    },
+    {
+      "case_id": "labor_special_03",
+      "query": "违法辞退的经济补偿规则是什么？",
+      "expected_stage": "compensation_estimate",
+      "actual_stage": "compensation_estimate",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_9f99f89a970d"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_7d60be5fe30b",
+        "doc_17c8fe682764",
+        "doc_cd02054d78be",
+        "doc_e7414a5b2ebe",
+        "doc_b4c1894a7a4b",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 8.74,
+      "generation_ms": 24836.72,
+      "total_ms": 24872.83
+    },
+    {
+      "case_id": "labor_special_04",
+      "query": "拖欠工资可以同时申请仲裁吗？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "拖欠工资"
+      ],
+      "actual_issue_labels": [
+        "拖欠工资"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be",
+        "doc_17c8fe682764",
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 6,
+      "empty_recall": false,
+      "retrieval_ms": 5.53,
+      "generation_ms": 18387.26,
+      "total_ms": 18406.99
+    },
+    {
+      "case_id": "labor_special_05",
+      "query": "劳动仲裁的时效怎么计算？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [],
+      "actual_issue_labels": [],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be"
+      ],
+      "citation_doc_ids": [
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d",
+        "doc_17c8fe682764",
+        "doc_71194bee4bda",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 5.44,
+      "generation_ms": 22667.51,
+      "total_ms": 22688.09
+    },
+    {
+      "case_id": "labor_special_06",
+      "query": "劳动仲裁申请书模板怎么写？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 6,
+      "empty_recall": false,
+      "retrieval_ms": 5.15,
+      "generation_ms": 24630.13,
+      "total_ms": 24649.38
+    },
+    {
+      "case_id": "labor_special_07",
+      "query": "我在2024年3月入职，2026年1月被裁员，月工资8000，赔偿怎么算？",
+      "expected_stage": "compensation_estimate",
+      "actual_stage": "compensation_estimate",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_030a7bb20526",
+        "doc_17c8fe682764"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_7d60be5fe30b",
+        "doc_cd02054d78be",
+        "doc_17c8fe682764",
+        "doc_b4c1894a7a4b",
+        "doc_e7414a5b2ebe",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 5.27,
+      "generation_ms": 24485.46,
+      "total_ms": 24503.87
+    },
+    {
+      "case_id": "labor_special_08",
+      "query": "我在2024年3月入职，2026年1月被辞退，月工资12000，公司没签合同，双倍工资怎么算？",
+      "expected_stage": "compensation_estimate",
+      "actual_stage": "compensation_estimate",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_7d60be5fe30b",
+        "doc_17c8fe682764",
+        "doc_cd02054d78be",
+        "doc_e7414a5b2ebe",
+        "doc_b4c1894a7a4b",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 8.1,
+      "generation_ms": 25954.27,
+      "total_ms": 25985.31
+    },
+    {
+      "case_id": "labor_special_09",
+      "query": "拖欠工资24000元，应该怎么主张？",
+      "expected_stage": "compensation_estimate",
+      "actual_stage": "compensation_estimate",
+      "expected_issue_labels": [
+        "拖欠工资"
+      ],
+      "actual_issue_labels": [
+        "拖欠工资"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_cd02054d78be"
+      ],
+      "citation_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d",
+        "doc_17c8fe682764",
+        "doc_7d60be5fe30b",
+        "doc_cd02054d78be",
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 6.86,
+      "generation_ms": 20736.52,
+      "total_ms": 20758.0
+    },
+    {
+      "case_id": "labor_special_10",
+      "query": "拖欠工资两个月，但我还没算清金额。",
+      "expected_stage": "issue_identification",
+      "actual_stage": "issue_identification",
+      "expected_issue_labels": [
+        "拖欠工资"
+      ],
+      "actual_issue_labels": [
+        "拖欠工资"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_40a17a7ab228",
+        "doc_71194bee4bda"
+      ],
+      "citation_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_7d60be5fe30b",
+        "doc_40a17a7ab228",
+        "doc_cd02054d78be",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 5,
+      "empty_recall": false,
+      "retrieval_ms": 5.38,
+      "generation_ms": 22111.19,
+      "total_ms": 22129.76
+    },
+    {
+      "case_id": "labor_special_11",
+      "query": "我被辞退了，但是入职时间和工资都不清楚，赔偿怎么算？",
+      "expected_stage": "clarify",
+      "actual_stage": "clarify",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_030a7bb20526"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_e7414a5b2ebe",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 5.96,
+      "generation_ms": 20283.0,
+      "total_ms": 20302.5
+    },
+    {
+      "case_id": "labor_special_12",
+      "query": "没签劳动合同，但我还在上班，想先测算一下。",
+      "expected_stage": "clarify",
+      "actual_stage": "clarify",
+      "expected_issue_labels": [
+        "未签劳动合同"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_9f99f89a970d"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d",
+        "doc_17c8fe682764",
+        "doc_cd02054d78be",
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 5.26,
+      "generation_ms": 23795.43,
+      "total_ms": 23813.97
+    },
+    {
+      "case_id": "labor_special_13",
+      "query": "劳动仲裁前需要准备哪些证据？",
+      "expected_stage": "evidence_checklist",
+      "actual_stage": "evidence_checklist",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_9f99f89a970d",
+        "doc_b4c1894a7a4b",
+        "doc_030a7bb20526",
+        "doc_cd02054d78be",
+        "doc_17c8fe682764",
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 5.32,
+      "generation_ms": 23349.76,
+      "total_ms": 23368.09
+    },
+    {
+      "case_id": "labor_special_14",
+      "query": "未签劳动合同，证据材料要怎么整理？",
+      "expected_stage": "evidence_checklist",
+      "actual_stage": "evidence_checklist",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_40a17a7ab228",
+        "doc_9f99f89a970d",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 5.34,
+      "generation_ms": 27597.51,
+      "total_ms": 27617.07
+    },
+    {
+      "case_id": "labor_special_15",
+      "query": "拖欠工资，仲裁前证据清单有哪些？",
+      "expected_stage": "evidence_checklist",
+      "actual_stage": "evidence_checklist",
+      "expected_issue_labels": [
+        "拖欠工资"
+      ],
+      "actual_issue_labels": [
+        "拖欠工资"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_40a17a7ab228",
+        "doc_71194bee4bda"
+      ],
+      "citation_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_7d60be5fe30b",
+        "doc_40a17a7ab228",
+        "doc_17c8fe682764",
+        "doc_030a7bb20526",
+        "doc_b4c1894a7a4b",
+        "doc_9f99f89a970d",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 4,
+      "empty_recall": false,
+      "retrieval_ms": 5.32,
+      "generation_ms": 22712.06,
+      "total_ms": 22730.54
+    },
+    {
+      "case_id": "labor_special_16",
+      "query": "社保没交，仲裁前要准备什么证明？",
+      "expected_stage": "evidence_checklist",
+      "actual_stage": "evidence_checklist",
+      "expected_issue_labels": [
+        "社保缴纳争议"
+      ],
+      "actual_issue_labels": [
+        "社保缴纳争议"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_40a17a7ab228",
+        "doc_71194bee4bda"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_9f99f89a970d",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 4,
+      "empty_recall": false,
+      "retrieval_ms": 5.47,
+      "generation_ms": 20460.37,
+      "total_ms": 20479.9
+    },
+    {
+      "case_id": "labor_special_17",
+      "query": "加班费争议需要哪些考勤材料？",
+      "expected_stage": "evidence_checklist",
+      "actual_stage": "evidence_checklist",
+      "expected_issue_labels": [
+        "加班费争议"
+      ],
+      "actual_issue_labels": [
+        "加班费争议"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_doc_ids": [
+        "doc_030a7bb20526",
+        "doc_7d60be5fe30b",
+        "doc_17c8fe682764",
+        "doc_9f99f89a970d",
+        "doc_cd02054d78be",
+        "doc_e7414a5b2ebe",
+        "doc_40a17a7ab228",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 5,
+      "empty_recall": false,
+      "retrieval_ms": 5.29,
+      "generation_ms": 20078.52,
+      "total_ms": 20098.82
+    },
+    {
+      "case_id": "labor_special_18",
+      "query": "我想先整理劳动关系证明和解除通知。",
+      "expected_stage": "evidence_checklist",
+      "actual_stage": "evidence_checklist",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be",
+        "doc_e7414a5b2ebe",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 6,
+      "empty_recall": false,
+      "retrieval_ms": 5.89,
+      "generation_ms": 18584.08,
+      "total_ms": 18604.75
+    },
+    {
+      "case_id": "labor_special_19",
+      "query": "公司拖欠工资，下一步仲裁流程怎么走？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "拖欠工资"
+      ],
+      "actual_issue_labels": [
+        "拖欠工资"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be"
+      ],
+      "citation_doc_ids": [
+        "doc_cd02054d78be",
+        "doc_7d60be5fe30b",
+        "doc_b4c1894a7a4b",
+        "doc_17c8fe682764",
+        "doc_71194bee4bda",
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 6,
+      "empty_recall": false,
+      "retrieval_ms": 5.34,
+      "generation_ms": 18914.59,
+      "total_ms": 18935.38
+    },
+    {
+      "case_id": "labor_special_20",
+      "query": "公司违法辞退后，下一步应该投诉还是仲裁？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_7d60be5fe30b",
+        "doc_b4c1894a7a4b",
+        "doc_030a7bb20526",
+        "doc_cd02054d78be",
+        "doc_17c8fe682764",
+        "doc_71194bee4bda",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 5.49,
+      "generation_ms": 22073.83,
+      "total_ms": 22093.79
+    },
+    {
+      "case_id": "labor_special_21",
+      "query": "未签劳动合同被辞退，下一步维权路径是什么？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_e7414a5b2ebe",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 7.05,
+      "generation_ms": 24326.1,
+      "total_ms": 24350.25
+    },
+    {
+      "case_id": "labor_special_22",
+      "query": "公司没交社保，我要不要先去劳动监察投诉？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "社保缴纳争议"
+      ],
+      "actual_issue_labels": [
+        "社保缴纳争议"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_b4c1894a7a4b",
+        "doc_9f99f89a970d",
+        "doc_cd02054d78be",
+        "doc_17c8fe682764",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 5.3,
+      "generation_ms": 19208.93,
+      "total_ms": 19228.18
+    },
+    {
+      "case_id": "labor_special_23",
+      "query": "我要申请劳动仲裁，流程和材料分别是什么？",
+      "expected_stage": "action_plan",
+      "actual_stage": "evidence_checklist",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": false,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_doc_ids": [
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_9f99f89a970d",
+        "doc_e7414a5b2ebe",
+        "doc_71194bee4bda"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 5,
+      "empty_recall": false,
+      "retrieval_ms": 5.49,
+      "generation_ms": 16638.84,
+      "total_ms": 16660.07
+    },
+    {
+      "case_id": "labor_special_24",
+      "query": "拖欠工资后我想直接走仲裁，下一步怎么准备？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "拖欠工资"
+      ],
+      "actual_issue_labels": [
+        "拖欠工资"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_cd02054d78be",
+        "doc_71194bee4bda",
+        "doc_b4c1894a7a4b",
+        "doc_17c8fe682764",
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 5.7,
+      "generation_ms": 17829.01,
+      "total_ms": 17848.85
+    },
+    {
+      "case_id": "labor_special_25",
+      "query": "劳动仲裁申请书模板可以直接参考吗？",
+      "expected_stage": "action_plan",
+      "actual_stage": "action_plan",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_7d60be5fe30b"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_b4c1894a7a4b",
+        "doc_cd02054d78be",
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d",
+        "doc_17c8fe682764",
+        "doc_71194bee4bda",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 5.31,
+      "generation_ms": 18196.89,
+      "total_ms": 18216.38
+    },
+    {
+      "case_id": "labor_special_26",
+      "query": "帮我整理劳动仲裁申请书需要写哪些内容。",
+      "expected_stage": "action_plan",
+      "actual_stage": "clarify",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": false,
+      "actual_can_estimate_compensation": false,
+      "workflow_match": false,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_e7414a5b2ebe",
+        "doc_71194bee4bda"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 5.49,
+      "generation_ms": 22950.11,
+      "total_ms": 22969.97
+    },
+    {
+      "case_id": "labor_special_27",
+      "query": "请帮我输出咨询纪要。",
+      "expected_stage": "summary",
+      "actual_stage": "summary",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_030a7bb20526",
+        "doc_7d60be5fe30b"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_9f99f89a970d",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_cd02054d78be",
+        "doc_40a17a7ab228",
+        "doc_e7414a5b2ebe",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 8,
+      "empty_recall": false,
+      "retrieval_ms": 5.51,
+      "generation_ms": 22580.69,
+      "total_ms": 22600.43
+    },
+    {
+      "case_id": "labor_special_28",
+      "query": "帮我总结一下未签劳动合同和辞退补偿。",
+      "expected_stage": "summary",
+      "actual_stage": "summary",
+      "expected_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "未签劳动合同",
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_030a7bb20526",
+        "doc_7d60be5fe30b",
+        "doc_9f99f89a970d"
+      ],
+      "citation_doc_ids": [
+        "doc_9f99f89a970d",
+        "doc_7d60be5fe30b",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_e7414a5b2ebe",
+        "doc_40a17a7ab228"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 7,
+      "empty_recall": false,
+      "retrieval_ms": 6.5,
+      "generation_ms": 23159.62,
+      "total_ms": 23195.23
+    },
+    {
+      "case_id": "labor_special_29",
+      "query": "整理一下拖欠工资维权纪要。",
+      "expected_stage": "summary",
+      "actual_stage": "summary",
+      "expected_issue_labels": [
+        "拖欠工资"
+      ],
+      "actual_issue_labels": [
+        "拖欠工资"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_71194bee4bda",
+        "doc_7d60be5fe30b"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_71194bee4bda",
+        "doc_17c8fe682764",
+        "doc_030a7bb20526",
+        "doc_9f99f89a970d",
+        "doc_40a17a7ab228",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 6,
+      "empty_recall": false,
+      "retrieval_ms": 5.73,
+      "generation_ms": 19565.75,
+      "total_ms": 19585.03
+    },
+    {
+      "case_id": "labor_special_30",
+      "query": "帮我导出仲裁流程和申请书的总结。",
+      "expected_stage": "summary",
+      "actual_stage": "summary",
+      "expected_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "actual_issue_labels": [
+        "解除/辞退补偿"
+      ],
+      "expected_can_estimate_compensation": true,
+      "actual_can_estimate_compensation": true,
+      "workflow_match": true,
+      "issue_match": true,
+      "compensation_match": true,
+      "relevant_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_b4c1894a7a4b"
+      ],
+      "citation_doc_ids": [
+        "doc_7d60be5fe30b",
+        "doc_9f99f89a970d",
+        "doc_cd02054d78be",
+        "doc_b4c1894a7a4b",
+        "doc_030a7bb20526",
+        "doc_17c8fe682764",
+        "doc_71194bee4bda",
+        "doc_e7414a5b2ebe"
+      ],
+      "citation_hit": true,
+      "citation_count": 8,
+      "citation_has_any_reference": true,
+      "citation_valid_reference_count": 6,
+      "empty_recall": false,
+      "retrieval_ms": 6.92,
+      "generation_ms": 20294.43,
+      "total_ms": 20316.5
+    }
+  ]
+}

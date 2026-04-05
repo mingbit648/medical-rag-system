@@ -1,5 +1,6 @@
 """Embedding 服务：支持 SiliconFlow API、SentenceTransformer 和 Hash fallback。"""
 
+import hashlib
 import logging
 import threading
 from typing import Any, List, Optional, Sequence
@@ -25,6 +26,19 @@ class EmbeddingProvider:
     def name(self) -> str:
         raise NotImplementedError
 
+    @property
+    def provider_type(self) -> str:
+        raise NotImplementedError
+
+    @property
+    def model_id(self) -> str:
+        return self.name
+
+
+def _stable_hash_slot(token: str, dim: int) -> int:
+    digest = hashlib.sha1(token.encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big", signed=False) % dim
+
 
 class HashEmbeddingProvider(EmbeddingProvider):
     def __init__(self, dim: int = 256):
@@ -34,12 +48,16 @@ class HashEmbeddingProvider(EmbeddingProvider):
     def name(self) -> str:
         return f"hash-{self.dim}"
 
+    @property
+    def provider_type(self) -> str:
+        return "hash"
+
     def embed_texts(self, texts: Sequence[str]) -> np.ndarray:
         rows: List[np.ndarray] = []
         for text in texts:
             vec = np.zeros(self.dim, dtype=np.float32)
             for token in tokenize(text):
-                slot = hash(token) % self.dim
+                slot = _stable_hash_slot(token, self.dim)
                 vec[slot] += 1.0
             rows.append(vec)
         matrix = np.stack(rows) if rows else np.zeros((0, self.dim), dtype=np.float32)
@@ -60,6 +78,14 @@ class SiliconFlowEmbeddingProvider(EmbeddingProvider):
     @property
     def name(self) -> str:
         return f"siliconflow/{self.model}"
+
+    @property
+    def provider_type(self) -> str:
+        return "siliconflow"
+
+    @property
+    def model_id(self) -> str:
+        return self.model
 
     def embed_texts(self, texts: Sequence[str]) -> np.ndarray:
         if not texts:
@@ -102,6 +128,14 @@ class SentenceTransformerEmbeddingProvider(EmbeddingProvider):
     def name(self) -> str:
         return self.model_name
 
+    @property
+    def provider_type(self) -> str:
+        return "sentence-transformers"
+
+    @property
+    def model_id(self) -> str:
+        return self.model_name
+
     def _load_model(self) -> Any:
         if self._model is not None:
             return self._model
@@ -130,14 +164,22 @@ class SentenceTransformerEmbeddingProvider(EmbeddingProvider):
 class EmbeddingService:
     def __init__(self, model_name: str):
         self._lock = threading.Lock()
+        self._configured_provider = "auto"
+        self._requested_model_name = (model_name or "").strip()
+        self._fallback_active = False
+        self._fallback_reason: Optional[str] = None
         self._provider: EmbeddingProvider = self._build_provider(model_name)
 
     def _fallback_to_hash(self, reason: Exception) -> EmbeddingProvider:
         with self._lock:
             if isinstance(self._provider, HashEmbeddingProvider):
+                self._fallback_active = True
+                self._fallback_reason = str(reason)
                 return self._provider
             logger.warning("embedding provider 失败，自动降级为 hash embedding: %s", reason)
             self._provider = HashEmbeddingProvider()
+            self._fallback_active = True
+            self._fallback_reason = str(reason)
             return self._provider
 
     def _build_provider(self, model_name: str) -> EmbeddingProvider:
@@ -145,6 +187,10 @@ class EmbeddingService:
 
         provider_type = (settings.EMBEDDING_PROVIDER or "").strip().lower()
         wanted = (model_name or "").strip()
+        self._configured_provider = provider_type or "auto"
+        self._requested_model_name = wanted
+        self._fallback_active = False
+        self._fallback_reason = None
 
         if provider_type in {"hash", "mock", "simple-local", "local-hash"}:
             return HashEmbeddingProvider()
@@ -154,6 +200,8 @@ class EmbeddingService:
             api_key = settings.SILICONFLOW_API_KEY
             if not api_key:
                 logger.warning("SILICONFLOW_API_KEY 未设置，降级为 hash embedding")
+                self._fallback_active = True
+                self._fallback_reason = "SILICONFLOW_API_KEY 未设置"
                 return HashEmbeddingProvider()
             logger.info("使用 SiliconFlow embedding: %s", settings.SILICONFLOW_EMBED_MODEL)
             return SiliconFlowEmbeddingProvider(
@@ -164,6 +212,8 @@ class EmbeddingService:
 
         if provider_type not in {"", "auto", "sentence-transformers", "local", "transformers"}:
             logger.warning("未知 EMBEDDING_PROVIDER=%s，降级为 hash embedding", settings.EMBEDDING_PROVIDER)
+            self._fallback_active = True
+            self._fallback_reason = f"未知 EMBEDDING_PROVIDER={settings.EMBEDDING_PROVIDER}"
             return HashEmbeddingProvider()
 
         # 本地 hash / mock
@@ -175,6 +225,8 @@ class EmbeddingService:
             return SentenceTransformerEmbeddingProvider(wanted)
         except Exception as exc:  # pragma: no cover
             logger.warning("加载 embedding 模型失败，降级为 hash embedding: %s", exc)
+            self._fallback_active = True
+            self._fallback_reason = str(exc)
             return HashEmbeddingProvider()
 
     @property
@@ -197,3 +249,14 @@ class EmbeddingService:
         except Exception as exc:
             provider = self._fallback_to_hash(exc)
             return provider.embed_texts(texts)
+
+    def describe_runtime(self) -> dict[str, Any]:
+        return {
+            "configured_provider": self._configured_provider,
+            "configured_model": self._requested_model_name,
+            "effective_provider": self._provider.provider_type,
+            "effective_model": self._provider.model_id,
+            "service_name": self._provider.name,
+            "fallback_active": self._fallback_active,
+            "fallback_reason": self._fallback_reason,
+        }

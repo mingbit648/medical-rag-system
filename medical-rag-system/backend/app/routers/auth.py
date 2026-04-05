@@ -5,6 +5,7 @@ from app.core.rag_engine import get_engine
 from app.core.security import auth_cookie_secure
 from app.models.schemas import AuthLoginRequest, AuthRegisterRequest
 from app.services import AuthConflictError, AuthForbiddenError, AuthUnauthorizedError
+from app.utils.audit import audit_event
 from app.utils.response import make_trace_id, ok
 
 
@@ -43,10 +44,20 @@ async def register(payload: AuthRegisterRequest, response: Response):
             display_name=payload.display_name,
         )
         _set_auth_cookie(response, token)
+        audit_event(
+            "auth.register",
+            user=user,
+            trace_id=trace_id,
+            resource_type="user",
+            resource_id=user.get("user_id"),
+            details={"email": user.get("email")},
+        )
         return ok({"user": user, "default_kb_id": user.get("default_kb_id")}, trace_id=trace_id)
     except AuthConflictError as exc:
+        audit_event("auth.register", status="conflict", trace_id=trace_id, details={"email": payload.email})
         raise HTTPException(status_code=409, detail=str(exc))
     except ValueError as exc:
+        audit_event("auth.register", status="invalid", trace_id=trace_id, details={"email": payload.email})
         raise HTTPException(status_code=400, detail=str(exc))
 
 
@@ -57,10 +68,20 @@ async def login(payload: AuthLoginRequest, response: Response):
     try:
         user, token = engine.auth_service.login(email=payload.email, password=payload.password)
         _set_auth_cookie(response, token)
+        audit_event(
+            "auth.login",
+            user=user,
+            trace_id=trace_id,
+            resource_type="user",
+            resource_id=user.get("user_id"),
+            details={"email": user.get("email")},
+        )
         return ok({"user": user, "default_kb_id": user.get("default_kb_id")}, trace_id=trace_id)
     except AuthUnauthorizedError as exc:
+        audit_event("auth.login", status="unauthorized", trace_id=trace_id, details={"email": payload.email})
         raise HTTPException(status_code=401, detail=str(exc))
     except AuthForbiddenError as exc:
+        audit_event("auth.login", status="forbidden", trace_id=trace_id, details={"email": payload.email})
         raise HTTPException(status_code=403, detail=str(exc))
 
 
@@ -68,8 +89,18 @@ async def login(payload: AuthLoginRequest, response: Response):
 async def logout(request: Request, response: Response):
     trace_id = make_trace_id()
     token = request.cookies.get(settings.AUTH_COOKIE_NAME)
+    user = get_engine().auth_service.get_current_user(token or "") if token else None
     if token:
         get_engine().auth_service.logout(token)
+    if user:
+        audit_event(
+            "auth.logout",
+            user=user,
+            trace_id=trace_id,
+            resource_type="user",
+            resource_id=user.get("user_id"),
+            details={"email": user.get("email")},
+        )
     _clear_auth_cookie(response)
     return ok({"success": True}, trace_id=trace_id)
 

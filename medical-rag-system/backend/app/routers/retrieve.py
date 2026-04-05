@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.rag_engine import get_engine
-from app.dependencies import require_admin, require_kb_read_access
+from app.dependencies import require_current_user, require_kb_read_access
 from app.models.schemas import RetrieveDebugRequest
 from app.utils.response import make_trace_id, ok
 
@@ -10,7 +10,7 @@ router = APIRouter()
 
 
 @router.post("/debug")
-async def retrieve_debug(payload: RetrieveDebugRequest, user=Depends(require_admin)):
+async def retrieve_debug(payload: RetrieveDebugRequest, user=Depends(require_current_user)):
     trace_id = make_trace_id()
     require_kb_read_access(user, payload.kb_id)
     try:
@@ -33,6 +33,8 @@ async def retrieve_debug(payload: RetrieveDebugRequest, user=Depends(require_adm
                 "vector": result["debug"]["vector"],
                 "fusion": result["debug"]["fusion"],
                 "rerank": result["debug"]["rerank"],
+                "runtime": result["debug"].get("runtime"),
+                "citation_coverage": result["debug"].get("citation_coverage"),
             },
             trace_id=trace_id,
         )

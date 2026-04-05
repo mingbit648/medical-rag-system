@@ -1,10 +1,15 @@
 import type {
+    ActionPlanStep,
+    CaseProfile,
     CaseProfileCompleteness,
     CaseProfileFieldKey,
+    CompensationSummary,
+    EvidenceChecklistItem,
     CitationItem,
     ChatIntent,
     ChatResponseMode,
     ChatSessionSummary,
+    WorkflowStage,
 } from '@/lib/api/legalRag'
 
 export const DRAFT_VIEW_KEY = '__draft__'
@@ -25,7 +30,35 @@ export const CASE_PROFILE_FIELD_LABELS: Record<CaseProfileFieldKey, string> = {
     'labor.contract_status': '合同情况',
     'labor.salary_status': '工资状态',
     'labor.dispute_stage': '维权阶段',
+    'labor.employment_start_date': '入职时间',
+    'labor.termination_date': '解除/离职时间',
+    'labor.avg_month_salary': '月平均工资',
+    'labor.termination_reason': '解除/辞退原因',
+    'labor.social_insurance_status': '社保情况',
+    'labor.wage_arrears_status': '欠薪情况',
+    'labor.wage_arrears_amount_or_months': '欠薪金额/月份',
+    'labor.overtime_dispute': '加班费争议',
 }
+
+export const WORKFLOW_STAGE_LABELS: Record<WorkflowStage, string> = {
+    intake: '案情接收',
+    clarify: '补充信息',
+    issue_identification: '争议识别',
+    compensation_estimate: '赔偿测算',
+    evidence_checklist: '证据梳理',
+    action_plan: '维权路径',
+    summary: '咨询纪要',
+}
+
+export const WORKFLOW_STAGE_ORDER: WorkflowStage[] = [
+    'intake',
+    'clarify',
+    'issue_identification',
+    'compensation_estimate',
+    'evidence_checklist',
+    'action_plan',
+    'summary',
+]
 
 export interface ChatMessage {
     id: string
@@ -35,10 +68,34 @@ export interface ChatMessage {
     intent?: ChatIntent
     responseMode?: ChatResponseMode
     evidenceCount?: number
+    missingCaseFields?: CaseProfileFieldKey[]
+    followUpFields?: CaseProfileFieldKey[]
+    workflowStage?: WorkflowStage
+    identifiedIssues?: string[]
+    canEstimateCompensation?: boolean
+    compensationSummary?: CompensationSummary | null
+    evidenceChecklist?: EvidenceChecklistItem[]
+    actionPlan?: ActionPlanStep[]
+    consultationSummary?: string | null
     timestamp: number
     requestId?: string
     sessionSeq?: number
     status: 'streaming' | 'completed' | 'error'
+}
+
+export interface AssistantMessagePayload {
+    intent?: ChatIntent
+    response_mode?: ChatResponseMode
+    evidence_count?: number
+    missing_case_fields?: CaseProfileFieldKey[]
+    follow_up_fields?: CaseProfileFieldKey[]
+    workflow_stage?: WorkflowStage
+    identified_issues?: string[]
+    can_estimate_compensation?: boolean
+    compensation_summary?: CompensationSummary | null
+    evidence_checklist?: EvidenceChecklistItem[]
+    action_plan?: ActionPlanStep[]
+    consultation_summary?: string | null
 }
 
 export interface ConversationRecord extends ChatSessionSummary {
@@ -186,4 +243,123 @@ export function formatMissingCaseFields(fields?: CaseProfileFieldKey[]) {
     const normalized = (fields || []).filter((field) => field in CASE_PROFILE_FIELD_LABELS)
     if (normalized.length === 0) return null
     return normalized.map((field) => CASE_PROFILE_FIELD_LABELS[field]).join('、')
+}
+
+export function getWorkflowStageLabel(stage?: WorkflowStage | null) {
+    if (!stage) return null
+    return WORKFLOW_STAGE_LABELS[stage] || stage
+}
+
+export function applyAssistantMessagePayload(message: ChatMessage, payload: AssistantMessagePayload, persistedId?: string): ChatMessage {
+    return {
+        ...message,
+        ...(persistedId ? { id: persistedId } : {}),
+        intent: payload.intent,
+        responseMode: payload.response_mode,
+        evidenceCount: payload.evidence_count,
+        missingCaseFields: payload.missing_case_fields,
+        followUpFields: payload.follow_up_fields,
+        workflowStage: payload.workflow_stage,
+        identifiedIssues: payload.identified_issues,
+        canEstimateCompensation: payload.can_estimate_compensation,
+        compensationSummary: payload.compensation_summary,
+        evidenceChecklist: payload.evidence_checklist,
+        actionPlan: payload.action_plan,
+        consultationSummary: payload.consultation_summary,
+    }
+}
+
+export function buildConsultationMemoFilename(now: Date = new Date()) {
+    const year = now.getFullYear()
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    const day = String(now.getDate()).padStart(2, '0')
+    const hours = String(now.getHours()).padStart(2, '0')
+    const minutes = String(now.getMinutes()).padStart(2, '0')
+    const seconds = String(now.getSeconds()).padStart(2, '0')
+    return `咨询纪要-${year}${month}${day}-${hours}${minutes}${seconds}.txt`
+}
+
+export function buildConsultationMemoText({
+    caseProfile,
+    assistantContent,
+    consultationSummary,
+    identifiedIssues,
+    compensationSummary,
+    evidenceChecklist,
+    actionPlan,
+}: {
+    caseProfile?: CaseProfile | null
+    assistantContent?: string | null
+    consultationSummary?: string | null
+    identifiedIssues?: string[]
+    compensationSummary?: CompensationSummary | null
+    evidenceChecklist?: EvidenceChecklistItem[]
+    actionPlan?: ActionPlanStep[]
+}) {
+    const sections = [
+        ['案情摘要', buildCaseFactsText(caseProfile, consultationSummary)],
+        ['争议焦点', buildIssuesText(identifiedIssues)],
+        ['初步法律判断', extractLegalAnalysisText(assistantContent)],
+        ['赔偿/补偿估算', formatCompensationText(compensationSummary)],
+        ['建议准备的证据', formatChecklistText(evidenceChecklist)],
+        ['建议的下一步维权路径', formatActionPlanText(actionPlan)],
+    ] as const
+
+    return sections
+        .map(([title, body]) => `${title}\n${body || '待补充'}`)
+        .join('\n\n')
+}
+
+function buildCaseFactsText(caseProfile?: CaseProfile | null, consultationSummary?: string | null) {
+    const facts: string[] = []
+    if (caseProfile?.incident_region) facts.push(`地区：${caseProfile.incident_region}`)
+    if (caseProfile?.incident_time) facts.push(`时间：${caseProfile.incident_time}`)
+    if (caseProfile?.claim_goal) facts.push(`诉求：${caseProfile.claim_goal}`)
+    if (caseProfile?.facts_summary) facts.push(`案情：${caseProfile.facts_summary}`)
+    if (caseProfile?.labor?.termination_reason) facts.push(`解除原因：${caseProfile.labor.termination_reason}`)
+    if (facts.length > 0) return facts.join('；')
+    return consultationSummary || '待补充'
+}
+
+function buildIssuesText(identifiedIssues?: string[]) {
+    if (!identifiedIssues?.length) return '待补充'
+    return identifiedIssues.join('、')
+}
+
+function formatCompensationText(summary?: CompensationSummary | null) {
+    if (!summary?.items?.length) return '暂不具备明确测算条件'
+    const lines = summary.items.map((item) => {
+        const amountText = item.amount !== null && item.amount !== undefined ? `，预计 ${item.amount} 元` : ''
+        return `- ${item.title}：${item.formula || '待补充'}${amountText}`
+    })
+    if (summary.caution) {
+        lines.push(`- 说明：${summary.caution}`)
+    }
+    return lines.join('\n')
+}
+
+function formatChecklistText(items?: EvidenceChecklistItem[]) {
+    if (!items?.length) return '待补充'
+    return items.map((item) => `- ${item.title}：${item.detail}`).join('\n')
+}
+
+function formatActionPlanText(items?: ActionPlanStep[]) {
+    if (!items?.length) return '待补充'
+    return items.map((item) => `- ${item.title}：${item.detail}`).join('\n')
+}
+
+function extractLegalAnalysisText(content?: string | null) {
+    const normalized = (content || '').trim()
+    if (!normalized) return '待补充'
+    const legalAnalysis = normalized.includes('## 法律分析')
+        ? normalized.split('## 法律分析').slice(1).join('## 法律分析')
+        : normalized
+    const plainText = legalAnalysis
+        .replace(/^#+\s*/gm, '')
+        .replace(/^>\s*/gm, '')
+        .replace(/^\-\s*/gm, '')
+        .replace(/\[(\d+)\]/g, '$1')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+    return plainText || '待补充'
 }

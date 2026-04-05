@@ -85,6 +85,14 @@ class CaseProfileLaborPatch(BaseModel):
     contract_status: Optional[Literal["unsigned", "signed", "unknown"]] = None
     salary_status: Optional[Literal["owed", "normal", "unknown"]] = None
     dispute_stage: Optional[Literal["negotiation", "complaint", "arbitration", "litigation", "unknown"]] = None
+    employment_start_date: Optional[str] = None
+    termination_date: Optional[str] = None
+    avg_month_salary: Optional[str] = None
+    termination_reason: Optional[str] = None
+    social_insurance_status: Optional[Literal["paid", "unpaid", "partial", "unknown"]] = None
+    wage_arrears_status: Optional[Literal["owed", "none", "unknown"]] = None
+    wage_arrears_amount_or_months: Optional[str] = None
+    overtime_dispute: Optional[Literal["yes", "no", "unknown"]] = None
 
 
 class CaseProfilePatchRequest(BaseModel):
@@ -97,6 +105,66 @@ class CaseProfilePatchRequest(BaseModel):
     claim_goal: Optional[str] = None
     facts_summary: Optional[str] = None
     labor: Optional[CaseProfileLaborPatch] = None
+
+
+class ClaimItemPatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    claim_type: str = Field(min_length=1)
+    note: Optional[str] = None
+
+
+class CaseWorkbenchSummaryPatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    case_title: Optional[str] = None
+    claimant_name: Optional[str] = None
+    respondent_name: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class CaseWorkbenchPatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    case_profile: Optional[CaseProfilePatchRequest] = None
+    claim_items: Optional[List[ClaimItemPatchRequest]] = None
+    summary: Optional[CaseWorkbenchSummaryPatchRequest] = None
+
+
+class EvidenceMatrixItemUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    evidence_item_id: str = Field(min_length=1)
+    status: Optional[Literal["missing", "ready", "weak", "not_applicable"]] = None
+    note: Optional[str] = None
+
+
+class EvidenceMatrixUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: List[EvidenceMatrixItemUpdateRequest] = Field(default_factory=list)
+
+
+class CaseArtifactGenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    artifact_type: Literal["consultation_memo", "evidence_directory", "arbitration_application"]
+    regenerate_from_version: Optional[int] = Field(default=None, ge=1)
+
+
+class CaseArtifactSectionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: Optional[str] = None
+    title: str = Field(min_length=1)
+    body: str = ""
+
+
+class CaseArtifactUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: Optional[str] = None
+    sections: Optional[List[CaseArtifactSectionRequest]] = None
 
 
 class RetrieveDebugRequest(BaseModel):
@@ -112,6 +180,10 @@ class ExperimentCase(BaseModel):
     query: str = Field(min_length=1)
     relevant_chunk_ids: List[str] = Field(default_factory=list)
     relevant_doc_ids: List[str] = Field(default_factory=list)
+    expected_categories: List[str] = Field(default_factory=list)
+    expected_workflow_stage: Optional[str] = None
+    expected_issue_codes: List[str] = Field(default_factory=list)
+    expected_can_estimate_compensation: Optional[bool] = None
     notes: Optional[str] = None
 
 

@@ -1,0 +1,165 @@
+{
+  "kb": {
+    "kb_id": "kb_b811e235a3f2",
+    "kb_name": "劳动争议演示库-v2"
+  },
+  "dataset_version": "4753a2a90eccb295",
+  "repeat": 3,
+  "runtime_profile": {
+    "name": "demo",
+    "label": "演示优先",
+    "configured_embedding_provider": "hash",
+    "configured_embedding_model": "hash-256",
+    "configured_rerank_provider": "heuristic",
+    "configured_rerank_model": "heuristic",
+    "auth_cookie_secure": true,
+    "auth_cookie_secure_mode": "auto"
+  },
+  "aggregated_metrics": {
+    "bm25_only": {
+      "recall@5": {
+        "mean": 0.7833,
+        "std": 0.0,
+        "min": 0.7833,
+        "max": 0.7833,
+        "values": [
+          0.7833,
+          0.7833,
+          0.7833
+        ]
+      },
+      "hit@5": {
+        "mean": 0.9667,
+        "std": 0.0,
+        "min": 0.9667,
+        "max": 0.9667,
+        "values": [
+          0.9667,
+          0.9667,
+          0.9667
+        ]
+      },
+      "mrr": {
+        "mean": 0.6239,
+        "std": 0.0,
+        "min": 0.6239,
+        "max": 0.6239,
+        "values": [
+          0.6239,
+          0.6239,
+          0.6239
+        ]
+      }
+    },
+    "vector_only": {
+      "recall@5": {
+        "mean": 0.8444,
+        "std": 0.0,
+        "min": 0.8444,
+        "max": 0.8444,
+        "values": [
+          0.8444,
+          0.8444,
+          0.8444
+        ]
+      },
+      "hit@5": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mrr": {
+        "mean": 0.7317,
+        "std": 0.0,
+        "min": 0.7317,
+        "max": 0.7317,
+        "values": [
+          0.7317,
+          0.7317,
+          0.7317
+        ]
+      }
+    },
+    "hybrid_no_rerank": {
+      "recall@5": {
+        "mean": 0.8,
+        "std": 0.0,
+        "min": 0.8,
+        "max": 0.8,
+        "values": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "hit@5": {
+        "mean": 0.9667,
+        "std": 0.0,
+        "min": 0.9667,
+        "max": 0.9667,
+        "values": [
+          0.9667,
+          0.9667,
+          0.9667
+        ]
+      },
+      "mrr": {
+        "mean": 0.7706,
+        "std": 0.0,
+        "min": 0.7706,
+        "max": 0.7706,
+        "values": [
+          0.7706,
+          0.7706,
+          0.7706
+        ]
+      }
+    },
+    "hybrid_rerank": {
+      "recall@5": {
+        "mean": 0.8389,
+        "std": 0.0,
+        "min": 0.8389,
+        "max": 0.8389,
+        "values": [
+          0.8389,
+          0.8389,
+          0.8389
+        ]
+      },
+      "hit@5": {
+        "mean": 0.9333,
+        "std": 0.0,
+        "min": 0.9333,
+        "max": 0.9333,
+        "values": [
+          0.9333,
+          0.9333,
+          0.9333
+        ]
+      },
+      "mrr": {
+        "mean": 0.6622,
+        "std": 0.0,
+        "min": 0.6622,
+        "max": 0.6622,
+        "values": [
+          0.6622,
+          0.6622,
+          0.6622
+        ]
+      }
+    }
+  },
+  "run_ids": [
+    "run_6d5663db23b4",
+    "run_19a4b599c2cf",
+    "run_b046eb79ab0c"
+  ]
+}
