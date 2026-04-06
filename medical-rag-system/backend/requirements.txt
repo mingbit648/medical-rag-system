@@ -22,6 +22,10 @@ python-multipart>=0.0.6
 httpx>=0.25.0
 aiohttp>=3.9.0
 
+# LangChain 编排
+langchain==1.2.15
+langchain-openai==1.1.11
+
 # 工具
 python-jose[cryptography]>=3.3.0
 passlib[bcrypt]>=1.7.4

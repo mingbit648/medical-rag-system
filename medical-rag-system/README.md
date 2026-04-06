@@ -13,6 +13,7 @@
 - 知识库分类与推荐材料可控
 - 检索和 workflow 有量化评测
 - 前后端与测试链路具备基本工程闭环
+- 数据集、实验报告与人工抽检口径可单独留档
 
 默认 Docker 启动优先保证演示闭环与可复现工程链路：
 
@@ -30,6 +31,7 @@
 ## 核心模块
 
 - 后端：FastAPI + PostgreSQL，负责知识库、检索、聊天、workflow、实验评测
+- 聊天主链：已切换为 LangChain Runnable 编排；混合检索、重排序、引用溯源与劳动争议 workflow 仍保持项目自研实现
 - 前端：Next.js 14，负责聊天工作台、workflow 面板、案情档案、知识库管理
 - 脚本：验收报告、一键检查、规则模块评测、系统评测、检索实验归档、语料导入
 
@@ -73,6 +75,8 @@ docker compose up -d --build
 
 当前运行模式可通过 `GET /health` 查看，前端聊天工作台头部也会显示模式标签。
 
+聊天主链编排后端默认配置为 `langchain`，Docker 环境如需回滚到旧实现，可设置 `BACKEND_ORCHESTRATION_BACKEND=legacy`。
+
 建议答辩时这样描述两种模式：
 
 - 演示模式：优先保证 Docker 默认可复现、可验收、可演示。
@@ -89,6 +93,17 @@ docker compose up -d --build
 演示知识库素材见 [docs/labor-demo-kb/README.md](./docs/labor-demo-kb/README.md)。
 
 论文扩展语料与导入说明见 [docs/corpus-profiles.md](./docs/corpus-profiles.md)。
+
+当前 `paper profile` 数据集已经升级为 `v2`：
+
+- 保留 `95` 条模板扩展样本，维持原有对比稳定性
+- 追加 `22` 条手工独立问句，降低“全是模板改写”的质疑风险
+- 在数据集文件头显式记录 `collection_method / annotation_level / labeler / reviewer / source_type`
+
+注意：
+
+- 数据集升级后，旧的 `paper` 报告会自动成为历史快照。
+- 若论文或答辩要引用 `paper profile` 结论，应重新执行 `run_paper_system_evaluation.py` 与 `run_paper_retrieval_benchmark.py`，不要继续沿用旧版本结果。
 
 ## 工程检查
 
@@ -111,6 +126,7 @@ python scripts/check_all.py
 - 本地直接执行 `npm run build` 在部分 Windows 环境下可能触发 `Next` worker 的 `spawn EPERM`。
 - 正式交付建议以 Docker 构建和容器健康检查作为前端构建证据。
 - 浏览器级 UI 闭环可通过 `cd frontend && npm run test:e2e` 留档，详见 `docs/browser-e2e-smoke.md`。
+- 当前浏览器级 E2E 已覆盖 3 条链路：主闭环、无证据降级、原文打开失败兜底与知识库切换连续性。
 
 ## 文档索引
 
@@ -130,4 +146,6 @@ python scripts/check_all.py
 - [docs/labor-retrieval-benchmark.md](./docs/labor-retrieval-benchmark.md)：四组检索对比实验
 - [docs/paper-labor-system-evaluation.md](./docs/paper-labor-system-evaluation.md)：paper profile 系统评测抽样报告
 - [docs/paper-labor-retrieval-benchmark.md](./docs/paper-labor-retrieval-benchmark.md)：paper profile 检索对比实验
+- [docs/citation-audit-sheet.md](./docs/citation-audit-sheet.md)：citation 人工抽检表
+- [scripts/generate_label_candidates.py](./scripts/generate_label_candidates.py)：chunk 标注候选生成脚本
 - [docs/labor-special-benchmark.md](./docs/labor-special-benchmark.md)：兼容摘要入口

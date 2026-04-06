@@ -91,6 +91,7 @@ class Settings(BaseSettings):
     LLM_TIMEOUT_SECONDS: float = 45.0
     DEEPSEEK_BASE_URL: str = "https://api.deepseek.com"
     DEEPSEEK_API_KEY: str = ""
+    ORCHESTRATION_BACKEND: str = "langchain"
 
     model_config = SettingsConfigDict(
         env_file=str(ENV_FILE),

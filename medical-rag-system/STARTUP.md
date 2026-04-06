@@ -31,6 +31,7 @@ docker compose up -d --build
 - 构建并启动 `backend-worker`
 - 构建并启动 `frontend`
 - 后端默认使用演示优先配置：内存向量检索 + 稳定 hash embedding + 启发式 rerank
+- 聊天主链默认使用 `LangChain Runnable` 编排；如需对照旧实现，可设置 `$env:BACKEND_ORCHESTRATION_BACKEND='legacy'`
 - 该默认模式适合演示闭环、接口联调和工程验收，不应直接当成“真实 embedding + Cross-Encoder”实验结论
 
 查看状态：

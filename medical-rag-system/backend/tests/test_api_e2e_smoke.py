@@ -123,7 +123,7 @@ class FakeE2EEngine:
             "case_workbench": None,
         }
 
-    def retrieve(self, **kwargs):
+    def retrieve_debug(self, **kwargs):
         self.retrieve_calls.append(kwargs)
         return {
             "debug": {

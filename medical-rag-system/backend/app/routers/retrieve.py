@@ -14,7 +14,7 @@ async def retrieve_debug(payload: RetrieveDebugRequest, user=Depends(require_cur
     trace_id = make_trace_id()
     require_kb_read_access(user, payload.kb_id)
     try:
-        result = get_engine().retrieve(
+        result = get_engine().retrieve_debug(
             query=payload.query,
             kb_id=payload.kb_id,
             bm25_topn=payload.topn.bm25,

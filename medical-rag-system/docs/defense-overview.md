@@ -56,11 +56,12 @@ flowchart LR
 
 ## 7. 答辩时必须说明的取舍
 
-- 最终实现主要采用手写编排，不依赖 LangChain 作为主框架。
+- 当前聊天主链已采用 LangChain Runnable 编排，但混合检索、重排序、引用溯源和劳动争议 workflow 仍保持自研实现。
 - 默认运行模式优先演示稳定，而不是直接追求最重的 ML 配置。
 - `legal-shell` 现在只是兼容入口说明页，正式演示只走 `/login -> /chat -> /knowledge`。
 - 规则模块评测、系统端到端评测、四组检索对比实验已经拆成三类报告，引用时必须说明用途差异。
 - `demo profile` 只能证明“受控语料下的闭环能力”；若要讨论更接近论文口径的结论，应补充 `paper profile` 评测结果。
+- `paper profile` 当前已经升级为 `117` 条样本（`95` 模板扩展 + `22` 手工独立问句）；若报告仍对应旧版数据集，只能按历史快照表述。
 
 ## 8. 已知边界
 
@@ -86,6 +87,8 @@ flowchart LR
 - `docs/labor-rule-module-benchmark.md`
 - `docs/labor-system-evaluation.md`
 - `docs/labor-retrieval-benchmark.md`
+- `docs/citation-audit-sheet.md`
+- `scripts/generate_label_candidates.py`
 - `scripts/check_all.py`
 - `docs/implementation-gap.md`
 - `../RIPER-5审查与整改报告.md`

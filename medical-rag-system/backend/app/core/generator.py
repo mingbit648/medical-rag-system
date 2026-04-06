@@ -1,12 +1,9 @@
 """RAG 生成模块：LLM 调用、Prompt 组装、引用构建。"""
 
-import json
 import logging
 import re
 import uuid
 from typing import Any, Dict, List
-
-import httpx
 
 from app.core.case_profile import FIELD_LABELS
 from app.core.chat_intent import ChatIntent, ChatResponseMode
@@ -14,6 +11,28 @@ from app.core.config import settings
 from app.core.session_context import build_prompt_history
 
 from .text_utils import DISCLAIMER, SYSTEM_PROMPT, now_iso
+
+try:
+    from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+    from langchain_core.output_parsers import StrOutputParser
+    from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+    from langchain_core.runnables import RunnableLambda
+    from langchain_openai import ChatOpenAI
+
+    LANGCHAIN_GENERATION_AVAILABLE = True
+    LANGCHAIN_GENERATION_IMPORT_ERROR: Exception | None = None
+except Exception as exc:  # pragma: no cover - exercised only when dependency is absent.
+    AIMessage = Any  # type: ignore[assignment]
+    BaseMessage = Any  # type: ignore[assignment]
+    HumanMessage = Any  # type: ignore[assignment]
+    SystemMessage = Any  # type: ignore[assignment]
+    StrOutputParser = None
+    ChatPromptTemplate = None
+    MessagesPlaceholder = None
+    RunnableLambda = None
+    ChatOpenAI = None
+    LANGCHAIN_GENERATION_AVAILABLE = False
+    LANGCHAIN_GENERATION_IMPORT_ERROR = exc
 
 logger = logging.getLogger(__name__)
 
@@ -367,95 +386,124 @@ def mock_answer(query: str, citation_like: List[Dict[str, Any]], follow_up_field
     return "\n".join(lines)
 
 
-def call_openai_compatible_llm(messages: List[Dict[str, str]], llm_cfg: Dict[str, Any]) -> str:
+def _require_langchain_generation() -> None:
+    if LANGCHAIN_GENERATION_AVAILABLE:
+        return
+    detail = str(LANGCHAIN_GENERATION_IMPORT_ERROR) if LANGCHAIN_GENERATION_IMPORT_ERROR is not None else "未知导入错误"
+    raise RuntimeError(f"LangChain 生成依赖不可用，请先安装 backend/requirements.txt 中新增的 langchain 依赖。原始错误: {detail}")
+
+
+def _to_langchain_message(message: Dict[str, str]) -> BaseMessage:
+    role = (message.get("role") or "").strip().lower()
+    content = message.get("content") or ""
+    if role == "assistant":
+        return AIMessage(content=content)
+    if role == "system":
+        return SystemMessage(content=content)
+    return HumanMessage(content=content)
+
+
+def _to_langchain_messages(messages: List[Dict[str, str]]) -> List[BaseMessage]:
+    _require_langchain_generation()
+    return [_to_langchain_message(message) for message in messages]
+
+
+def _normalize_openai_base_url(value: str) -> str:
+    normalized = (value or "").strip().rstrip("/")
+    if not normalized:
+        raise RuntimeError("未配置 llm base_url")
+    if normalized.endswith("/chat/completions"):
+        return normalized[: -len("/chat/completions")]
+    if normalized.endswith("/v1"):
+        return normalized
+    return f"{normalized}/v1"
+
+
+def build_chat_model_runnable(llm_cfg: Dict[str, Any]):
+    _require_langchain_generation()
     api_key = (llm_cfg.get("api_key") or settings.DEEPSEEK_API_KEY or "").strip()
     if not api_key:
         raise RuntimeError("未配置 DEEPSEEK_API_KEY（或请求中的 llm.api_key）")
+    base_url = _normalize_openai_base_url(llm_cfg.get("base_url") or settings.DEEPSEEK_BASE_URL)
+    return ChatOpenAI(
+        model=llm_cfg.get("model") or settings.DEFAULT_LLM_MODEL,
+        api_key=api_key,
+        base_url=base_url,
+        temperature=llm_cfg.get("temperature", 0.2),
+        timeout=settings.LLM_TIMEOUT_SECONDS,
+    )
 
-    base_url = (llm_cfg.get("base_url") or settings.DEEPSEEK_BASE_URL).strip().rstrip("/")
-    if not base_url:
-        raise RuntimeError("未配置 llm base_url")
-    if base_url.endswith("/chat/completions"):
-        endpoint = base_url
-    elif base_url.endswith("/v1"):
-        endpoint = f"{base_url}/chat/completions"
-    else:
-        endpoint = f"{base_url}/chat/completions"
 
-    payload = {
-        "model": llm_cfg.get("model") or settings.DEFAULT_LLM_MODEL,
-        "messages": messages,
-        "temperature": llm_cfg.get("temperature", 0.2),
-        "stream": False,
+def build_answer_prompt_template():
+    _require_langchain_generation()
+    return ChatPromptTemplate.from_messages(
+        [
+            ("system", SYSTEM_PROMPT),
+            MessagesPlaceholder(variable_name="history"),
+            ("human", "{user_prompt}"),
+        ]
+    )
+
+
+def build_answer_prompt_payload(
+    query: str,
+    citation_like: List[Dict[str, Any]],
+    history_messages: List[Dict[str, Any]],
+    *,
+    summary_text: str = "",
+    case_profile_summary: str = "",
+    follow_up_fields: List[str] | None = None,
+) -> Dict[str, Any]:
+    return {
+        "history": _to_langchain_messages(
+            history_for_prompt(
+                history_messages,
+                summary_text=summary_text,
+                case_profile_summary=case_profile_summary,
+            )
+        ),
+        "user_prompt": build_user_prompt(query, citation_like, follow_up_fields=follow_up_fields),
     }
-    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-    with httpx.Client(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
-        response = client.post(endpoint, headers=headers, json=payload)
-        response.raise_for_status()
-        data = response.json()
 
-    content = ""
-    choices = data.get("choices") or []
-    if choices:
-        message = choices[0].get("message") or {}
-        raw_content = message.get("content")
-        if isinstance(raw_content, str):
-            content = raw_content
-        elif isinstance(raw_content, list):
-            parts = []
-            for item in raw_content:
-                if isinstance(item, dict) and "text" in item:
-                    parts.append(str(item["text"]))
-            content = "".join(parts)
-    if not content:
+def _build_mock_model_runnable(answer_text: str):
+    _require_langchain_generation()
+    return RunnableLambda(lambda _prompt: AIMessage(content=answer_text))
+
+
+def _build_answer_chain(
+    *,
+    query: str,
+    citation_like: List[Dict[str, Any]],
+    llm: Dict[str, Any],
+    follow_up_fields: List[str] | None = None,
+):
+    prompt = build_answer_prompt_template()
+    provider = (llm.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
+    if provider in {"mock", "simple-local", "local"}:
+        model = _build_mock_model_runnable(
+            mock_answer(query, citation_like, follow_up_fields=follow_up_fields)
+        )
+    else:
+        model = build_chat_model_runnable(llm)
+    return prompt | model | StrOutputParser()
+
+
+def call_openai_compatible_llm(messages: List[Dict[str, str]], llm_cfg: Dict[str, Any]) -> str:
+    _require_langchain_generation()
+    chain = RunnableLambda(lambda _: _to_langchain_messages(messages)) | build_chat_model_runnable(llm_cfg) | StrOutputParser()
+    content = chain.invoke(None)
+    if not isinstance(content, str) or not content.strip():
         raise RuntimeError("LLM 返回空内容")
     return content.strip()
 
 
 async def call_openai_compatible_llm_stream(messages: List[Dict[str, str]], llm_cfg: Dict[str, Any]):
-    api_key = (llm_cfg.get("api_key") or settings.DEEPSEEK_API_KEY or "").strip()
-    if not api_key:
-        raise RuntimeError("未配置 DEEPSEEK_API_KEY")
-
-    base_url = (llm_cfg.get("base_url") or settings.DEEPSEEK_BASE_URL).strip().rstrip("/")
-    if base_url.endswith("/chat/completions"):
-        endpoint = base_url
-    elif base_url.endswith("/v1"):
-        endpoint = f"{base_url}/chat/completions"
-    else:
-        endpoint = f"{base_url}/chat/completions"
-
-    payload = {
-        "model": llm_cfg.get("model") or settings.DEFAULT_LLM_MODEL,
-        "messages": messages,
-        "temperature": llm_cfg.get("temperature", 0.2),
-        "stream": True,
-    }
-    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-
-    async with httpx.AsyncClient(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
-        async with client.stream("POST", endpoint, headers=headers, json=payload) as response:
-            response.raise_for_status()
-            async for line in response.aiter_lines():
-                if not line.startswith("data: "):
-                    continue
-                data_str = line[6:].strip()
-                if data_str == "[DONE]":
-                    break
-                if not data_str:
-                    continue
-                try:
-                    chunk_json = json.loads(data_str)
-                except json.JSONDecodeError:
-                    continue
-                choices = chunk_json.get("choices", [])
-                if not choices:
-                    continue
-                delta = choices[0].get("delta", {})
-                content = delta.get("content", "")
-                if content:
-                    yield content
+    _require_langchain_generation()
+    chain = RunnableLambda(lambda _: _to_langchain_messages(messages)) | build_chat_model_runnable(llm_cfg) | StrOutputParser()
+    async for chunk in chain.astream(None):
+        if chunk:
+            yield chunk
 
 
 def generate_answer(
@@ -475,30 +523,22 @@ def generate_answer(
     if intent == "clarify":
         return build_clarify_answer(query, follow_up_fields=follow_up_fields)
 
-    provider = (llm.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
-    if provider in {"mock", "simple-local", "local"}:
-        return compose_workflow_answer(
-            mock_answer(query, citation_like, follow_up_fields=follow_up_fields),
-            workflow_payload,
-        )
-
-    messages: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-    messages.extend(
-        history_for_prompt(
-            history_messages,
-            summary_text=summary_text,
-            case_profile_summary=case_profile_summary,
-        )
-    )
-    messages.append(
-        {
-            "role": "user",
-            "content": build_user_prompt(query, citation_like, follow_up_fields=follow_up_fields),
-        }
+    prompt_payload = build_answer_prompt_payload(
+        query,
+        citation_like,
+        history_messages,
+        summary_text=summary_text,
+        case_profile_summary=case_profile_summary,
+        follow_up_fields=follow_up_fields,
     )
 
     try:
-        answer = call_openai_compatible_llm(messages, llm)
+        answer = _build_answer_chain(
+            query=query,
+            citation_like=citation_like,
+            llm=llm,
+            follow_up_fields=follow_up_fields,
+        ).invoke(prompt_payload)
     except Exception as exc:
         logger.warning("真实 LLM 调用失败，降级为 mock 生成: %s", exc)
         answer = mock_answer(query, citation_like, follow_up_fields=follow_up_fields)
@@ -531,36 +571,28 @@ async def generate_answer_stream(
         yield build_clarify_answer(query, follow_up_fields=follow_up_fields)
         return
 
-    provider = (llm.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
-    if provider in {"mock", "simple-local", "local"}:
-        yield compose_workflow_answer(
-            mock_answer(query, citation_like, follow_up_fields=follow_up_fields),
-            workflow_payload,
-        )
-        return
-
     prefix = build_workflow_answer_prefix(workflow_payload)
     if prefix:
         yield f"{prefix}\n\n## 法律分析\n"
 
-    messages: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-    messages.extend(
-        history_for_prompt(
-            history_messages,
-            summary_text=summary_text,
-            case_profile_summary=case_profile_summary,
-        )
+    prompt_payload = build_answer_prompt_payload(
+        query,
+        citation_like,
+        history_messages,
+        summary_text=summary_text,
+        case_profile_summary=case_profile_summary,
+        follow_up_fields=follow_up_fields,
     )
-    messages.append(
-        {
-            "role": "user",
-            "content": build_user_prompt(query, citation_like, follow_up_fields=follow_up_fields),
-        }
+    chain = _build_answer_chain(
+        query=query,
+        citation_like=citation_like,
+        llm=llm,
+        follow_up_fields=follow_up_fields,
     )
 
     try:
         answer_parts = []
-        async for chunk in call_openai_compatible_llm_stream(messages, llm):
+        async for chunk in chain.astream(prompt_payload):
             answer_parts.append(chunk)
             yield chunk
 

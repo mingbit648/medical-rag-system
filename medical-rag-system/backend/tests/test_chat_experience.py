@@ -4,6 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.chat_intent import classify_query_intent
@@ -96,7 +99,10 @@ class ChatExperienceTests(unittest.TestCase):
         self.assertNotIn("未检索到", answer)
         self.assertNotIn("## 引用依据", answer)
 
-    @patch("app.core.generator.call_openai_compatible_llm", return_value="## 结论\n建议优先处理劳动仲裁。")
+    @patch(
+        "app.core.generator.build_chat_model_runnable",
+        return_value=RunnableLambda(lambda _prompt: AIMessage(content="## 结论\n建议优先处理劳动仲裁。")),
+    )
     def test_generate_answer_with_evidence_appends_reference_appendix_when_model_omits_refs(self, _):
         answer = generate_answer(
             query="被辞退后怎么维权？",
