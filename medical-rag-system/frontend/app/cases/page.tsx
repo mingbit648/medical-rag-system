@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AuthGuard from '@/components/AuthGuard'
 import CaseWorkbenchPanel from '@/components/cases/CaseWorkbenchPanel'
+import { SidebarMobileTrigger } from '@/components/SidebarMobileTrigger'
+import { useToast } from '@/hooks/use-toast'
+import { useAppSession } from '@/lib/session/AppSessionProvider'
 import type {
     ArtifactType,
     CaseArtifactDetail,
@@ -17,81 +20,89 @@ import {
     generateChatSessionArtifact,
     getChatSessionArtifact,
     getChatSessionDetail,
+    listChatSessions,
     patchChatSessionArtifact,
     patchChatSessionCaseWorkbench,
     putChatSessionEvidenceMatrix,
 } from '@/lib/api/legalRag'
-
-// shadcn components
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SidebarMobileTrigger } from '@/components/SidebarMobileTrigger'
-import { 
-    ChevronLeft, 
-    RefreshCcw, 
-    AlertTriangle, 
-    FileText, 
-    LayoutDashboard,
-    ArrowLeft
-} from 'lucide-react'
-import { motion } from 'framer-motion'
-import { useToast } from '@/hooks/use-toast'
+import { Briefcase, ChevronRight, FileText, Inbox, RefreshCcw } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-function ReadOnlyProfileCard({ caseProfile }: { caseProfile?: CaseProfile | null }) {
-    const items = [
-        { label: '发生地区', value: caseProfile?.incident_region || '待补充' },
-        { label: '发生时间', value: caseProfile?.incident_time || '待补充' },
-        { label: '核心诉求', value: caseProfile?.claim_goal || '待补充' },
-        { label: '案例类型', value: caseProfile?.matter_type || '待补充' },
-        { label: '劳动状态', value: caseProfile?.labor?.employment_status || '待补充' },
-        { label: '工资状态', value: caseProfile?.labor?.salary_status || '待补充' },
-        { label: '合同状态', value: caseProfile?.labor?.contract_status || '待补充' },
-        { label: '维权阶段', value: caseProfile?.labor?.dispute_stage || '待补充' },
-    ]
-
+function EmptyCasesState({ onGoChat }: { onGoChat: () => void }) {
     return (
-        <Card className="border-slate-100 shadow-sm bg-white/50 backdrop-blur-sm rounded-2xl">
-            <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                    <FileText size={14} /> 案情核心档案
-                </CardTitle>
-                <CardDescription className="text-xs">聊天页同步更新</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
-                {items.map((item) => (
-                    <div key={item.label} className="flex flex-col gap-0.5 border-l-2 border-slate-100 pl-3 py-0.5">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.label}</span>
-                        <span className="text-sm font-bold text-slate-800 line-clamp-1">{item.value}</span>
-                    </div>
-                ))}
-                <p className="col-span-full pt-4 text-[11px] font-medium text-slate-400 italic">
-                    * 完整案情摘要：{caseProfile?.facts_summary || '暂无详细描述'}
-                </p>
-            </CardContent>
-        </Card>
+        <div className="flex h-full flex-col items-center justify-center rounded-[36px] border border-dashed border-slate-200 bg-white/70 px-8 text-center shadow-[0_24px_72px_rgba(15,23,42,0.05)]">
+            <div className="flex h-20 w-20 items-center justify-center rounded-[28px] bg-slate-100 text-slate-300">
+                <Inbox className="h-9 w-9" />
+            </div>
+            <h2 className="mt-6 text-[2rem] font-semibold tracking-[-0.04em] text-slate-950">No Active Cases Yet</h2>
+            <p className="mt-3 max-w-lg text-sm leading-7 text-slate-500">
+                当前知识库下还没有沉淀出案件工作台。先在聊天页发起一次咨询，系统会按会话自动生成案情档案与后续材料。
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Button
+                    onClick={onGoChat}
+                    className="h-11 rounded-full bg-[#0b62d6] px-5 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(11,98,214,0.28)] hover:bg-[#0a58c3]"
+                >
+                    前往聊天工作台
+                </Button>
+            </div>
+        </div>
     )
 }
 
 function CasesPageContent() {
     const router = useRouter()
-    const { toast } = useToast()
     const searchParams = useSearchParams()
-    const sessionId = searchParams.get('sessionId') || ''
-    
-    const [loading, setLoading] = useState(true)
+    const { toast } = useToast()
+    const { currentKnowledgeBase, currentKnowledgeBaseId } = useAppSession()
+
+    const [sessions, setSessions] = useState<ChatSessionSummary[]>([])
+    const [sessionsLoading, setSessionsLoading] = useState(true)
+    const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
+    const [detailLoading, setDetailLoading] = useState(false)
     const [session, setSession] = useState<ChatSessionSummary | null>(null)
     const [caseProfile, setCaseProfile] = useState<CaseProfile | null>(null)
     const [workbench, setWorkbench] = useState<CaseWorkbenchData | null>(null)
 
-    async function refreshDetail() {
-        if (!sessionId) {
-            setLoading(false)
+    const querySessionId = searchParams.get('sessionId')
+
+    async function refreshSessions(preferredSessionId?: string | null) {
+        if (!currentKnowledgeBaseId) {
+            setSessions([])
+            setSelectedSessionId(null)
+            setSessionsLoading(false)
             return
         }
-        setLoading(true)
+
+        setSessionsLoading(true)
+        try {
+            const result = await listChatSessions(currentKnowledgeBaseId)
+            const items = result.items || []
+            setSessions(items)
+
+            const nextSessionId =
+                items.find((item) => item.session_id === preferredSessionId)?.session_id ||
+                items.find((item) => item.session_id === querySessionId)?.session_id ||
+                items[0]?.session_id ||
+                null
+
+            setSelectedSessionId(nextSessionId)
+        } catch (err: any) {
+            toast({
+                variant: 'destructive',
+                title: '加载失败',
+                description: err?.message || '加载案件列表失败',
+            })
+        } finally {
+            setSessionsLoading(false)
+        }
+    }
+
+    async function refreshDetail(sessionId: string) {
+        setDetailLoading(true)
         try {
             const detail = await getChatSessionDetail(sessionId)
             setSession(detail.session)
@@ -99,139 +110,198 @@ function CasesPageContent() {
             setWorkbench(detail.case_workbench || null)
         } catch (err: any) {
             toast({
-                variant: "destructive",
-                title: "加载失败",
-                description: err?.message || '加载案件详情失败'
+                variant: 'destructive',
+                title: '加载失败',
+                description: err?.message || '加载案件详情失败',
             })
         } finally {
-            setLoading(false)
+            setDetailLoading(false)
         }
     }
 
     useEffect(() => {
-        void refreshDetail()
-    }, [sessionId])
+        void refreshSessions(querySessionId)
+    }, [currentKnowledgeBaseId, querySessionId])
 
-    const profileContent = useMemo(() => <ReadOnlyProfileCard caseProfile={caseProfile} />, [caseProfile])
+    useEffect(() => {
+        if (!selectedSessionId) {
+            setSession(null)
+            setCaseProfile(null)
+            setWorkbench(null)
+            return
+        }
+
+        const nextUrl = `/cases?sessionId=${encodeURIComponent(selectedSessionId)}`
+        if (typeof window !== 'undefined' && window.location.pathname + window.location.search !== nextUrl) {
+            router.replace(nextUrl, { scroll: false })
+        }
+
+        void refreshDetail(selectedSessionId)
+    }, [router, selectedSessionId])
+
+    const selectedSession = useMemo(
+        () => sessions.find((item) => item.session_id === selectedSessionId) || null,
+        [selectedSessionId, sessions]
+    )
 
     return (
-        <div className="min-h-screen bg-[#fbfbfd]">
-            {/* Apple style header background */}
-            <header className="relative w-full overflow-hidden bg-slate-900 px-6 py-10 text-white">
-                <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                    <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[140%] rounded-full bg-blue-600/20 blur-[120px] animate-pulse" />
-                    <div className="absolute top-[20%] -right-[5%] w-[40%] h-[120%] rounded-full bg-indigo-600/20 blur-[120px] animate-pulse [animation-delay:2s]" />
-                </div>
-
-                <div className="max-w-7xl mx-auto relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="min-h-screen bg-[#f5f5f7] px-4 py-4 md:px-6 md:py-6">
+            <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1600px] flex-col overflow-hidden rounded-[36px] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.88),rgba(248,250,252,0.82))] shadow-[0_32px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl">
+                <header className="flex flex-wrap items-center justify-between gap-6 border-b border-slate-200/70 px-6 py-6 md:px-8">
                     <div className="space-y-2">
                         <div className="flex items-center gap-3">
-                            <SidebarMobileTrigger className="bg-white/10 border-white/10 text-white hover:bg-white/15 hover:text-white" />
-                            <div className="flex items-center gap-2 text-xs font-black text-blue-400 uppercase tracking-widest">
-                                <LayoutDashboard size={14} /> 案例中心工作台
+                            <SidebarMobileTrigger className="bg-white md:hidden" />
+                            <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-700">
+                                <Briefcase className="h-3.5 w-3.5" />
+                                Case Center
                             </div>
                         </div>
-                        <h1 className="text-3xl font-bold tracking-tight">
-                            {session?.title || '案件办理工作台'}
-                        </h1>
-                        <p className="text-slate-400 font-medium max-w-lg">
-                            将零散的沟通结论沉淀为可编辑、标准化的办案材料包。
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        <Button 
-                            variant="ghost" 
-                            onClick={() => router.push('/chat')}
-                            className="bg-white/5 hover:bg-white/10 text-white border-white/10 rounded-xl px-6 h-12 font-bold transition-all"
-                        >
-                            <ArrowLeft size={18} className="mr-2" /> 返回聊天
-                        </Button>
-                        <Button 
-                            onClick={() => void refreshDetail()} 
-                            disabled={!sessionId}
-                            className="bg-white text-slate-900 hover:bg-slate-100 rounded-xl px-6 h-12 font-bold shadow-xl shadow-white/5 transition-all active:scale-[0.98]"
-                        >
-                            <RefreshCcw size={18} className="mr-2" /> 刷新案件包
-                        </Button>
-                    </div>
-                </div>
-            </header>
-
-            <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-                <Alert className="bg-amber-50 border-amber-100 text-amber-800 rounded-2xl shadow-sm">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
-                    <AlertTitle className="font-bold">审核提示</AlertTitle>
-                    <AlertDescription className="text-sm font-medium">
-                        本页面内容由 AI 辅助生成。在导出或提交前，请务必人工核对事实描述、法律条款及赔偿金额。
-                    </AlertDescription>
-                </Alert>
-
-                {!sessionId ? (
-                    <Card className="border-slate-100 shadow-xl rounded-[28px] overflow-hidden p-12 text-center bg-white">
-                        <div className="max-w-sm mx-auto space-y-4">
-                            <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300 mx-auto">
-                                <FileText size={32} />
-                            </div>
-                            <h2 className="text-xl font-bold text-slate-800">缺失案件参数</h2>
-                            <p className="text-slate-500 font-medium pb-4">
-                                请先从聊天页打开具体咨询，以便载入其工作台数据。
+                        <div>
+                            <h1 className="text-[2rem] font-semibold tracking-[-0.04em] text-slate-950">案件中心</h1>
+                            <p className="mt-1 text-sm leading-7 text-slate-500">
+                                基于当前知识库的聊天会话，集中查看案件工作台、证据矩阵与案件产物。
                             </p>
-                            <Button onClick={() => router.push('/chat')} className="w-full rounded-xl py-6 font-bold bg-slate-900">
-                                前往聊天室
-                            </Button>
                         </div>
-                    </Card>
-                ) : loading ? (
-                    <div className="space-y-6">
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            <Skeleton className="h-[200px] col-span-1 rounded-2xl" />
-                            <Skeleton className="h-[200px] col-span-2 rounded-2xl" />
-                        </div>
-                        <Skeleton className="h-[500px] rounded-2xl" />
                     </div>
-                ) : (
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                    >
-                        <CaseWorkbenchPanel
-                            sessionId={sessionId}
-                            caseProfile={caseProfile}
-                            workbench={workbench}
-                            profileContent={profileContent}
-                            loading={loading}
-                            variant="page"
-                            onOpenCaseProfile={() => router.push('/chat')}
-                            onPatchWorkbench={async (payload) => {
-                                const result = await patchChatSessionCaseWorkbench(sessionId, payload)
-                                setWorkbench(result)
-                                return result
-                            }}
-                            onSaveEvidenceMatrix={async (items: Array<Pick<EvidenceMatrixItem, 'evidence_item_id' | 'status' | 'note'>>) => {
-                                const result = await putChatSessionEvidenceMatrix(sessionId, items)
-                                setWorkbench(result)
-                                return result
-                            }}
-                            onGenerateArtifact={async (artifactType: ArtifactType, regenerateFromVersion?: number) => {
-                                const result = await generateChatSessionArtifact(sessionId, {
-                                    artifact_type: artifactType,
-                                    regenerate_from_version: regenerateFromVersion,
-                                })
-                                setWorkbench(result.workbench)
-                                return result
-                            }}
-                            onGetArtifact={(artifactId: string): Promise<CaseArtifactDetail> => getChatSessionArtifact(sessionId, artifactId)}
-                            onUpdateArtifact={async (artifactId: string, payload: { title?: string; sections?: CaseArtifactSection[] }) => {
-                                const result = await patchChatSessionArtifact(sessionId, artifactId, payload)
-                                await refreshDetail()
-                                return result
-                            }}
-                            onRefresh={() => refreshDetail()}
-                        />
-                    </motion.div>
-                )}
-            </main>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-xs font-medium text-slate-500">
+                            当前知识库：<span className="font-semibold text-slate-900">{currentKnowledgeBase?.name || '未选择'}</span>
+                        </div>
+                        <Button
+                            variant="ghost"
+                            onClick={() => void refreshSessions(selectedSessionId)}
+                            className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            <RefreshCcw className="mr-2 h-4 w-4" />
+                            刷新案件列表
+                        </Button>
+                    </div>
+                </header>
+
+                <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[340px_minmax(0,1fr)]">
+                    <aside className="border-b border-slate-200/70 bg-white/55 px-5 py-5 lg:border-b-0 lg:border-r">
+                        <div className="mb-4 flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Active Sessions</p>
+                                <p className="mt-1 text-sm font-semibold text-slate-950">案件列表</p>
+                            </div>
+                            <Badge className="rounded-full border-0 bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">
+                                {sessions.length} 条
+                            </Badge>
+                        </div>
+
+                        <div className="space-y-3">
+                            {sessionsLoading ? (
+                                <>
+                                    <Skeleton className="h-28 rounded-[24px]" />
+                                    <Skeleton className="h-28 rounded-[24px]" />
+                                    <Skeleton className="h-28 rounded-[24px]" />
+                                </>
+                            ) : sessions.length ? (
+                                sessions.map((item) => (
+                                    <button
+                                        type="button"
+                                        key={item.session_id}
+                                        onClick={() => setSelectedSessionId(item.session_id)}
+                                        className={cn(
+                                            'w-full rounded-[24px] border px-4 py-4 text-left transition-all',
+                                            item.session_id === selectedSessionId
+                                                ? 'border-blue-100 bg-white shadow-[0_18px_44px_rgba(15,23,42,0.08)]'
+                                                : 'border-transparent bg-transparent hover:border-white/90 hover:bg-white/70'
+                                        )}
+                                    >
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-semibold text-slate-950">{item.title}</p>
+                                                <p className="mt-1 line-clamp-2 text-xs leading-6 text-slate-500">
+                                                    {item.preview || '等待本次咨询沉淀案件摘要。'}
+                                                </p>
+                                            </div>
+                                            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                                        </div>
+
+                                        <div className="mt-4 flex items-center justify-between gap-3">
+                                            <div className="flex items-center gap-2">
+                                                <FileText className="h-3.5 w-3.5 text-slate-300" />
+                                                <span className="text-[11px] text-slate-400">
+                                                    {new Date(item.updated_at).toLocaleDateString('zh-CN')}
+                                                </span>
+                                            </div>
+                                            {item.case_profile_completeness ? (
+                                                <Badge
+                                                    className={cn(
+                                                        'rounded-full border-0 px-2.5 py-1 text-[10px] font-semibold',
+                                                        item.case_profile_completeness === 'ready'
+                                                            ? 'bg-emerald-100 text-emerald-700'
+                                                            : item.case_profile_completeness === 'partial'
+                                                              ? 'bg-amber-100 text-amber-700'
+                                                              : 'bg-slate-100 text-slate-600'
+                                                    )}
+                                                >
+                                                    {item.case_profile_completeness === 'ready'
+                                                        ? '已完善'
+                                                        : item.case_profile_completeness === 'partial'
+                                                          ? '补充中'
+                                                          : '待补充'}
+                                                </Badge>
+                                            ) : null}
+                                        </div>
+                                    </button>
+                                ))
+                            ) : (
+                                <EmptyCasesState onGoChat={() => router.push('/chat')} />
+                            )}
+                        </div>
+                    </aside>
+
+                    <main className="min-h-0 bg-[radial-gradient(circle_at_top,rgba(11,98,214,0.08),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.72),rgba(248,250,252,0.88))] p-4 md:p-5">
+                        {!sessionsLoading && !sessions.length ? null : selectedSessionId ? (
+                            <CaseWorkbenchPanel
+                                sessionId={selectedSessionId}
+                                caseProfile={caseProfile}
+                                workbench={workbench}
+                                loading={detailLoading}
+                                variant="page"
+                                onPatchWorkbench={async (payload) => {
+                                    const result = await patchChatSessionCaseWorkbench(selectedSessionId, payload)
+                                    setWorkbench(result)
+                                    return result
+                                }}
+                                onSaveEvidenceMatrix={async (items: Array<Pick<EvidenceMatrixItem, 'evidence_item_id' | 'status' | 'note'>>) => {
+                                    const result = await putChatSessionEvidenceMatrix(selectedSessionId, items)
+                                    setWorkbench(result)
+                                    return result
+                                }}
+                                onGenerateArtifact={async (artifactType: ArtifactType, regenerateFromVersion?: number) => {
+                                    const result = await generateChatSessionArtifact(selectedSessionId, {
+                                        artifact_type: artifactType,
+                                        regenerate_from_version: regenerateFromVersion,
+                                    })
+                                    setWorkbench(result.workbench)
+                                    return result
+                                }}
+                                onGetArtifact={(artifactId: string): Promise<CaseArtifactDetail> => getChatSessionArtifact(selectedSessionId, artifactId)}
+                                onUpdateArtifact={async (artifactId: string, payload: { title?: string; sections?: CaseArtifactSection[] }) => {
+                                    const result = await patchChatSessionArtifact(selectedSessionId, artifactId, payload)
+                                    await refreshDetail(selectedSessionId)
+                                    return result
+                                }}
+                                onRefresh={() => refreshDetail(selectedSessionId)}
+                            />
+                        ) : (
+                            <div className="flex h-full items-center justify-center rounded-[36px] border border-dashed border-slate-200 bg-white/70 px-8 text-center">
+                                <div className="space-y-3">
+                                    <h2 className="text-xl font-semibold text-slate-950">请选择一个案件</h2>
+                                    <p className="text-sm leading-7 text-slate-500">
+                                        左侧列表会展示当前知识库下的咨询会话。选择后即可进入完整案件工作台。
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+                </div>
+            </div>
         </div>
     )
 }

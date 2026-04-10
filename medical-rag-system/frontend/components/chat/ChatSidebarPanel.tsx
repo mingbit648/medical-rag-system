@@ -29,6 +29,12 @@ interface ChatSidebarPanelProps {
     onDeleteSession: (sessionId: string) => Promise<void> | void
 }
 
+function getCompletionWidth(completeness?: string | null) {
+    if (completeness === 'ready') return '100%'
+    if (completeness === 'partial') return '68%'
+    return '22%'
+}
+
 export function ChatSidebarPanel({
     activeSessionId,
     currentKnowledgeBaseId,
@@ -55,47 +61,60 @@ export function ChatSidebarPanel({
 
     return (
         <div className="flex h-full min-h-0 flex-col bg-transparent">
-            <div className="space-y-4 border-b border-slate-200 px-3 py-3">
-                <div className="flex items-start gap-3 px-1">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-                        <MessageSquarePlus className="h-4 w-4" />
+            <div className="border-b border-slate-200/70 px-4 py-4">
+                <div className="mb-4 flex items-start gap-3 rounded-[24px] border border-white/80 bg-white/70 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.05)] backdrop-blur-2xl">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0b62d6] text-white shadow-[0_10px_30px_rgba(11,98,214,0.26)]">
+                        <MessageSquarePlus className="h-4.5 w-4.5" />
                     </div>
-                    <div className="min-w-0 space-y-1">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">Chat history</p>
-                        <h2 className="truncate text-[15px] font-semibold tracking-tight text-slate-900">聊天工作台</h2>
+                    <div className="min-w-0 flex-1 space-y-1">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">Chat Workspace</p>
+                        <h2 className="truncate text-[17px] font-semibold tracking-[-0.03em] text-slate-950">聊天工作台</h2>
                         <p className="truncate text-xs text-slate-500">{userLabel}</p>
                     </div>
                 </div>
 
                 <div className="space-y-3">
-                    <Select value={currentKnowledgeBaseId || undefined} onValueChange={onSwitchKnowledgeBase} disabled={streaming}>
-                        <SelectTrigger className="h-10 rounded-xl border-slate-200 bg-white text-sm font-medium shadow-none transition-colors hover:border-slate-300 focus:ring-primary/20">
-                            <SelectValue placeholder="选择知识库" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl border-slate-200 shadow-lg">
-                            {knowledgeBases.map((kb) => (
-                                <SelectItem key={kb.kb_id} value={kb.kb_id} className="rounded-lg text-sm font-medium">
-                                    {kb.name}
-                                    {kb.visibility === 'system' ? '（系统）' : ''}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <div>
+                        <label className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">
+                            当前知识库
+                        </label>
+                        <Select
+                            value={currentKnowledgeBaseId || undefined}
+                            onValueChange={onSwitchKnowledgeBase}
+                            disabled={streaming}
+                        >
+                            <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white/85 px-4 text-sm font-medium shadow-none">
+                                <SelectValue placeholder="选择知识库" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl border-slate-200 shadow-xl">
+                                {knowledgeBases.map((kb) => (
+                                    <SelectItem key={kb.kb_id} value={kb.kb_id} className="rounded-xl text-sm font-medium">
+                                        {kb.name}
+                                        {kb.visibility === 'system' ? '（系统）' : ''}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
 
                     <Button
                         type="button"
                         onClick={handleNewChat}
                         disabled={streaming}
-                        className="h-10 w-full justify-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-900 shadow-none transition-colors hover:bg-slate-50"
+                        className="h-11 w-full justify-center rounded-2xl bg-[#0b62d6] text-sm font-semibold text-white shadow-[0_16px_36px_rgba(11,98,214,0.28)] transition hover:bg-[#0a58c3]"
                     >
                         <Plus className="mr-2 h-4 w-4" />
-                        新建对话
+                        新建咨询
                     </Button>
                 </div>
             </div>
 
-            <ScrollArea className="flex-1 px-2 py-2">
-                <div className="space-y-1 pb-3">
+            <ScrollArea className="flex-1 px-3 py-4">
+                <div className="space-y-5 pb-4">
+                    <div className="px-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">最近会话</p>
+                    </div>
+
                     {sessions.length ? (
                         sessions.map((item) => (
                             <div
@@ -110,24 +129,19 @@ export function ChatSidebarPanel({
                                 role="button"
                                 tabIndex={0}
                                 className={cn(
-                                    'group w-full rounded-xl px-3 py-2.5 text-left transition-colors',
+                                    'group w-full rounded-[22px] border p-4 text-left transition-all',
                                     item.session_id === activeSessionId
-                                        ? 'bg-white text-slate-900 ring-1 ring-slate-200'
-                                        : 'bg-transparent text-slate-700 hover:bg-slate-200/70'
+                                        ? 'border-blue-100 bg-white shadow-[0_18px_44px_rgba(15,23,42,0.08)]'
+                                        : 'border-transparent bg-transparent hover:border-white/90 hover:bg-white/60'
                                 )}
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm font-medium text-slate-900">
+                                        <p className="truncate text-sm font-semibold tracking-[-0.02em] text-slate-950">
                                             {item.title}
                                         </p>
-                                        <p
-                                            className={cn(
-                                                'mt-1 line-clamp-1 text-xs leading-5 text-slate-500',
-                                                item.session_id === activeSessionId ? 'text-slate-500' : ''
-                                            )}
-                                        >
-                                            {item.preview || '开始新的咨询...'}
+                                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                                            {item.preview || '开始新的咨询后，这里会自动沉淀会话摘要。'}
                                         </p>
                                     </div>
 
@@ -138,10 +152,10 @@ export function ChatSidebarPanel({
                                             void onDeleteSession(item.session_id)
                                         }}
                                         className={cn(
-                                            'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-opacity',
+                                            'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-opacity',
                                             item.session_id === activeSessionId
-                                                ? 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
-                                                : 'text-slate-400 opacity-0 hover:bg-slate-100 hover:text-slate-700 group-hover:opacity-100'
+                                                ? 'hover:bg-slate-100 hover:text-slate-700'
+                                                : 'opacity-0 hover:bg-slate-100 hover:text-slate-700 group-hover:opacity-100'
                                         )}
                                         aria-label="删除会话"
                                     >
@@ -149,35 +163,57 @@ export function ChatSidebarPanel({
                                     </button>
                                 </div>
 
+                                <div className="mt-4 flex items-center gap-3">
+                                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                        <div
+                                            className={cn(
+                                                'h-full rounded-full transition-all',
+                                                item.case_profile_completeness === 'ready'
+                                                    ? 'bg-[#0b62d6]'
+                                                    : item.case_profile_completeness === 'partial'
+                                                      ? 'bg-[#6f86ad]'
+                                                      : 'bg-slate-300'
+                                            )}
+                                            style={{ width: getCompletionWidth(item.case_profile_completeness) }}
+                                        />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-slate-400">
+                                        {item.case_profile_completeness === 'ready'
+                                            ? '100%'
+                                            : item.case_profile_completeness === 'partial'
+                                              ? '68%'
+                                              : '22%'}
+                                    </span>
+                                </div>
+
                                 <div className="mt-3 flex items-center justify-between gap-2">
-                                    <span
-                                        className={cn(
-                                            'text-[11px] text-slate-400',
-                                            item.session_id === activeSessionId ? 'text-slate-400' : ''
-                                        )}
-                                    >
+                                    <span className="text-[11px] text-slate-400">
                                         {new Date(item.updated_at).toLocaleDateString('zh-CN')}
                                     </span>
-                                    {item.case_profile_completeness && (
+                                    {item.case_profile_completeness ? (
                                         <Badge
                                             variant="outline"
                                             className={cn(
-                                                'rounded-full border-0 px-2 py-0.5 text-[10px] font-medium',
+                                                'rounded-full border-0 px-2.5 py-0.5 text-[10px] font-semibold',
                                                 item.case_profile_completeness === 'ready'
-                                                    ? 'bg-emerald-100/80 text-emerald-700'
-                                                    : 'bg-amber-100/80 text-amber-700'
+                                                    ? 'bg-emerald-100 text-emerald-700'
+                                                    : item.case_profile_completeness === 'partial'
+                                                      ? 'bg-amber-100 text-amber-700'
+                                                      : 'bg-slate-100 text-slate-600'
                                             )}
                                         >
                                             {getCaseProfileCompletenessText(item.case_profile_completeness)}
                                         </Badge>
-                                    )}
+                                    ) : null}
                                 </div>
                             </div>
                         ))
                     ) : (
-                        <div className="px-4 py-8 text-center">
-                            <p className="text-sm font-medium text-slate-900">还没有会话记录</p>
-                            <p className="mt-2 text-xs leading-5 text-slate-500">新建一次对话后，这里会按最近活跃时间展示聊天记录。</p>
+                        <div className="rounded-[24px] border border-dashed border-slate-200 bg-white/60 px-5 py-8 text-center">
+                            <p className="text-sm font-semibold text-slate-900">还没有会话记录</p>
+                            <p className="mt-2 text-xs leading-6 text-slate-500">
+                                新建一次咨询后，系统会按知识库维度保存历史会话，并在这里继续恢复上下文。
+                            </p>
                         </div>
                     )}
                 </div>

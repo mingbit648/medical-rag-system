@@ -25,6 +25,7 @@ from experiment_utils import (
     compute_corpus_version_from_docs,
     compute_dataset_version,
     load_dataset,
+    load_dataset_metadata,
     resolve_relevant_doc_ids,
     write_run_artifacts,
 )
@@ -64,6 +65,7 @@ def main() -> None:
         sys.exit(1)
 
     raw_cases = load_dataset(dataset_path)
+    dataset_metadata = load_dataset_metadata(dataset_path)
     dataset_version = compute_dataset_version(raw_cases)
     print(f"加载 {len(raw_cases)} 条实验样本，dataset_version={dataset_version}")
 
@@ -136,13 +138,25 @@ def main() -> None:
             title="劳动争议四组检索对比实验报告",
             kb_name=normalize_kb_name(kb.get("name"), fallback=kb.get("name") or "知识库"),
             kb_id=kb["kb_id"],
+            dataset_size=len(raw_cases),
             dataset_version=dataset_version,
+            dataset_metadata=dataset_metadata,
             corpus_version=latest_config.get("corpus_version", "unknown"),
             chunk_strategy_version=latest_config.get("chunk_strategy_version", "unknown"),
             repeat=args.repeat,
             runtime_profile_label=(health_payload.get("runtime_profile") or {}).get("label"),
             runtime_embedding=(health_payload.get("runtime_profile") or {}).get("configured_embedding_provider"),
             runtime_rerank=(health_payload.get("runtime_profile") or {}).get("configured_rerank_provider"),
+            embedding_runtime={
+                "effective_provider": latest_config.get("embedding_provider"),
+                "effective_model": latest_config.get("embedding_model"),
+                "fallback_active": latest_config.get("embedding_fallback_active", False),
+            },
+            rerank_runtime={
+                "effective_provider": latest_config.get("rerank_provider"),
+                "effective_model": latest_config.get("rerank_model"),
+                "fallback_active": latest_config.get("rerank_fallback_active", False),
+            },
             aggregated_metrics=aggregated_metrics,
             run_ids=[payload["run_id"] for payload in run_payloads],
         )
@@ -162,10 +176,28 @@ def main() -> None:
                         "kb_name": normalize_kb_name(kb.get("name"), fallback=kb.get("name") or "知识库"),
                     },
                     "dataset_version": dataset_version,
+                    "dataset_size": len(raw_cases),
+                    "dataset_metadata": dataset_metadata,
                     "corpus_version": compute_corpus_version_from_docs(docs),
                     "chunk_strategy_version": latest_config.get("chunk_strategy_version", "unknown"),
                     "repeat": args.repeat,
                     "runtime_profile": health_payload.get("runtime_profile"),
+                    "embedding_runtime": {
+                        "effective_provider": latest_config.get("embedding_provider"),
+                        "effective_model": latest_config.get("embedding_model"),
+                        "configured_provider": latest_config.get("embedding_configured_provider"),
+                        "configured_model": latest_config.get("embedding_configured_model"),
+                        "fallback_active": latest_config.get("embedding_fallback_active", False),
+                        "fallback_reason": latest_config.get("embedding_fallback_reason"),
+                    },
+                    "rerank_runtime": {
+                        "effective_provider": latest_config.get("rerank_provider"),
+                        "effective_model": latest_config.get("rerank_model"),
+                        "configured_provider": latest_config.get("rerank_configured_provider"),
+                        "configured_model": latest_config.get("rerank_configured_model"),
+                        "fallback_active": latest_config.get("rerank_fallback_active", False),
+                        "fallback_reason": latest_config.get("rerank_fallback_reason"),
+                    },
                     "aggregated_metrics": aggregated_metrics,
                     "run_ids": [payload["run_id"] for payload in run_payloads],
                 },

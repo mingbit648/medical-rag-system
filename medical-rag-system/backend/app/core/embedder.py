@@ -12,6 +12,8 @@ from .text_utils import l2_normalize_rows, tokenize
 
 logger = logging.getLogger(__name__)
 
+SILICONFLOW_TEXT_LIMIT = 384
+
 try:
     from sentence_transformers import SentenceTransformer
 except Exception:  # pragma: no cover
@@ -38,6 +40,13 @@ class EmbeddingProvider:
 def _stable_hash_slot(token: str, dim: int) -> int:
     digest = hashlib.sha1(token.encode("utf-8")).digest()
     return int.from_bytes(digest[:8], "big", signed=False) % dim
+
+
+def _prepare_siliconflow_text(text: str) -> str:
+    normalized = " ".join((text or "").split())
+    if len(normalized) <= SILICONFLOW_TEXT_LIMIT:
+        return normalized
+    return normalized[:SILICONFLOW_TEXT_LIMIT]
 
 
 class HashEmbeddingProvider(EmbeddingProvider):
@@ -67,7 +76,7 @@ class HashEmbeddingProvider(EmbeddingProvider):
 class SiliconFlowEmbeddingProvider(EmbeddingProvider):
     """通过 SiliconFlow API 获取文本向量。"""
 
-    BATCH_SIZE = 64  # API 单次最大输入数
+    BATCH_SIZE = 16
 
     def __init__(self, api_key: str, base_url: str, model: str):
         self.api_key = api_key
@@ -87,6 +96,39 @@ class SiliconFlowEmbeddingProvider(EmbeddingProvider):
     def model_id(self) -> str:
         return self.model
 
+    def _request_embeddings(self, batch: Sequence[str]) -> list[list[float]]:
+        resp = self._client.post(
+            f"{self.base_url}/embeddings",
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": self.model,
+                "input": [_prepare_siliconflow_text(text) for text in batch],
+                "encoding_format": "float",
+            },
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        items = sorted(data["data"], key=lambda x: x["index"])
+        return [item["embedding"] for item in items]
+
+    def _embed_batch_with_retry(self, batch: Sequence[str]) -> list[list[float]]:
+        try:
+            return self._request_embeddings(batch)
+        except httpx.HTTPStatusError as exc:
+            if exc.response is None or exc.response.status_code != 413 or len(batch) <= 1:
+                raise
+            midpoint = max(1, len(batch) // 2)
+            logger.warning(
+                "SiliconFlow embedding 批次过大，自动拆分重试: size=%d -> %d + %d",
+                len(batch),
+                midpoint,
+                len(batch) - midpoint,
+            )
+            return self._embed_batch_with_retry(batch[:midpoint]) + self._embed_batch_with_retry(batch[midpoint:])
+
     def embed_texts(self, texts: Sequence[str]) -> np.ndarray:
         if not texts:
             return np.zeros((0, 1), dtype=np.float32)
@@ -94,19 +136,7 @@ class SiliconFlowEmbeddingProvider(EmbeddingProvider):
         text_list = list(texts)
         for start in range(0, len(text_list), self.BATCH_SIZE):
             batch = text_list[start : start + self.BATCH_SIZE]
-            resp = self._client.post(
-                f"{self.base_url}/embeddings",
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={"model": self.model, "input": batch, "encoding_format": "float"},
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            # 按 index 排序，确保顺序一致
-            items = sorted(data["data"], key=lambda x: x["index"])
-            all_embeddings.extend([item["embedding"] for item in items])
+            all_embeddings.extend(self._embed_batch_with_retry(batch))
         if len(all_embeddings) != len(text_list):
             logger.error(
                 "SiliconFlow embeddings count mismatch: expected %d, got %d",

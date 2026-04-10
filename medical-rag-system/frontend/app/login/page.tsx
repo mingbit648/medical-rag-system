@@ -5,14 +5,10 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { login } from '@/lib/api/legalRag'
 import { useAppSession } from '@/lib/session/AppSessionProvider'
-import { motion, AnimatePresence } from 'framer-motion'
-import { AlertCircle, Loader2, Mail, Lock, MessageSquare } from 'lucide-react'
-
-// shadcn components
+import { AlertCircle, ArrowRight, Loader2, Mail, Lock, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
 function LoginPageContent() {
@@ -20,7 +16,7 @@ function LoginPageContent() {
     const searchParams = useSearchParams()
     const next = searchParams.get('next') || '/chat'
     const { loading, user, refreshSession } = useAppSession()
-    
+
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [submitting, setSubmitting] = useState(false)
@@ -38,6 +34,7 @@ function LoginPageContent() {
             setError('请输入邮箱和密码')
             return
         }
+
         setSubmitting(true)
         setError('')
         try {
@@ -52,144 +49,190 @@ function LoginPageContent() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center p-6 bg-[#fbfbfd] relative overflow-hidden font-sans">
-            {/* Apple style ambient background with animated blobs */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-blue-500/5 blur-[120px] animate-pulse" />
-                <div className="absolute top-[20%] -right-[5%] w-[35%] h-[35%] rounded-full bg-purple-500/5 blur-[120px] animate-pulse [animation-delay:2s]" />
-                <div className="absolute -bottom-[10%] left-[20%] w-[30%] h-[30%] rounded-full bg-indigo-500/5 blur-[120px] animate-pulse [animation-delay:4s]" />
-            </div>
-            
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full max-w-[420px] z-10"
-            >
-                <div className="text-center mb-10">
-                    <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-xl shadow-black/5 mb-6 border border-white/50"
-                    >
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 p-2 text-white flex items-center justify-center">
-                            <MessageSquare className="w-6 h-6 shrink-0" />
-                        </div>
-                    </motion.div>
-                    <motion.h1 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.3 }}
-                        className="text-3xl font-bold tracking-tight text-slate-900 mb-2"
-                    >
-                        欢迎回来
-                    </motion.h1>
-                    <motion.p 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.4 }}
-                        className="text-slate-500 font-medium"
-                    >
-                        登录以进入劳动争议法律咨询工作台
-                    </motion.p>
+        <main className="min-h-screen bg-[#f8f9fa] text-slate-900">
+            <header className="flex items-center justify-between px-8 py-7 lg:px-12">
+                <div
+                    className="text-[1.7rem] font-semibold tracking-[-0.05em] text-slate-900"
+                    style={{ fontFamily: 'Georgia, "Songti SC", serif' }}
+                >
+                    The Juridical Editorial
+                </div>
+                <div className="hidden items-center gap-8 text-[11px] uppercase tracking-[0.2em] text-slate-500 md:flex">
+                    <span>Archive</span>
+                    <span>Practice Areas</span>
+                    <span>Legal AI Lab</span>
+                </div>
+            </header>
+
+            <section className="relative flex min-h-[calc(100vh-170px)] items-center justify-center overflow-hidden px-6 pb-12">
+                <div className="pointer-events-none absolute inset-0">
+                    <div className="absolute -left-[8%] top-[8%] h-[420px] w-[420px] rounded-full bg-slate-200/70 blur-[140px]" />
+                    <div className="absolute bottom-[-10%] right-[-6%] h-[520px] w-[520px] rounded-full bg-blue-100/70 blur-[160px]" />
                 </div>
 
-                <Card className="shadow-[0_20px_50px_rgba(0,0,0,0.05)] border-white/60 bg-white/70 backdrop-blur-2xl rounded-[28px] overflow-hidden">
-                    <CardHeader className="space-y-1 pb-6 pt-8">
-                        <CardTitle className="text-xl font-semibold">登录</CardTitle>
-                        <CardDescription className="text-[15px]">使用您的电子邮箱和密码进入系统</CardDescription>
-                    </CardHeader>
-                    <CardContent className="px-8">
-                        <form onSubmit={handleFinish} className="space-y-5">
-                            <AnimatePresence mode="wait">
-                                {error && (
-                                    <motion.div 
-                                        initial={{ opacity: 0, height: 0 }} 
-                                        animate={{ opacity: 1, height: 'auto' }}
-                                        exit={{ opacity: 0, height: 0 }}
-                                    >
-                                        <Alert variant="destructive" className="bg-red-50 border-red-100 text-red-600 rounded-xl">
-                                            <AlertCircle className="h-4 w-4" />
-                                            <AlertDescription className="text-xs font-medium">{error}</AlertDescription>
-                                        </Alert>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                            
-                            <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="email" className="text-sm font-semibold ml-1 text-slate-700">邮箱地址</Label>
-                                    <div className="relative group">
-                                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-                                        <Input 
-                                            id="email" 
+                <div className="relative z-10 grid w-full max-w-[1120px] overflow-hidden rounded-[32px] border border-white/80 bg-white/85 shadow-[0_32px_80px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:grid-cols-[1.02fr_0.98fr]">
+                    <div className="hidden flex-col justify-between border-r border-slate-200/60 bg-slate-50/90 p-12 md:flex">
+                        <div>
+                            <div className="inline-flex items-center gap-2 rounded-full bg-slate-200/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-600">
+                                <ShieldCheck className="h-3.5 w-3.5" />
+                                Encrypted Workspace
+                            </div>
+                            <h1
+                                className="mt-8 max-w-md text-[3.5rem] font-semibold leading-[1.02] tracking-[-0.08em] text-slate-950"
+                                style={{ fontFamily: 'Georgia, "Songti SC", serif' }}
+                            >
+                                The Intelligence Behind the Inquiry.
+                            </h1>
+                            <p className="mt-6 max-w-md text-sm leading-8 text-slate-500">
+                                Access your private repository of legal insights, case law synthesis, and automated editorial reviews.
+                            </p>
+                        </div>
+
+                        <div className="space-y-6">
+                            <div className="overflow-hidden rounded-[20px] border border-slate-300/60 bg-[linear-gradient(180deg,#2f3540,#111827)] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                                <div className="flex aspect-[4/3] items-center justify-center rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_32%),linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))]">
+                                    <div className="relative h-36 w-36">
+                                        <div className="absolute left-1/2 top-0 h-28 w-[3px] -translate-x-1/2 rounded-full bg-white/80" />
+                                        <div className="absolute left-1/2 top-7 h-[3px] w-28 -translate-x-1/2 rounded-full bg-white/80" />
+                                        <div className="absolute left-4 top-8 h-12 w-12 rotate-45 rounded-b-[36px] border border-white/80 border-t-0 border-l-0" />
+                                        <div className="absolute right-4 top-8 h-12 w-12 -rotate-45 rounded-b-[36px] border border-white/80 border-t-0 border-r-0" />
+                                        <div className="absolute bottom-3 left-1/2 h-[3px] w-20 -translate-x-1/2 rounded-full bg-white/80" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm">
+                                    <ShieldCheck className="h-5 w-5" />
+                                </div>
+                                <div className="text-xs leading-6 text-slate-500">
+                                    <p className="font-semibold text-slate-900">知识库与会话状态受保护</p>
+                                    <p>登录后会自动恢复你的默认知识库与最近使用的工作上下文。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col justify-center px-8 py-10 md:px-14 md:py-16">
+                        <div className="mb-10">
+                            <h2
+                                className="text-[2.2rem] font-semibold tracking-[-0.06em] text-slate-950"
+                                style={{ fontFamily: 'Georgia, "Songti SC", serif' }}
+                            >
+                                Sign in to workspace
+                            </h2>
+                            <p className="mt-2 text-sm leading-7 text-slate-500">
+                                使用你的账号进入劳动争议法律辅助咨询工作台。
+                            </p>
+                        </div>
+
+                        <form onSubmit={handleFinish} className="space-y-7">
+                            {error ? (
+                                <Alert className="rounded-[20px] border-red-100 bg-red-50 text-red-700">
+                                    <AlertCircle className="h-4 w-4" />
+                                    <AlertDescription className="text-sm">{error}</AlertDescription>
+                                </Alert>
+                            ) : null}
+
+                            <div className="space-y-6">
+                                <div className="group">
+                                    <Label htmlFor="email" className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 group-focus-within:text-[#0b62d6]">
+                                        邮箱地址
+                                    </Label>
+                                    <div className="flex items-center border-b border-slate-200 bg-transparent px-1 focus-within:border-[#0b62d6]">
+                                        <Mail className="mr-3 h-4 w-4 text-slate-400" />
+                                        <Input
+                                            id="email"
+                                            type="email"
+                                            autoComplete="email"
                                             placeholder="name@example.com"
-                                            type="email" 
-                                            autoComplete="email" 
                                             value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            className="h-12 pl-10 bg-slate-100/50 border-transparent focus:bg-white focus:border-blue-500/30 transition-all rounded-xl placeholder:text-slate-400 group-focus-within:shadow-[0_0_0_4px_rgba(59,130,246,0.1)]"
+                                            onChange={(event) => setEmail(event.target.value)}
+                                            className="h-12 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
                                         />
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <div className="flex items-center justify-between ml-1">
-                                        <Label htmlFor="password" title="密码" className="text-sm font-semibold text-slate-700">密码</Label>
-                                        <button type="button" className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">
-                                            忘记密码？
+
+                                <div className="group">
+                                    <div className="mb-2 flex items-center justify-between">
+                                        <Label htmlFor="password" className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 group-focus-within:text-[#0b62d6]">
+                                            密码
+                                        </Label>
+                                        <button type="button" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b62d6]">
+                                            Recovery
                                         </button>
                                     </div>
-                                    <div className="relative group">
-                                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-                                        <Input 
-                                            id="password" 
-                                            type="password" 
-                                            placeholder="••••••••"
+                                    <div className="flex items-center border-b border-slate-200 bg-transparent px-1 focus-within:border-[#0b62d6]">
+                                        <Lock className="mr-3 h-4 w-4 text-slate-400" />
+                                        <Input
+                                            id="password"
+                                            type="password"
                                             autoComplete="current-password"
+                                            placeholder="••••••••"
                                             value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                            className="h-12 pl-10 bg-slate-100/50 border-transparent focus:bg-white focus:border-blue-500/30 transition-all rounded-xl group-focus-within:shadow-[0_0_0_4px_rgba(59,130,246,0.1)]"
+                                            onChange={(event) => setPassword(event.target.value)}
+                                            className="h-12 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                            <Button 
-                                type="submit" 
-                                disabled={submitting} 
-                                className="w-full h-12 text-[15px] font-bold rounded-xl bg-slate-900 hover:bg-slate-800 transition-all active:scale-[0.98] shadow-lg shadow-slate-900/10 mt-2"
+                            <label className="flex items-center gap-3 text-xs text-slate-500">
+                                <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-[#0b62d6] focus:ring-[#0b62d6]" />
+                                在当前设备保持登录 12 小时
+                            </label>
+
+                            <Button
+                                type="submit"
+                                disabled={submitting}
+                                className="h-12 w-full rounded-[18px] bg-[linear-gradient(135deg,#4f5d6e,#394555)] text-sm font-semibold text-white shadow-[0_18px_36px_rgba(79,93,110,0.22)] hover:opacity-95"
                             >
-                                {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ArrowRight className="mr-2 h-4 w-4" />}
                                 {submitting ? '验证中...' : '登录'}
                             </Button>
                         </form>
-                    </CardContent>
-                    <CardFooter className="flex flex-col space-y-4 px-8 pb-8 pt-4">
-                        <div className="relative w-full py-2">
-                            <div className="absolute inset-0 flex items-center">
-                                <span className="w-full border-t border-slate-100" />
+
+                        <div className="mt-10">
+                            <div className="relative mb-8">
+                                <div className="absolute inset-0 flex items-center">
+                                    <div className="w-full border-t border-slate-200" />
+                                </div>
+                                <div className="relative flex justify-center">
+                                    <span className="bg-white px-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                        Partner Authentication
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <button type="button" className="h-11 rounded-[18px] border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                                    Google
+                                </button>
+                                <button type="button" className="h-11 rounded-[18px] border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                                    Microsoft
+                                </button>
                             </div>
                         </div>
-                        <p className="text-center text-sm text-slate-500 font-medium">
-                            还没有账号？{' '}
-                            <Link href="/register" className="text-blue-600 hover:text-blue-700 font-bold decoration-2 underline-offset-4 hover:underline transition-all">
+
+                        <p className="mt-10 text-center text-sm text-slate-500 md:text-left">
+                            还没有账号？
+                            <Link href="/register" className="ml-2 font-semibold text-[#0b62d6] hover:underline">
                                 立即注册
                             </Link>
                         </p>
-                    </CardFooter>
-                </Card>
-                
-                <motion.p 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.6 }}
-                    className="text-center text-xs text-slate-400 mt-8 font-medium px-4 leading-relaxed"
-                >
-                    本系统仅提供法律信息辅助，不构成正式法律意见。
-                    <br />继续使用即表示您同意我们的服务条款和隐私政策。
-                </motion.p>
-            </motion.div>
+                    </div>
+                </div>
+            </section>
+
+            <footer className="flex flex-col items-center justify-between gap-4 px-8 pb-8 text-[11px] uppercase tracking-[0.16em] text-slate-500 md:flex-row md:px-12">
+                <span>© 2026 The Juridical Editorial</span>
+                <div className="flex flex-wrap items-center justify-center gap-5">
+                    <span>Security Policy</span>
+                    <span>Terms</span>
+                    <span>Privacy</span>
+                    <span>Contact</span>
+                </div>
+            </footer>
         </main>
     )
 }

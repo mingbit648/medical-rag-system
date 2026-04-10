@@ -69,7 +69,9 @@ ML 增强模式：
 $env:BOOTSTRAP_ADMIN_PASSWORD='请改成你自己的强密码'
 $env:BACKEND_INSTALL_ML='true'
 $env:BACKEND_EMBEDDING_PROVIDER='siliconflow'
-$env:BACKEND_RERANK_PROVIDER='cross-encoder'
+$env:BACKEND_RERANK_PROVIDER='siliconflow'
+$env:LLM_PROVIDER='siliconflow'
+$env:DEFAULT_LLM_MODEL='Qwen/Qwen2.5-7B-Instruct'
 docker compose up -d --build
 ```
 
@@ -81,6 +83,7 @@ docker compose up -d --build
 
 - 演示模式：优先保证 Docker 默认可复现、可验收、可演示。
 - ML 增强模式：优先用于论文/答辩中的效果对比，必须记录实际 `embedding / rerank / fallback`。
+- 聊天模型默认跟随后端 `LLM_PROVIDER / DEFAULT_LLM_MODEL`；前端不会再把请求强制写回 `deepseek-chat`。
 
 ## 默认演示场景
 
@@ -93,6 +96,19 @@ docker compose up -d --build
 演示知识库素材见 [docs/labor-demo-kb/README.md](./docs/labor-demo-kb/README.md)。
 
 论文扩展语料与导入说明见 [docs/corpus-profiles.md](./docs/corpus-profiles.md)。
+
+如需重跑 `paper profile`，仓库默认会按以下优先级查找 `国家法律法规数据`：
+
+- 显式传入 `python scripts/seed_documents.py --profile paper --docs-dir <path>`
+- 环境变量 `LEGAL_RAG_PAPER_DOCS_DIR`
+- 仓库外层 `国家法律法规数据`
+- 资料归档目录 `../medical-rag-materials-archive/国家法律法规数据`
+
+说明：
+
+- 资料归档目录可作为本地复跑输入，但不属于需要推送的代码仓内容。
+- 论文最终引用的 `paper profile` 结果应对应 `paper_dataset_v2 + SiliconFlow 全量` 的最新重跑结果。
+- 若聊天生成链也走 `SiliconFlow`，需同时设置 `LLM_PROVIDER=siliconflow` 和可用的 `DEFAULT_LLM_MODEL`，再用 `GET /health` 与专项报告交叉确认运行模式。
 
 当前 `paper profile` 数据集已经升级为 `v2`：
 
@@ -124,7 +140,7 @@ python scripts/check_all.py
 说明：
 
 - 本地直接执行 `npm run build` 在部分 Windows 环境下可能触发 `Next` worker 的 `spawn EPERM`。
-- 正式交付建议以 Docker 构建和容器健康检查作为前端构建证据。
+- 这类 `spawn EPERM` 不作为 Windows 本机上的代码失败判据；正式交付建议以 Docker 构建和容器健康检查作为前端构建证据。
 - 浏览器级 UI 闭环可通过 `cd frontend && npm run test:e2e` 留档，详见 `docs/browser-e2e-smoke.md`。
 - 当前浏览器级 E2E 已覆盖 3 条链路：主闭环、无证据降级、原文打开失败兜底与知识库切换连续性。
 
@@ -138,7 +154,7 @@ python scripts/check_all.py
 - [docs/submission-checklist.md](./docs/submission-checklist.md)：提交冻结清单
 - [docs/browser-e2e-smoke.md](./docs/browser-e2e-smoke.md)：浏览器级 UI 闭环冒烟
 - [docs/implementation-gap.md](./docs/implementation-gap.md)：实现与开题差异说明
-- [../RIPER-5审查与整改报告.md](../RIPER-5审查与整改报告.md)：RIPER-5 审查与整改报告
+- [../medical-rag-materials-archive/RIPER-5审查与整改报告.md](../medical-rag-materials-archive/RIPER-5审查与整改报告.md)：RIPER-5 审查与整改报告
 - [docs/labor-demo-acceptance-report.md](./docs/labor-demo-acceptance-report.md)：演示验收记录
 - [docs/labor-demo-kb/README.md](./docs/labor-demo-kb/README.md)：演示知识库清单
 - [docs/labor-rule-module-benchmark.md](./docs/labor-rule-module-benchmark.md)：规则模块评测

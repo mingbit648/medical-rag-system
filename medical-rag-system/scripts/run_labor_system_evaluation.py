@@ -23,7 +23,7 @@ from api_helpers import (
     patch_case_profile,
     send_session_message,
 )
-from experiment_utils import compute_corpus_version_from_docs, resolve_relevant_doc_ids
+from experiment_utils import compute_corpus_version_from_docs, load_dataset_metadata, resolve_relevant_doc_ids
 from labor_eval_utils import (
     DEFAULT_DATASET_PATH,
     REPO_ROOT,
@@ -75,20 +75,61 @@ def evaluate_system(
         latest_embedding_runtime = health_payload.get("embedding_runtime")
         latest_rerank_runtime = None
         for case in cases:
-            session_id = create_chat_session(client, kb_id=kb["kb_id"], title=f"system-eval-{case['case_id']}")
-            patch_payload = build_case_profile_patch(case.get("profile"))
-            if patch_payload:
-                patch_case_profile(client, session_id=session_id, patch=patch_payload)
-            payload = send_session_message(client, session_id=session_id, query=case["query"])
-            debug_payload = payload.get("debug") or {}
-            runtime_payload = debug_payload.get("runtime") or {}
-            citation_coverage = debug_payload.get("citation_coverage") or {}
-
             expected_issue_labels = issue_codes_to_labels(case.get("expected_issue_codes", []))
-            actual_issue_labels = normalize_issue_labels(payload.get("identified_issues"))
             resolved_case = resolved_cases.get(case["case_id"], {})
             relevant_doc_ids = resolved_case.get("relevant_doc_ids", [])
             relevant_chunk_ids = resolved_case.get("relevant_chunk_ids", [])
+            try:
+                session_id = create_chat_session(client, kb_id=kb["kb_id"], title=f"system-eval-{case['case_id']}")
+                patch_payload = build_case_profile_patch(case.get("profile"))
+                if patch_payload:
+                    patch_case_profile(client, session_id=session_id, patch=patch_payload)
+                payload = send_session_message(
+                    client,
+                    session_id=session_id,
+                    query=case["query"],
+                    request_timeout=180.0,
+                )
+            except Exception as exc:
+                details.append(
+                    {
+                        "case_id": case["case_id"],
+                        "query": case["query"],
+                        "expected_stage": case.get("expected_workflow_stage"),
+                        "actual_stage": None,
+                        "expected_issue_labels": expected_issue_labels,
+                        "actual_issue_labels": [],
+                        "expected_can_estimate_compensation": case.get("expected_can_estimate_compensation"),
+                        "actual_can_estimate_compensation": None,
+                        "workflow_match": False,
+                        "issue_match": False,
+                        "compensation_match": False,
+                        "relevant_doc_ids": relevant_doc_ids,
+                        "relevant_chunk_ids": relevant_chunk_ids,
+                        "citation_doc_ids": [],
+                        "citation_chunk_ids": [],
+                        "top3_citation_doc_ids": [],
+                        "top3_citation_chunk_ids": [],
+                        "citation_hit": False,
+                        "top1_citation_hit": False,
+                        "citation_precision@3": 0.0,
+                        "exact_chunk_hit@3": None,
+                        "citation_count": 0,
+                        "citation_has_any_reference": False,
+                        "citation_valid_reference_count": 0,
+                        "empty_recall": True,
+                        "retrieval_ms": None,
+                        "generation_ms": None,
+                        "total_ms": None,
+                        "request_error": str(exc),
+                    }
+                )
+                continue
+
+            debug_payload = payload.get("debug") or {}
+            runtime_payload = debug_payload.get("runtime") or {}
+            citation_coverage = debug_payload.get("citation_coverage") or {}
+            actual_issue_labels = normalize_issue_labels(payload.get("identified_issues"))
             cited_doc_ids = [item.get("doc_id") for item in (payload.get("citations") or []) if item.get("doc_id")]
             cited_chunk_ids = [item.get("chunk_id") for item in (payload.get("citations") or []) if item.get("chunk_id")]
             top3_citation_doc_ids = cited_doc_ids[:3]
@@ -129,6 +170,7 @@ def evaluate_system(
                 "retrieval_ms": runtime_payload.get("timings_ms", {}).get("retrieval_total"),
                 "generation_ms": runtime_payload.get("timings_ms", {}).get("generation"),
                 "total_ms": runtime_payload.get("timings_ms", {}).get("total"),
+                "request_error": None,
             }
             details.append(detail)
 
@@ -163,7 +205,7 @@ def evaluate_system(
         return metrics, details, kb_meta, runtime_meta, manual_review_queue
 
 
-def build_manual_review_queue(details: list[dict[str, Any]], limit: int = 8) -> list[dict[str, Any]]:
+def build_manual_review_queue(details: list[dict[str, Any]], limit: int = 20) -> list[dict[str, Any]]:
     queue: list[dict[str, Any]] = []
     seen_case_ids: set[str] = set()
 
@@ -254,6 +296,7 @@ def render_markdown(
     *,
     dataset_size: int,
     dataset_version: str,
+    dataset_metadata: dict[str, Any],
     sampled_from_size: int | None,
     metrics: dict[str, Any],
     details: list[dict[str, Any]],
@@ -278,6 +321,26 @@ def render_markdown(
         "- 评测对象：真实 `/api/v1/chat/sessions/{session_id}/messages` 会话链路",
         "- 口径说明：本报告验证系统端到端阶段识别、争议点输出、赔偿测算前提和引用命中，不等同于离线四组检索对比实验。",
     ]
+    if dataset_metadata:
+        if dataset_metadata.get("dataset_name"):
+            lines.append(f"- 数据集名称：`{dataset_metadata['dataset_name']}`")
+        lines.append(f"- 数据集 schema：`{dataset_metadata.get('schema_version', 'unknown')}`")
+        summary_parts = []
+        if dataset_metadata.get("collection_method"):
+            summary_parts.append(f"collection=`{dataset_metadata['collection_method']}`")
+        if dataset_metadata.get("annotation_level"):
+            summary_parts.append(f"annotation=`{dataset_metadata['annotation_level']}`")
+        if dataset_metadata.get("source_type"):
+            summary_parts.append(f"source=`{dataset_metadata['source_type']}`")
+        if summary_parts:
+            lines.append("- 数据集口径：" + " / ".join(summary_parts))
+        owner_parts = []
+        if dataset_metadata.get("labeler"):
+            owner_parts.append(f"labeler=`{dataset_metadata['labeler']}`")
+        if dataset_metadata.get("reviewer"):
+            owner_parts.append(f"reviewer=`{dataset_metadata['reviewer']}`")
+        if owner_parts:
+            lines.append("- 标注责任：" + " / ".join(owner_parts))
     if sampled_from_size is not None:
         lines.append(f"- 子集说明：本次仅抽样前 `{dataset_size}` / `{sampled_from_size}` 条样本，用于 smoke 验证，不替代完整留档评测。")
     if runtime_profile:
@@ -370,6 +433,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     all_cases = load_labor_cases(Path(args.dataset))
+    dataset_metadata = load_dataset_metadata(Path(args.dataset))
     sampled_from_size = None
     if args.limit is not None:
         if args.limit <= 0:
@@ -398,6 +462,7 @@ def main() -> None:
     markdown = render_markdown(
         dataset_size=len(cases),
         dataset_version=dataset_version,
+        dataset_metadata=dataset_metadata,
         sampled_from_size=sampled_from_size,
         metrics=metrics,
         details=details,
@@ -413,6 +478,12 @@ def main() -> None:
                 "dataset_size": len(cases),
                 "sampled_from_size": sampled_from_size,
                 "dataset_version": dataset_version,
+                "dataset_metadata": dataset_metadata,
+                "corpus_version": kb_meta.get("corpus_version"),
+                "chunk_strategy_version": kb_meta.get("chunk_strategy_version"),
+                "runtime_profile": kb_meta.get("runtime_profile"),
+                "embedding_runtime": runtime_meta.get("embedding_runtime"),
+                "rerank_runtime": runtime_meta.get("rerank_runtime"),
                 "metrics": metrics,
                 "kb_meta": kb_meta,
                 "runtime_meta": runtime_meta,

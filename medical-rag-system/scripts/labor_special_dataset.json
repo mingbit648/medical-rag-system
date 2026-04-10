@@ -1,5 +1,12 @@
 {
+  "schema_version": "labor_demo_dataset_v2",
+  "dataset_name": "劳动争议演示评测数据集 v2",
   "description": "劳动争议专项评测数据集，覆盖法条检索、赔偿测算、证据清单、仲裁流程、文书模板与纪要场景。",
+  "collection_method": "manual_curated_demo",
+  "annotation_level": "document_level_with_partial_chunk_candidates",
+  "labeler": "lmd16",
+  "reviewer": "self_reviewed_demo_v1",
+  "source_type": "demo_kb+manual_queries",
   "dataset": [
     {
       "case_id": "labor_special_01",

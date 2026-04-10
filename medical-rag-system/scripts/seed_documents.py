@@ -22,7 +22,11 @@ from api_helpers import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DEMO_DOCS_DIR = REPO_ROOT / "docs" / "labor-demo-kb"
-DEFAULT_PAPER_DOCS_DIR = REPO_ROOT.parent / "国家法律法规数据"
+DEFAULT_PAPER_DOCS_ENV = "LEGAL_RAG_PAPER_DOCS_DIR"
+DEFAULT_PAPER_DOCS_CANDIDATES = (
+    REPO_ROOT.parent / "国家法律法规数据",
+    REPO_ROOT.parent / "medical-rag-materials-archive" / "国家法律法规数据",
+)
 DEFAULT_DEMO_KB_NAME = "劳动争议演示库-v2"
 DEFAULT_PAPER_KB_NAME = "劳动争议论文语料库"
 SUPPORTED_PATTERNS = ("*.md", "*.txt", "*.docx", "*.pdf", "*.html", "*.htm")
@@ -46,6 +50,16 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def resolve_default_paper_docs_dir() -> Path:
+    env_value = (os.getenv(DEFAULT_PAPER_DOCS_ENV) or "").strip()
+    if env_value:
+        return Path(env_value)
+    for candidate in DEFAULT_PAPER_DOCS_CANDIDATES:
+        if candidate.exists():
+            return candidate
+    return DEFAULT_PAPER_DOCS_CANDIDATES[0]
+
+
 def resolve_docs_dir(args: argparse.Namespace) -> list[Path]:
     if args.docs_dir:
         root = Path(args.docs_dir)
@@ -54,10 +68,11 @@ def resolve_docs_dir(args: argparse.Namespace) -> list[Path]:
         return [root]
     if args.profile == "demo":
         return [DEFAULT_DEMO_DOCS_DIR]
+    paper_root = resolve_default_paper_docs_dir()
     if args.profile == "paper" and args.paper_scope == "labor":
-        return [DEFAULT_PAPER_DOCS_DIR / "劳动领域"]
+        return [paper_root / "劳动领域"]
     if args.profile == "paper":
-        return [DEFAULT_PAPER_DOCS_DIR / "劳动领域", DEFAULT_PAPER_DOCS_DIR / "非劳动领域"]
+        return [paper_root / "劳动领域", paper_root / "非劳动领域"]
     raise ValueError("profile=custom 时必须显式提供 --docs-dir")
 
 

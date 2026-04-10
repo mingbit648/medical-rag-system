@@ -10,9 +10,16 @@ from typing import Any, Dict, List
 RETRIEVAL_REPORT_SCHEMA_VERSION = "retrieval_benchmark_v2"
 
 
-def load_dataset(dataset_path: Path) -> List[Dict[str, Any]]:
+def load_dataset_payload(dataset_path: Path) -> Dict[str, Any]:
     raw = json.loads(dataset_path.read_text(encoding="utf-8"))
-    cases_raw = raw.get("dataset", raw) if isinstance(raw, dict) else raw
+    if isinstance(raw, dict):
+        return raw
+    return {"dataset": raw}
+
+
+def load_dataset(dataset_path: Path) -> List[Dict[str, Any]]:
+    raw = load_dataset_payload(dataset_path)
+    cases_raw = raw.get("dataset", raw)
     cases: List[Dict[str, Any]] = []
     for index, case in enumerate(cases_raw, start=1):
         cases.append(
@@ -25,6 +32,47 @@ def load_dataset(dataset_path: Path) -> List[Dict[str, Any]]:
             }
         )
     return cases
+
+
+def load_dataset_metadata(dataset_path: Path) -> Dict[str, Any]:
+    payload = load_dataset_payload(dataset_path)
+    metadata = {key: value for key, value in payload.items() if key != "dataset"}
+    metadata.setdefault("dataset_file", dataset_path.name)
+    metadata.setdefault("schema_version", metadata.get("schema_version") or "dataset_schema_unspecified")
+    return metadata
+
+
+def build_dataset_metadata_lines(dataset_metadata: Dict[str, Any]) -> List[str]:
+    if not dataset_metadata:
+        return []
+
+    lines = []
+    if dataset_metadata.get("dataset_name"):
+        lines.append(f"- 数据集名称：`{dataset_metadata['dataset_name']}`")
+    if dataset_metadata.get("schema_version"):
+        lines.append(f"- 数据集 schema：`{dataset_metadata['schema_version']}`")
+
+    summary_parts = []
+    if dataset_metadata.get("collection_method"):
+        summary_parts.append(f"collection=`{dataset_metadata['collection_method']}`")
+    if dataset_metadata.get("annotation_level"):
+        summary_parts.append(f"annotation=`{dataset_metadata['annotation_level']}`")
+    if dataset_metadata.get("source_type"):
+        summary_parts.append(f"source=`{dataset_metadata['source_type']}`")
+    if summary_parts:
+        lines.append("- 数据集口径：" + " / ".join(summary_parts))
+
+    review_parts = []
+    if dataset_metadata.get("labeler"):
+        review_parts.append(f"labeler=`{dataset_metadata['labeler']}`")
+    if dataset_metadata.get("reviewer"):
+        review_parts.append(f"reviewer=`{dataset_metadata['reviewer']}`")
+    if review_parts:
+        lines.append("- 标注责任：" + " / ".join(review_parts))
+
+    if dataset_metadata.get("description"):
+        lines.append(f"- 数据集说明：{dataset_metadata['description']}")
+    return lines
 
 
 def compute_dataset_version(cases: List[Dict[str, Any]]) -> str:
@@ -167,13 +215,17 @@ def build_repeated_runs_markdown(
     title: str,
     kb_name: str,
     kb_id: str,
+    dataset_size: int,
     dataset_version: str,
+    dataset_metadata: Dict[str, Any],
     corpus_version: str,
     chunk_strategy_version: str,
     repeat: int,
     runtime_profile_label: str | None,
     runtime_embedding: str | None,
     runtime_rerank: str | None,
+    embedding_runtime: Dict[str, Any] | None,
+    rerank_runtime: Dict[str, Any] | None,
     aggregated_metrics: Dict[str, Dict[str, Any]],
     run_ids: List[str],
 ) -> str:
@@ -190,15 +242,31 @@ def build_repeated_runs_markdown(
         "",
         f"- schema_version：`{RETRIEVAL_REPORT_SCHEMA_VERSION}`",
         f"- 知识库：`{kb_name}` / `{kb_id}`",
+        f"- 样本数：{dataset_size}",
         f"- 重复次数：{repeat}",
         f"- dataset_version：`{dataset_version}`",
         f"- corpus_version：`{corpus_version}`",
         f"- chunk_strategy_version：`{chunk_strategy_version}`",
         f"- 运行归档：{', '.join(f'`{run_id}`' for run_id in run_ids)}",
     ]
+    lines.extend(build_dataset_metadata_lines(dataset_metadata))
     if runtime_profile_label:
         lines.append(
             f"- 运行模式：`{runtime_profile_label}` / embedding=`{runtime_embedding or 'unknown'}` / rerank=`{runtime_rerank or 'unknown'}`"
+        )
+    if embedding_runtime:
+        lines.append(
+            "- embedding 实际生效："
+            f"`{embedding_runtime.get('effective_provider', 'unknown')}` / "
+            f"`{embedding_runtime.get('effective_model', 'unknown')}` / "
+            f"fallback=`{embedding_runtime.get('fallback_active', False)}`"
+        )
+    if rerank_runtime:
+        lines.append(
+            "- rerank 实际生效："
+            f"`{rerank_runtime.get('effective_provider', 'unknown')}` / "
+            f"`{rerank_runtime.get('effective_model', 'unknown')}` / "
+            f"fallback=`{rerank_runtime.get('fallback_active', False)}`"
         )
     lines.extend(
         [

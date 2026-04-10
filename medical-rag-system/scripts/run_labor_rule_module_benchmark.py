@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from experiment_utils import load_dataset_metadata
 from labor_eval_utils import (
     DEFAULT_DATASET_PATH,
     REPO_ROOT,
@@ -63,6 +64,7 @@ def render_markdown(
     *,
     dataset_size: int,
     dataset_version: str,
+    dataset_metadata: dict[str, Any],
     metrics: dict[str, float],
     details: list[dict[str, Any]],
 ) -> str:
@@ -76,18 +78,35 @@ def render_markdown(
         f"- dataset_version：`{dataset_version}`",
         "- 评测对象：`build_labor_workflow_payload(...)` 规则模块",
         "- 口径说明：本报告只验证工作流阶段、争议识别和赔偿测算前提判断，不代表系统端到端聊天效果。",
-        "",
-        "## 指标总览",
-        f"- workflow stage accuracy：{metrics['workflow_stage_accuracy']:.4f}",
-        f"- issue extraction accuracy：{metrics['issue_extraction_accuracy']:.4f}",
-        f"- compensation eligibility accuracy：{metrics['compensation_eligibility_accuracy']:.4f}",
-        "",
-        "## 使用说明",
-        "- 本报告可用于说明规则工作流模块的稳定性。",
-        "- 论文或答辩若要论证整套系统效果，应配合 `labor-system-evaluation` 报告一起引用。",
-        "",
-        "## 失败样例",
     ]
+    if dataset_metadata:
+        if dataset_metadata.get("dataset_name"):
+            lines.append(f"- 数据集名称：`{dataset_metadata['dataset_name']}`")
+        lines.append(f"- 数据集 schema：`{dataset_metadata.get('schema_version', 'unknown')}`")
+        summary_parts = []
+        if dataset_metadata.get("collection_method"):
+            summary_parts.append(f"collection=`{dataset_metadata['collection_method']}`")
+        if dataset_metadata.get("annotation_level"):
+            summary_parts.append(f"annotation=`{dataset_metadata['annotation_level']}`")
+        if dataset_metadata.get("source_type"):
+            summary_parts.append(f"source=`{dataset_metadata['source_type']}`")
+        if summary_parts:
+            lines.append("- 数据集口径：" + " / ".join(summary_parts))
+    lines.extend(
+        [
+            "",
+            "## 指标总览",
+            f"- workflow stage accuracy：{metrics['workflow_stage_accuracy']:.4f}",
+            f"- issue extraction accuracy：{metrics['issue_extraction_accuracy']:.4f}",
+            f"- compensation eligibility accuracy：{metrics['compensation_eligibility_accuracy']:.4f}",
+            "",
+            "## 使用说明",
+            "- 本报告可用于说明规则工作流模块的稳定性。",
+            "- 论文或答辩若要论证整套系统效果，应配合 `labor-system-evaluation` 报告一起引用。",
+            "",
+            "## 失败样例",
+        ]
+    )
     if not failures:
         lines.append("- 无")
     else:
@@ -112,11 +131,13 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     cases = load_labor_cases(Path(args.dataset))
+    dataset_metadata = load_dataset_metadata(Path(args.dataset))
     metrics, details = evaluate_rule_module(cases)
     dataset_version = compute_labor_dataset_version(cases)
     markdown = render_markdown(
         dataset_size=len(cases),
         dataset_version=dataset_version,
+        dataset_metadata=dataset_metadata,
         metrics=metrics,
         details=details,
     )
@@ -127,6 +148,15 @@ def main() -> None:
                 "schema_version": RULE_BENCHMARK_SCHEMA_VERSION,
                 "dataset_size": len(cases),
                 "dataset_version": dataset_version,
+                "dataset_metadata": dataset_metadata,
+                "corpus_version": None,
+                "chunk_strategy_version": None,
+                "runtime_profile": {
+                    "name": "rule-offline",
+                    "label": "离线规则",
+                },
+                "embedding_runtime": None,
+                "rerank_runtime": None,
                 "metrics": metrics,
                 "details": details,
             },

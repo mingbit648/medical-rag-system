@@ -24,6 +24,7 @@ def get_runtime_profile_label() -> str:
 def describe_runtime_profile() -> dict[str, Any]:
     embedding_provider = (settings.EMBEDDING_PROVIDER or "").strip().lower() or "hash"
     rerank_provider = (settings.RERANK_PROVIDER or "").strip().lower() or "cross-encoder"
+    llm_provider = (settings.LLM_PROVIDER or "").strip().lower() or "deepseek"
     orchestration_backend = (settings.ORCHESTRATION_BACKEND or "").strip().lower() or "langchain"
     if embedding_provider == "siliconflow":
         embedding_model = settings.SILICONFLOW_EMBED_MODEL
@@ -46,5 +47,7 @@ def describe_runtime_profile() -> dict[str, Any]:
         "configured_embedding_model": embedding_model,
         "configured_rerank_provider": rerank_provider,
         "configured_rerank_model": rerank_model,
+        "configured_llm_provider": llm_provider,
+        "configured_llm_model": settings.DEFAULT_LLM_MODEL,
         "configured_orchestration_backend": orchestration_backend,
     }

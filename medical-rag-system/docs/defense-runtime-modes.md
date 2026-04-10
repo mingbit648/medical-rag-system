@@ -24,13 +24,16 @@
   - 检索对比实验
   - `paper profile` 语料评测
   - embedding / rerank 实际生效方式说明
+  - citation 人工抽检与 chunk 标注前的候选生成
 - 推荐配置：
   - `BACKEND_INSTALL_ML=true`
   - `BACKEND_EMBEDDING_PROVIDER=siliconflow`
-  - `BACKEND_RERANK_PROVIDER=cross-encoder`
+  - `BACKEND_RERANK_PROVIDER=siliconflow`
 - 口径要求：
   - 必须记录实际 `embedding / rerank / fallback`
   - 若发生 fallback，只能按 fallback 后的真实运行配置引用结果
+  - `paper profile` 若已升级数据集版本，必须同步重跑报告；旧报告只能当历史快照
+  - 当前论文终版若采用 `SiliconFlow 全量` 口径，应确保 `embedding_runtime / rerank_runtime` 的 `effective_provider` 均为 `siliconflow`
 
 ## 3. 老师最容易追问的点
 

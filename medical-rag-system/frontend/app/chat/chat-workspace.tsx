@@ -78,6 +78,7 @@ import {
     getWorkflowStageLabel,
 } from '@/lib/chat/sessionState'
 import { buildScopedStorageKey, useAppSession } from '@/lib/session/AppSessionProvider'
+import { useIsMobile } from '@/lib/hooks/useMediaQuery'
 
 // Polyfills to keep massive file happy while we refactor UI
 const message = { 
@@ -432,23 +433,34 @@ function getDraftStorageKey(userId: string, kbId: string): string {
 
 function WelcomeState({ onSelect }: { onSelect: (prompt: string) => void }) {
     return (
-        <Space direction="vertical" size={16} style={{ width: '100%', alignItems: 'flex-start' }}>
-            <div>
-                <Typography.Title level={4} style={{ marginBottom: 8 }}>
-                    法律咨询工作台
-                </Typography.Title>
-                <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                    我会优先结合当前知识库回答法律问题；如果你只是寒暄，或问题信息不足，我会先自然回应并引导你补充案情。
-                </Typography.Paragraph>
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8 text-center">
+            <div className="space-y-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">Smart Legal Workspace</p>
+                <h2 className="text-[2.6rem] font-semibold tracking-[-0.06em] text-slate-950">下午好，有什么法律问题需要帮助？</h2>
+                <p className="mx-auto max-w-2xl text-sm leading-8 text-slate-500">
+                    我会优先结合当前知识库中的劳动争议材料回答问题；如果信息不足，也会先提示你补充案情，再继续进入案件工作台。
+                </p>
             </div>
-            <Space wrap>
+
+            <div className="grid w-full gap-4 md:grid-cols-3">
                 {CHAT_EMPTY_SUGGESTIONS.map((prompt) => (
-                    <Button key={prompt} onClick={() => onSelect(prompt)}>
-                        {prompt}
-                    </Button>
+                    <button
+                        key={prompt}
+                        type="button"
+                        onClick={() => onSelect(prompt)}
+                        className="rounded-[28px] border border-white/80 bg-white/78 px-5 py-6 text-left shadow-[0_20px_50px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_28px_64px_rgba(15,23,42,0.08)]"
+                    >
+                        <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-[#0b62d6]">
+                            <FileText className="h-4.5 w-4.5" />
+                        </div>
+                        <p className="text-base font-semibold tracking-[-0.03em] text-slate-950">{prompt}</p>
+                        <p className="mt-2 text-xs leading-6 text-slate-500">
+                            直接填入输入框，并继续在当前知识库上下文里发起咨询。
+                        </p>
+                    </button>
                 ))}
-            </Space>
-        </Space>
+            </div>
+        </div>
     )
 }
 
@@ -922,8 +934,7 @@ function WorkflowPanelCard({
 
 function ChatWorkspace() {
     const router = useRouter()
-    const screens = { md: true } // TODO useBreakpoint hook
-    const isMobile = !screens.md
+    const isMobile = useIsMobile()
     const { user, knowledgeBases, currentKnowledgeBase, currentKnowledgeBaseId, selectKnowledgeBase, logout } = useAppSession()
 
     const [sessions, setSessions] = useState<ConversationRecord[]>([])
@@ -1210,6 +1221,7 @@ function ChatWorkspace() {
 
     const handlePatchWorkbench = useCallback(
         async (payload: {
+            case_profile?: Partial<CaseProfile>
             claim_items?: Array<{ claim_type: string; note?: string | null }>
             summary?: { case_title?: string | null; claimant_name?: string | null; respondent_name?: string | null; notes?: string | null }
         }) => {
@@ -1361,6 +1373,7 @@ function ChatWorkspace() {
         realAssistantId: string,
         optimisticAssistantId: string,
         payload: {
+            citations?: CitationItem[]
             intent?: ChatIntent
             response_mode?: ChatResponseMode
             evidence_count?: number
@@ -1513,6 +1526,26 @@ function ChatWorkspace() {
                             if (shouldExpandCaseProfile(payload.follow_up_fields || payload.missing_case_fields)) {
                                 openCaseProfile(payload.follow_up_fields || payload.missing_case_fields)
                             }
+                            setSessions((prev) =>
+                                prev.map((item) =>
+                                    item.session_id === activeSessionId
+                                        ? {
+                                              ...item,
+                                              ...(payload.session || {}),
+                                              caseProfile: payload.case_profile ?? payload.session?.case_profile ?? item.caseProfile ?? null,
+                                              caseWorkbench: payload.case_workbench ?? item.caseWorkbench ?? null,
+                                              messages: item.messages.map((msg) =>
+                                                  msg.id === realAssistantId || msg.id === optimisticAssistantId
+                                                      ? {
+                                                            ...applyAssistantMessagePayload(msg, payload, realAssistantId),
+                                                            status: 'completed',
+                                                        }
+                                                      : msg
+                                              ),
+                                          }
+                                        : item
+                                )
+                            )
                             await loadSessionDetail(activeSessionId)
                         },
                         onError: (errMsg) => {
@@ -1606,6 +1639,28 @@ function ChatWorkspace() {
                         }
                         if (shouldExpandCaseProfile(payload.follow_up_fields || payload.missing_case_fields)) {
                             openCaseProfile(payload.follow_up_fields || payload.missing_case_fields)
+                        }
+                        if (payload.session_id) {
+                            setSessions((prev) =>
+                                prev.map((item) =>
+                                    item.session_id === payload.session_id
+                                        ? {
+                                              ...item,
+                                              ...(payload.session || {}),
+                                              caseProfile: payload.case_profile ?? payload.session?.case_profile ?? item.caseProfile ?? null,
+                                              caseWorkbench: payload.case_workbench ?? item.caseWorkbench ?? null,
+                                              messages: item.messages.map((msg) =>
+                                                  msg.id === realAssistantId || msg.id === optimisticAssistantId
+                                                      ? {
+                                                            ...applyAssistantMessagePayload(msg, payload, realAssistantId),
+                                                            status: 'completed',
+                                                        }
+                                                      : msg
+                                              ),
+                                          }
+                                        : item
+                                )
+                            )
                         }
                         if (payload.session_id) {
                             await loadSessionDetail(payload.session_id)
@@ -1713,17 +1768,17 @@ function ChatWorkspace() {
         ) : null
 
     return (
-        <div className="h-screen w-full flex overflow-hidden bg-slate-50/50 selection:bg-primary/10 selection:text-primary">
+        <div className="h-screen w-full flex overflow-hidden bg-[#f5f5f7] selection:bg-primary/10 selection:text-primary">
             {/* Main Chat Area */}
-            <main className="flex-1 flex flex-col min-w-0 bg-white relative z-10 shadow-[0_0_40px_rgba(0,0,0,0.02)]">
+            <main className="flex-1 flex min-w-0 flex-col bg-[linear-gradient(180deg,rgba(255,255,255,0.88),rgba(248,250,252,0.94))] relative z-10">
                 {/* Header */}
-                <header className="h-16 flex-shrink-0 border-b border-slate-100/60 bg-white/80 backdrop-blur-md flex items-center justify-between px-6 z-10">
+                <header className="h-16 flex-shrink-0 border-b border-slate-200/70 bg-white/78 backdrop-blur-xl flex items-center justify-between px-6 z-10">
                     <div className="flex items-center gap-4">
                         {isMobile && (
                             <SidebarMobileTrigger className="bg-slate-50" />
                         )}
                         <div className="flex flex-col">
-                            <h1 className="font-bold text-slate-900 text-sm leading-tight flex items-center gap-2">
+                            <h1 className="font-semibold text-slate-950 text-sm leading-tight flex items-center gap-2 tracking-[-0.02em]">
                                 <div className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" />
                                 {currentKnowledgeBase?.name || '选择法律知识库'}
                             </h1>
@@ -1742,7 +1797,7 @@ function ChatWorkspace() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => router.push('/knowledge')} className="h-8 text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-lg">
+                        <Button variant="ghost" size="sm" onClick={() => router.push('/knowledge')} className="h-9 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900">
                             知识库
                         </Button>
                         {!isMobile && activeConversation && (
@@ -1750,24 +1805,24 @@ function ChatWorkspace() {
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={handleToggleWorkbench}
-                                className={cn("h-8 text-xs font-bold rounded-lg transition-all", !caseProfileCollapsed ? "bg-primary/5 text-primary shadow-inner" : "text-slate-500 hover:bg-slate-50")}
+                                className={cn("h-9 text-xs font-semibold rounded-full transition-all border", !caseProfileCollapsed ? "border-blue-100 bg-blue-50 text-primary" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50")}
                             >
                                 <LayoutDashboard className="w-3.5 h-3.5 mr-1.5" />
                                 案件工作台
                             </Button>
                         )}
-                        <div className="w-px h-4 bg-slate-100 mx-1" />
-                        <Button variant="ghost" size="icon" onClick={() => void handleLogout()} className="h-8 w-8 text-slate-400 hover:text-destructive hover:bg-destructive/5 rounded-lg transition-colors">
+                        <div className="w-px h-4 bg-slate-200 mx-1" />
+                        <Button variant="ghost" size="icon" onClick={() => void handleLogout()} className="h-9 w-9 text-slate-400 hover:text-destructive hover:bg-destructive/5 rounded-full transition-colors">
                             <LogOut className="w-3.5 h-3.5" />
                         </Button>
                     </div>
                 </header>
 
                 {/* Messages Container */}
-                <div className="flex-1 overflow-y-auto overflow-x-hidden relative bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] [background-position:center]">
-                    <div className="max-w-4xl mx-auto px-6 py-10 min-h-full flex flex-col">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden relative bg-[radial-gradient(circle_at_top,rgba(11,98,214,0.08),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.3),transparent)]">
+                    <div className="max-w-5xl mx-auto px-6 py-10 min-h-full flex flex-col">
                         <div className="mb-10">
-                            <ShadcnAlert className="bg-amber-50/40 backdrop-blur-sm border-amber-100 text-amber-900 rounded-3xl py-3 border-dashed px-5">
+                            <ShadcnAlert className="bg-amber-50/60 backdrop-blur-sm border-amber-100 text-amber-900 rounded-[26px] py-3 px-5">
                                 <div className="flex items-center gap-2 mb-0.5">
                                     <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
                                     <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">Legal Research Disclaimer</span>
@@ -1788,7 +1843,7 @@ function ChatWorkspace() {
                                 <WelcomeState onSelect={applySuggestedPrompt} />
                             </div>
                         ) : (
-                            <div className="space-y-12 pb-32">
+                            <div className="space-y-12 pb-36">
                                 <AnimatePresence initial={false}>
                                     {sortMessages(currentMessages).map((msg, idx) => (
                                         <motion.div
@@ -1803,15 +1858,20 @@ function ChatWorkspace() {
                                             )}
                                         >
                                             <div className={cn(
-                                                "max-w-[85%] rounded-[28px] shadow-sm relative transition-all duration-300",
-                                                msg.role === 'user' 
-                                                    ? "bg-primary text-primary-foreground rounded-tr-lg px-6 py-4 shadow-lg shadow-primary/10" 
-                                                    : "bg-white border border-slate-100 rounded-tl-lg p-6 text-slate-900 hover:shadow-xl hover:shadow-slate-200/50"
+                                                "max-w-[85%] rounded-[30px] shadow-sm relative transition-all duration-300",
+                                                msg.role === 'user'
+                                                    ? "bg-[#0b62d6] text-primary-foreground rounded-tr-[14px] px-6 py-4 shadow-[0_20px_40px_rgba(11,98,214,0.22)]"
+                                                    : "bg-white/94 border border-white/80 rounded-tl-[14px] p-6 text-slate-900 shadow-[0_18px_44px_rgba(15,23,42,0.06)]"
                                             )}>
                                                 {msg.role === 'assistant' ? (
                                                     <div className="prose prose-sm max-w-none prose-slate prose-p:leading-relaxed prose-pre:bg-slate-50 prose-pre:text-slate-900 prose-pre:rounded-2xl">
                                                         <div dangerouslySetInnerHTML={{ __html: md.render(msg.content || (msg.status === 'streaming' ? '...' : '')) }} />
-                                                        
+
+                                                        {getResponseModeNotice(msg.responseMode, msg.evidenceCount) ? (
+                                                            <div className="mt-5 rounded-[20px] border border-slate-100 bg-slate-50/80 px-4 py-3 text-[12px] font-medium leading-6 text-slate-600">
+                                                                {getResponseModeNotice(msg.responseMode, msg.evidenceCount)}
+                                                            </div>
+                                                        ) : null}
                                                         {msg.citations?.length && (
                                                             <div className="mt-6 pt-6 border-t border-slate-50 space-y-4">
                                                                 <div className="flex items-center gap-2 px-1">
@@ -1866,12 +1926,12 @@ function ChatWorkspace() {
                 </div>
 
                 {/* Fixed Input Area - Floating Capsule */}
-                <div className="flex-shrink-0 px-8 pb-10 pt-2 bg-gradient-to-t from-white via-white/40 to-transparent sticky bottom-0 z-20 pointer-events-none">
+                <div className="flex-shrink-0 px-8 pb-10 pt-2 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/70 to-transparent sticky bottom-0 z-20 pointer-events-none">
                     <div className="max-w-3xl mx-auto w-full pointer-events-auto">
                         <motion.div 
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
-                            className="relative bg-white/80 backdrop-blur-2xl rounded-[36px] shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-white p-3 ring-1 ring-slate-200/50"
+                            className="relative bg-white/88 backdrop-blur-2xl rounded-[34px] shadow-[0_28px_68px_rgba(15,23,42,0.12)] border border-white/90 p-3 ring-1 ring-slate-200/60"
                         >
                             <Textarea
                                 value={inputValue}
@@ -1888,7 +1948,7 @@ function ChatWorkspace() {
                             />
                             <div className="flex items-center justify-between pl-6 pr-2 pb-1">
                                 <div className="flex items-center gap-3">
-                                    <div className="text-[10px] font-bold text-slate-400/60 uppercase tracking-widest px-1">
+                                <div className="text-[10px] font-semibold text-slate-400/70 uppercase tracking-[0.18em] px-1">
                                         {streaming ? (
                                             <div className="flex items-center gap-2">
                                                 <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
@@ -1901,7 +1961,7 @@ function ChatWorkspace() {
                                     size="icon" 
                                     onClick={() => void handleSend()} 
                                     disabled={!inputValue.trim() || streaming || !currentKnowledgeBaseId}
-                                    className="w-12 h-12 rounded-[24px] shadow-xl shadow-primary/25 transition-all hover:scale-105 active:scale-95 bg-primary hover:bg-primary/90"
+                                    className="w-12 h-12 rounded-[22px] shadow-[0_18px_36px_rgba(11,98,214,0.28)] transition-all hover:scale-105 active:scale-95 bg-primary hover:bg-primary/90"
                                 >
                                     {streaming ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                                 </Button>
@@ -1916,26 +1976,26 @@ function ChatWorkspace() {
                 <motion.aside
                     initial={false}
                     animate={{ 
-                        width: caseProfileCollapsed ? 0 : 440,
+                        width: caseProfileCollapsed ? 0 : 460,
                         opacity: caseProfileCollapsed ? 0 : 1,
                         x: caseProfileCollapsed ? 20 : 0
                     }}
                     transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-                    className="flex-shrink-0 bg-slate-50/40 backdrop-blur-xl border-l border-slate-200/60 overflow-hidden relative z-10"
+                    className="flex-shrink-0 bg-white/60 backdrop-blur-xl border-l border-slate-200/70 overflow-hidden relative z-10"
                 >
-                    <div className="w-[440px] h-full flex flex-col">
-                        <header className="h-16 flex-shrink-0 border-b border-slate-200/40 flex items-center px-8 justify-between bg-white/40">
+                    <div className="w-[460px] h-full flex flex-col">
+                        <header className="h-16 flex-shrink-0 border-b border-slate-200/60 flex items-center px-8 justify-between bg-white/80">
                             <div className="flex items-center gap-2">
-                                <div className="p-1.5 bg-primary/10 rounded-lg">
+                                <div className="p-1.5 bg-primary/10 rounded-xl">
                                     <Briefcase className="w-4 h-4 text-primary" />
                                 </div>
-                                <span className="font-bold text-slate-800 text-sm tracking-tight text-[11px] uppercase tracking-widest">Case Workbench</span>
+                                <span className="font-semibold text-slate-800 text-sm tracking-tight text-[11px] uppercase tracking-[0.18em]">Case Workbench</span>
                             </div>
-                            <Button variant="ghost" size="icon" onClick={handleToggleWorkbench} className="rounded-xl hover:bg-slate-100 h-8 w-8">
+                            <Button variant="ghost" size="icon" onClick={handleToggleWorkbench} className="rounded-full hover:bg-slate-100 h-8 w-8">
                                 <PanelRightClose className="w-4 h-4 text-slate-400" />
                             </Button>
                         </header>
-                        <ScrollArea className="flex-1 bg-slate-50/30">
+                        <ScrollArea className="flex-1 bg-[#f7f8fb]">
                             <div className="p-5">
                                 <AnimatePresence mode="wait">
                                     <motion.div

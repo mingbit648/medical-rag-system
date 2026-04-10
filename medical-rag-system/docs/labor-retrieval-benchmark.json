@@ -1,9 +1,24 @@
 {
+  "schema_version": "retrieval_benchmark_v2",
   "kb": {
-    "kb_id": "kb_b811e235a3f2",
+    "kb_id": "kb_6744acf73008",
     "kb_name": "劳动争议演示库-v2"
   },
   "dataset_version": "4753a2a90eccb295",
+  "dataset_size": 30,
+  "dataset_metadata": {
+    "schema_version": "labor_demo_dataset_v2",
+    "dataset_name": "劳动争议演示评测数据集 v2",
+    "description": "劳动争议专项评测数据集，覆盖法条检索、赔偿测算、证据清单、仲裁流程、文书模板与纪要场景。",
+    "collection_method": "manual_curated_demo",
+    "annotation_level": "document_level_with_partial_chunk_candidates",
+    "labeler": "lmd16",
+    "reviewer": "self_reviewed_demo_v1",
+    "source_type": "demo_kb+manual_queries",
+    "dataset_file": "labor_special_dataset.json"
+  },
+  "corpus_version": "9479f36abf607f75",
+  "chunk_strategy_version": "law_structured_v1",
   "repeat": 3,
   "runtime_profile": {
     "name": "demo",
@@ -12,8 +27,25 @@
     "configured_embedding_model": "hash-256",
     "configured_rerank_provider": "heuristic",
     "configured_rerank_model": "heuristic",
+    "configured_orchestration_backend": "langchain",
     "auth_cookie_secure": true,
     "auth_cookie_secure_mode": "auto"
+  },
+  "embedding_runtime": {
+    "effective_provider": "hash",
+    "effective_model": "hash-256",
+    "configured_provider": "hash",
+    "configured_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "fallback_active": false,
+    "fallback_reason": null
+  },
+  "rerank_runtime": {
+    "effective_provider": "heuristic",
+    "effective_model": "heuristic",
+    "configured_provider": "heuristic",
+    "configured_model": "heuristic",
+    "fallback_active": false,
+    "fallback_reason": null
   },
   "aggregated_metrics": {
     "bm25_only": {
@@ -48,6 +80,43 @@
           0.6239,
           0.6239,
           0.6239
+        ]
+      },
+      "top1_hit": {
+        "mean": 0.4333,
+        "std": 0.0,
+        "min": 0.4333,
+        "max": 0.4333,
+        "values": [
+          0.4333,
+          0.4333,
+          0.4333
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0,
+          0,
+          0
         ]
       }
     },
@@ -84,6 +153,43 @@
           0.7317,
           0.7317
         ]
+      },
+      "top1_hit": {
+        "mean": 0.5667,
+        "std": 0.0,
+        "min": 0.5667,
+        "max": 0.5667,
+        "values": [
+          0.5667,
+          0.5667,
+          0.5667
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0,
+          0,
+          0
+        ]
       }
     },
     "hybrid_no_rerank": {
@@ -118,6 +224,43 @@
           0.7706,
           0.7706,
           0.7706
+        ]
+      },
+      "top1_hit": {
+        "mean": 0.6333,
+        "std": 0.0,
+        "min": 0.6333,
+        "max": 0.6333,
+        "values": [
+          0.6333,
+          0.6333,
+          0.6333
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0,
+          0,
+          0
         ]
       }
     },
@@ -154,12 +297,49 @@
           0.6622,
           0.6622
         ]
+      },
+      "top1_hit": {
+        "mean": 0.4667,
+        "std": 0.0,
+        "min": 0.4667,
+        "max": 0.4667,
+        "values": [
+          0.4667,
+          0.4667,
+          0.4667
+        ]
+      },
+      "exact_chunk_hit@5": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_top1_hit": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "values": [],
+        "count": 0
+      },
+      "exact_chunk_labeled_cases": {
+        "mean": 0.0,
+        "min": 0,
+        "max": 0,
+        "values": [
+          0,
+          0,
+          0
+        ]
       }
     }
   },
   "run_ids": [
-    "run_6d5663db23b4",
-    "run_19a4b599c2cf",
-    "run_b046eb79ab0c"
+    "run_c2bbf105c550",
+    "run_dbc045fec667",
+    "run_fa717ec8afcd"
   ]
 }

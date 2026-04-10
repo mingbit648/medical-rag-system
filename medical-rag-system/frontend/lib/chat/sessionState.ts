@@ -84,6 +84,7 @@ export interface ChatMessage {
 }
 
 export interface AssistantMessagePayload {
+    citations?: CitationItem[]
     intent?: ChatIntent
     response_mode?: ChatResponseMode
     evidence_count?: number
@@ -254,6 +255,7 @@ export function applyAssistantMessagePayload(message: ChatMessage, payload: Assi
     return {
         ...message,
         ...(persistedId ? { id: persistedId } : {}),
+        citations: payload.citations ?? message.citations,
         intent: payload.intent,
         responseMode: payload.response_mode,
         evidenceCount: payload.evidence_count,

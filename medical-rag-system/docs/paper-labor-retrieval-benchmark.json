@@ -1,274 +1,381 @@
 {
   "schema_version": "retrieval_benchmark_v2",
   "kb": {
-    "kb_id": "kb_077e2c08aad1",
-    "kb_name": "默认知识库"
+    "kb_id": "kb_b7f8dff8fb58",
+    "kb_name": "劳动争议论文语料库"
   },
-  "dataset_version": "2e3aca393fb9cb70",
-  "corpus_version": "5ac8363f8d59ae83",
+  "dataset_version": "d4d338ffbe7a3ada",
+  "dataset_size": 117,
+  "dataset_metadata": {
+    "schema_version": "paper_dataset_v2",
+    "dataset_name": "劳动争议论文语料评测数据集 v2",
+    "description": "劳动争议论文语料评测数据集，覆盖劳动合同、劳动法、仲裁、监察、女职工保护和就业服务规定，并用于 full scope 语料下的干扰项检索评测。",
+    "collection_method": "mixed_template_and_manual_curated",
+    "annotation_level": "document_level_with_partial_exact_chunk_labels",
+    "labeler": "lmd16",
+    "reviewer": "sample20_citation_audited_v1",
+    "source_type": "open_law_corpus+manual_queries",
+    "question_mix": {
+      "templated_cases": 95,
+      "manual_curated_cases": 22,
+      "chunk_labeled_cases": 83
+    },
+    "dataset_file": "labor_paper_dataset.json"
+  },
+  "corpus_version": "1cdd9b0136a24c77",
   "chunk_strategy_version": "law_structured_v1",
-  "repeat": 1,
+  "repeat": 3,
   "runtime_profile": {
-    "name": "demo",
-    "label": "演示优先",
-    "configured_embedding_provider": "hash",
-    "configured_embedding_model": "hash-256",
-    "configured_rerank_provider": "heuristic",
-    "configured_rerank_model": "heuristic",
-    "auth_cookie_secure": true,
-    "auth_cookie_secure_mode": "auto"
+    "name": "ml",
+    "label": "ML 增强",
+    "configured_embedding_provider": "siliconflow",
+    "configured_embedding_model": "BAAI/bge-large-zh-v1.5",
+    "configured_rerank_provider": "siliconflow",
+    "configured_rerank_model": "BAAI/bge-reranker-v2-m3",
+    "auth_cookie_secure": false,
+    "auth_cookie_secure_mode": "false"
+  },
+  "embedding_runtime": {
+    "effective_provider": "siliconflow",
+    "effective_model": "BAAI/bge-large-zh-v1.5",
+    "configured_provider": "siliconflow",
+    "configured_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "fallback_active": false,
+    "fallback_reason": null
+  },
+  "rerank_runtime": {
+    "effective_provider": "siliconflow",
+    "effective_model": "BAAI/bge-reranker-v2-m3",
+    "configured_provider": "siliconflow",
+    "configured_model": "BAAI/bge-reranker-v2-m3",
+    "fallback_active": false,
+    "fallback_reason": null
   },
   "aggregated_metrics": {
     "bm25_only": {
       "recall@5": {
-        "mean": 0.7632,
+        "mean": 0.5385,
         "std": 0.0,
-        "min": 0.7632,
-        "max": 0.7632,
+        "min": 0.5385,
+        "max": 0.5385,
         "values": [
-          0.7632
+          0.5385,
+          0.5385,
+          0.5385
         ]
       },
       "hit@5": {
-        "mean": 0.8632,
+        "mean": 0.7521,
         "std": 0.0,
-        "min": 0.8632,
-        "max": 0.8632,
+        "min": 0.7521,
+        "max": 0.7521,
         "values": [
-          0.8632
+          0.7521,
+          0.7521,
+          0.7521
         ]
       },
       "mrr": {
-        "mean": 0.6365,
+        "mean": 0.5271,
         "std": 0.0,
-        "min": 0.6365,
-        "max": 0.6365,
+        "min": 0.5271,
+        "max": 0.5271,
         "values": [
-          0.6365
+          0.5271,
+          0.5271,
+          0.5271
         ]
       },
       "top1_hit": {
-        "mean": 0.5053,
+        "mean": 0.4017,
         "std": 0.0,
-        "min": 0.5053,
-        "max": 0.5053,
+        "min": 0.4017,
+        "max": 0.4017,
         "values": [
-          0.5053
+          0.4017,
+          0.4017,
+          0.4017
         ]
       },
       "exact_chunk_hit@5": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.7349,
+        "std": 0.0,
+        "min": 0.7349,
+        "max": 0.7349,
+        "values": [
+          0.7349,
+          0.7349,
+          0.7349
+        ],
+        "count": 3
       },
       "exact_chunk_top1_hit": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.3855,
+        "std": 0.0,
+        "min": 0.3855,
+        "max": 0.3855,
+        "values": [
+          0.3855,
+          0.3855,
+          0.3855
+        ],
+        "count": 3
       },
       "exact_chunk_labeled_cases": {
-        "mean": 0.0,
-        "min": 0,
-        "max": 0,
+        "mean": 83.0,
+        "min": 83,
+        "max": 83,
         "values": [
-          0
+          83,
+          83,
+          83
         ]
       }
     },
     "vector_only": {
       "recall@5": {
-        "mean": 0.5579,
+        "mean": 0.7265,
         "std": 0.0,
-        "min": 0.5579,
-        "max": 0.5579,
+        "min": 0.7265,
+        "max": 0.7265,
         "values": [
-          0.5579
+          0.7265,
+          0.7265,
+          0.7265
         ]
       },
       "hit@5": {
-        "mean": 0.6737,
+        "mean": 0.8974,
         "std": 0.0,
-        "min": 0.6737,
-        "max": 0.6737,
+        "min": 0.8974,
+        "max": 0.8974,
         "values": [
-          0.6737
+          0.8974,
+          0.8974,
+          0.8974
         ]
       },
       "mrr": {
-        "mean": 0.454,
+        "mean": 0.7434,
         "std": 0.0,
-        "min": 0.454,
-        "max": 0.454,
+        "min": 0.7434,
+        "max": 0.7434,
         "values": [
-          0.454
+          0.7434,
+          0.7434,
+          0.7434
         ]
       },
       "top1_hit": {
-        "mean": 0.3263,
+        "mean": 0.641,
         "std": 0.0,
-        "min": 0.3263,
-        "max": 0.3263,
+        "min": 0.641,
+        "max": 0.641,
         "values": [
-          0.3263
+          0.641,
+          0.641,
+          0.641
         ]
       },
       "exact_chunk_hit@5": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.9398,
+        "std": 0.0,
+        "min": 0.9398,
+        "max": 0.9398,
+        "values": [
+          0.9398,
+          0.9398,
+          0.9398
+        ],
+        "count": 3
       },
       "exact_chunk_top1_hit": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.6506,
+        "std": 0.0,
+        "min": 0.6506,
+        "max": 0.6506,
+        "values": [
+          0.6506,
+          0.6506,
+          0.6506
+        ],
+        "count": 3
       },
       "exact_chunk_labeled_cases": {
-        "mean": 0.0,
-        "min": 0,
-        "max": 0,
+        "mean": 83.0,
+        "min": 83,
+        "max": 83,
         "values": [
-          0
+          83,
+          83,
+          83
         ]
       }
     },
     "hybrid_no_rerank": {
       "recall@5": {
-        "mean": 0.6842,
+        "mean": 0.6567,
         "std": 0.0,
-        "min": 0.6842,
-        "max": 0.6842,
+        "min": 0.6567,
+        "max": 0.6567,
         "values": [
-          0.6842
+          0.6567,
+          0.6567,
+          0.6567
         ]
       },
       "hit@5": {
-        "mean": 0.8211,
+        "mean": 0.8462,
         "std": 0.0,
-        "min": 0.8211,
-        "max": 0.8211,
+        "min": 0.8462,
+        "max": 0.8462,
         "values": [
-          0.8211
+          0.8462,
+          0.8462,
+          0.8462
         ]
       },
       "mrr": {
-        "mean": 0.6179,
+        "mean": 0.6946,
         "std": 0.0,
-        "min": 0.6179,
-        "max": 0.6179,
+        "min": 0.6946,
+        "max": 0.6946,
         "values": [
-          0.6179
+          0.6946,
+          0.6946,
+          0.6946
         ]
       },
       "top1_hit": {
-        "mean": 0.4737,
+        "mean": 0.5897,
         "std": 0.0,
-        "min": 0.4737,
-        "max": 0.4737,
+        "min": 0.5897,
+        "max": 0.5897,
         "values": [
-          0.4737
+          0.5897,
+          0.5897,
+          0.5897
         ]
       },
       "exact_chunk_hit@5": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.8554,
+        "std": 0.0,
+        "min": 0.8554,
+        "max": 0.8554,
+        "values": [
+          0.8554,
+          0.8554,
+          0.8554
+        ],
+        "count": 3
       },
       "exact_chunk_top1_hit": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.6024,
+        "std": 0.0,
+        "min": 0.6024,
+        "max": 0.6024,
+        "values": [
+          0.6024,
+          0.6024,
+          0.6024
+        ],
+        "count": 3
       },
       "exact_chunk_labeled_cases": {
-        "mean": 0.0,
-        "min": 0,
-        "max": 0,
+        "mean": 83.0,
+        "min": 83,
+        "max": 83,
         "values": [
-          0
+          83,
+          83,
+          83
         ]
       }
     },
     "hybrid_rerank": {
       "recall@5": {
-        "mean": 0.6684,
+        "mean": 0.708,
         "std": 0.0,
-        "min": 0.6684,
-        "max": 0.6684,
+        "min": 0.708,
+        "max": 0.708,
         "values": [
-          0.6684
+          0.708,
+          0.708,
+          0.708
         ]
       },
       "hit@5": {
-        "mean": 0.8,
+        "mean": 0.8803,
         "std": 0.0,
-        "min": 0.8,
-        "max": 0.8,
+        "min": 0.8803,
+        "max": 0.8803,
         "values": [
-          0.8
+          0.8803,
+          0.8803,
+          0.8803
         ]
       },
       "mrr": {
-        "mean": 0.6644,
-        "std": 0.0,
-        "min": 0.6644,
-        "max": 0.6644,
+        "mean": 0.6753,
+        "std": 0.0003,
+        "min": 0.6748,
+        "max": 0.6755,
         "values": [
-          0.6644
+          0.6755,
+          0.6748,
+          0.6755
         ]
       },
       "top1_hit": {
-        "mean": 0.5789,
+        "mean": 0.5385,
         "std": 0.0,
-        "min": 0.5789,
-        "max": 0.5789,
+        "min": 0.5385,
+        "max": 0.5385,
         "values": [
-          0.5789
+          0.5385,
+          0.5385,
+          0.5385
         ]
       },
       "exact_chunk_hit@5": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.9157,
+        "std": 0.0,
+        "min": 0.9157,
+        "max": 0.9157,
+        "values": [
+          0.9157,
+          0.9157,
+          0.9157
+        ],
+        "count": 3
       },
       "exact_chunk_top1_hit": {
-        "mean": null,
-        "std": null,
-        "min": null,
-        "max": null,
-        "values": [],
-        "count": 0
+        "mean": 0.5663,
+        "std": 0.0,
+        "min": 0.5663,
+        "max": 0.5663,
+        "values": [
+          0.5663,
+          0.5663,
+          0.5663
+        ],
+        "count": 3
       },
       "exact_chunk_labeled_cases": {
-        "mean": 0.0,
-        "min": 0,
-        "max": 0,
+        "mean": 83.0,
+        "min": 83,
+        "max": 83,
         "values": [
-          0
+          83,
+          83,
+          83
         ]
       }
     }
   },
   "run_ids": [
-    "run_3612c79dc44b"
+    "run_649b0d2a9650",
+    "run_ad0bfa609b8a",
+    "run_649072765b27"
   ]
 }

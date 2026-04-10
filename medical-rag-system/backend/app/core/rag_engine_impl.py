@@ -131,7 +131,32 @@ class LegalRagService(LegalRagAdminMixin, LegalRagRetrieveMixin, LegalRagChatMix
         end = max(start, min(int(end_pos), text_length))
         return {"start": start, "end": end}
 
+    def _refresh_index_cache_if_stale(self, kb_id: str) -> None:
+        if not kb_id:
+            return
+
+        cached_ids = self.kb_chunk_ids.get(kb_id, [])
+        repo_list_chunks = getattr(self.repo, "list_chunks", None)
+        if not callable(repo_list_chunks):
+            return
+        repo_chunks = repo_list_chunks(indexed_only=True, kb_id=kb_id)
+        if not repo_chunks:
+            return
+
+        repo_chunk_ids = [row["chunk_id"] for row in repo_chunks]
+        if cached_ids and len(cached_ids) == len(repo_chunk_ids) and set(cached_ids) == set(repo_chunk_ids):
+            return
+
+        logger.info(
+            "检测到知识库索引缓存过期，自动刷新: kb_id=%s cached=%d repo=%d",
+            kb_id,
+            len(cached_ids),
+            len(repo_chunk_ids),
+        )
+        self._reload_index_cache()
+
     def _get_kb_chunk_ids(self, kb_id: str) -> List[str]:
+        self._refresh_index_cache_if_stale(kb_id)
         return list(self.kb_chunk_ids.get(kb_id, []))
 
     def _build_kb_bm25_index(self, kb_id: str) -> tuple[Optional[BM25Okapi], List[str]]:
@@ -203,7 +228,10 @@ class LegalRagService(LegalRagAdminMixin, LegalRagRetrieveMixin, LegalRagChatMix
             self.doc_chunk_ids.clear()
             self.chunk_kb_ids.clear()
             self.kb_chunk_ids.clear()
-            for row in self.repo.list_chunks(indexed_only=True):
+            repo_list_chunks = getattr(self.repo, "list_chunks", None)
+            if not callable(repo_list_chunks):
+                return
+            for row in repo_list_chunks(indexed_only=True):
                 chunk = ChunkRecord(
                     chunk_id=row["chunk_id"],
                     doc_id=row["doc_id"],

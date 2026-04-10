@@ -20,7 +20,7 @@ test('registers a user, switches to system kb, asks a question, opens citation, 
     await page.getByRole('button', { name: '注册并进入系统' }).click()
 
     await page.waitForURL(/\/chat\/?$/, { timeout: 30_000 })
-    await expect(page.getByText('聊天工作台')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '聊天工作台' })).toBeVisible()
 
     const kbSelector = page.getByRole('combobox')
     await kbSelector.click()
@@ -37,9 +37,11 @@ test('registers a user, switches to system kb, asks a question, opens citation, 
 
     await expect(page.getByText('引用原文详述')).toBeVisible()
     await expect(page.locator('body')).toContainText('Context & Source Details')
-    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByText('引用原文详述')).toBeHidden()
 
     await expect(page.getByText('业务协作台')).toBeVisible({ timeout: 30_000 })
+    await page.getByRole('tab', { name: '主张' }).click()
     await expect(page.getByRole('button', { name: /录入手动主张/ })).toBeVisible()
 
     const pagePromise = context.waitForEvent('page')

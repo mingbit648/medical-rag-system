@@ -1,5 +1,6 @@
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
+from app.core.config import settings
 
 
 class ToggleOption(BaseModel):
@@ -41,8 +42,8 @@ class RerankOption(BaseModel):
 
 
 class LLMOption(BaseModel):
-    provider: str = "deepseek"
-    model: str = "deepseek-chat"
+    provider: str = Field(default_factory=lambda: settings.LLM_PROVIDER)
+    model: str = Field(default_factory=lambda: settings.DEFAULT_LLM_MODEL)
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     base_url: Optional[str] = None
     api_key: Optional[str] = None
@@ -56,7 +57,7 @@ class ChatCompletionRequest(BaseModel):
     topn: TopNOption = TopNOption()
     fusion: FusionOption = FusionOption()
     rerank: RerankOption = RerankOption()
-    llm: LLMOption = LLMOption()
+    llm: LLMOption = Field(default_factory=LLMOption)
 
 
 class ChatSessionCreateRequest(BaseModel):
@@ -75,7 +76,7 @@ class ChatSessionMessageRequest(BaseModel):
     topn: TopNOption = TopNOption()
     fusion: FusionOption = FusionOption()
     rerank: RerankOption = RerankOption()
-    llm: LLMOption = LLMOption()
+    llm: LLMOption = Field(default_factory=LLMOption)
 
 
 class CaseProfileLaborPatch(BaseModel):

@@ -1,7 +1,7 @@
 {
   "mode": "api",
   "kb": {
-    "kb_id": "kb_a07d6ced70ea",
+    "kb_id": "kb_e884480fe3bd",
     "kb_name": "劳动争议演示库-v2",
     "runtime_profile": {
       "name": "demo",
@@ -10,8 +10,9 @@
       "configured_embedding_model": "hash-256",
       "configured_rerank_provider": "heuristic",
       "configured_rerank_model": "heuristic",
-      "auth_cookie_secure": true,
-      "auth_cookie_secure_mode": "auto"
+      "configured_orchestration_backend": "langchain",
+      "auth_cookie_secure": false,
+      "auth_cookie_secure_mode": "false"
     }
   },
   "items": [
@@ -58,42 +59,42 @@
         "citations": [
           {
             "title": "# 劳动合同法-未签合同与解除摘录",
-            "doc_id": "doc_e82c43c075d0",
+            "doc_id": "doc_8aa9dcf45c04",
             "page": null
           },
           {
             "title": "# 劳动报酬与解除补偿演示要点",
-            "doc_id": "doc_51175968bebf",
+            "doc_id": "doc_61e66cbe746d",
             "page": null
           },
           {
             "title": "# 劳动仲裁申请书示范模板",
-            "doc_id": "doc_067d157e7ea5",
+            "doc_id": "doc_c470509d4a7e",
             "page": null
           },
           {
             "title": "# 未签合同与辞退补偿审查要点",
-            "doc_id": "doc_7d24f9ed512c",
+            "doc_id": "doc_7f5fbe42946a",
             "page": null
           },
           {
             "title": "# 劳动争议调解仲裁法-程序摘录",
-            "doc_id": "doc_9fe6033306da",
+            "doc_id": "doc_e14a0a791b1c",
             "page": null
           },
           {
             "title": "# 劳动仲裁演示流程清单",
-            "doc_id": "doc_48715bcaf29f",
+            "doc_id": "doc_429ca579a1ed",
             "page": null
           },
           {
             "title": "# 考勤与解除通知样本",
-            "doc_id": "doc_e870ad21990e",
+            "doc_id": "doc_75b6417e559d",
             "page": null
           },
           {
             "title": "# 劳动关系与欠薪证据清单样本",
-            "doc_id": "doc_9ca95ce3837e",
+            "doc_id": "doc_0ed353ec9f94",
             "page": null
           }
         ]
@@ -149,42 +150,42 @@
         "citations": [
           {
             "title": "# 拖欠工资维权提示",
-            "doc_id": "doc_b3744f119bdf",
+            "doc_id": "doc_1e3d9f0f060a",
             "page": null
           },
           {
             "title": "# 劳动争议调解仲裁法-程序摘录",
-            "doc_id": "doc_9fe6033306da",
+            "doc_id": "doc_e14a0a791b1c",
             "page": null
           },
           {
             "title": "# 劳动仲裁申请书示范模板",
-            "doc_id": "doc_067d157e7ea5",
+            "doc_id": "doc_c470509d4a7e",
             "page": null
           },
           {
             "title": "# 劳动关系与欠薪证据清单样本",
-            "doc_id": "doc_9ca95ce3837e",
+            "doc_id": "doc_0ed353ec9f94",
             "page": null
           },
           {
             "title": "# 未签合同与辞退补偿审查要点",
-            "doc_id": "doc_7d24f9ed512c",
+            "doc_id": "doc_7f5fbe42946a",
             "page": null
           },
           {
             "title": "# 劳动报酬与解除补偿演示要点",
-            "doc_id": "doc_51175968bebf",
+            "doc_id": "doc_61e66cbe746d",
             "page": null
           },
           {
             "title": "# 劳动仲裁演示流程清单",
-            "doc_id": "doc_48715bcaf29f",
+            "doc_id": "doc_429ca579a1ed",
             "page": null
           },
           {
             "title": "# 劳动合同法-未签合同与解除摘录",
-            "doc_id": "doc_e82c43c075d0",
+            "doc_id": "doc_8aa9dcf45c04",
             "page": null
           }
         ]
@@ -222,42 +223,42 @@
         "citations": [
           {
             "title": "# 劳动争议调解仲裁法-程序摘录",
-            "doc_id": "doc_9fe6033306da",
+            "doc_id": "doc_e14a0a791b1c",
             "page": null
           },
           {
             "title": "# 劳动仲裁演示流程清单",
-            "doc_id": "doc_48715bcaf29f",
+            "doc_id": "doc_429ca579a1ed",
             "page": null
           },
           {
             "title": "# 劳动仲裁申请书示范模板",
-            "doc_id": "doc_067d157e7ea5",
+            "doc_id": "doc_c470509d4a7e",
             "page": null
           },
           {
             "title": "# 劳动报酬与解除补偿演示要点",
-            "doc_id": "doc_51175968bebf",
+            "doc_id": "doc_61e66cbe746d",
             "page": null
           },
           {
             "title": "# 拖欠工资维权提示",
-            "doc_id": "doc_b3744f119bdf",
+            "doc_id": "doc_1e3d9f0f060a",
             "page": null
           },
           {
             "title": "# 未签合同与辞退补偿审查要点",
-            "doc_id": "doc_7d24f9ed512c",
+            "doc_id": "doc_7f5fbe42946a",
             "page": null
           },
           {
             "title": "# 劳动合同法-未签合同与解除摘录",
-            "doc_id": "doc_e82c43c075d0",
+            "doc_id": "doc_8aa9dcf45c04",
             "page": null
           },
           {
             "title": "# 劳动关系与欠薪证据清单样本",
-            "doc_id": "doc_9ca95ce3837e",
+            "doc_id": "doc_0ed353ec9f94",
             "page": null
           }
         ]
@@ -346,42 +347,42 @@
         "citations": [
           {
             "title": "# 劳动合同法-未签合同与解除摘录",
-            "doc_id": "doc_e82c43c075d0",
+            "doc_id": "doc_8aa9dcf45c04",
             "page": null
           },
           {
             "title": "# 劳动报酬与解除补偿演示要点",
-            "doc_id": "doc_51175968bebf",
+            "doc_id": "doc_61e66cbe746d",
             "page": null
           },
           {
             "title": "# 劳动仲裁申请书示范模板",
-            "doc_id": "doc_067d157e7ea5",
+            "doc_id": "doc_c470509d4a7e",
             "page": null
           },
           {
             "title": "# 未签合同与辞退补偿审查要点",
-            "doc_id": "doc_7d24f9ed512c",
+            "doc_id": "doc_7f5fbe42946a",
             "page": null
           },
           {
             "title": "# 拖欠工资维权提示",
-            "doc_id": "doc_b3744f119bdf",
+            "doc_id": "doc_1e3d9f0f060a",
             "page": null
           },
           {
             "title": "# 劳动关系与欠薪证据清单样本",
-            "doc_id": "doc_9ca95ce3837e",
+            "doc_id": "doc_0ed353ec9f94",
             "page": null
           },
           {
             "title": "# 劳动争议调解仲裁法-程序摘录",
-            "doc_id": "doc_9fe6033306da",
+            "doc_id": "doc_e14a0a791b1c",
             "page": null
           },
           {
             "title": "# 劳动仲裁演示流程清单",
-            "doc_id": "doc_48715bcaf29f",
+            "doc_id": "doc_429ca579a1ed",
             "page": null
           }
         ]

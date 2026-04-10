@@ -653,7 +653,7 @@ function withDefaults(request: ChatCompletionRequest): ChatCompletionRequest {
         topn: request.topn || { bm25: 50, vector: 50 },
         fusion: request.fusion || { method: 'rrf', k: 60 },
         rerank: request.rerank || { topk: 30, topm: 8 },
-        llm: request.llm || { provider: 'deepseek', model: 'deepseek-chat', temperature: 0.2 },
+        ...(request.llm ? { llm: request.llm } : {}),
     }
 }
 

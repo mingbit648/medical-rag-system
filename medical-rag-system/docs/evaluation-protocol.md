@@ -57,12 +57,14 @@
 ### 4.2 paper profile
 
 - 数据集：`scripts/labor_paper_dataset.json`
-- 规模：`95` 条扩展样本
+- 规模：`117` 条样本
 - 生成脚本：`python scripts/build_labor_paper_dataset.py`
 - 适用范围：论文语料、干扰项检索、扩展问题覆盖
 - 特点：
   - 覆盖劳动合同法、劳动法、劳动争议调解仲裁法、劳动保障监察条例、女职工劳动保护特别规定、劳动就业服务企业管理规定
+  - 当前由 `95` 条模板扩展样本 + `22` 条手工独立问句组成
   - 设计为在 `paper --paper-scope full` 语料下与非劳动法规共同评测，模拟干扰项场景
+  - 数据集头部额外记录 `collection_method / annotation_level / labeler / reviewer / source_type`
 
 ## 5. 数据集字段
 
@@ -86,9 +88,11 @@
 - `corpus_version`（若该评测依赖知识库语料）
 - `chunk_strategy_version`（若该评测依赖切分策略）
 - `runtime_profile`
-- 实际 `embedding / rerank / fallback`
+- `embedding_runtime`
+- `rerank_runtime`
+- `dataset_metadata`
 
-规则模块评测不依赖外部检索链路，因此不会强制记录 `corpus_version` 与 `embedding / rerank`。
+规则模块评测不依赖外部检索链路，因此 `corpus_version / chunk_strategy_version / embedding_runtime / rerank_runtime` 可显式记录为 `null` 或离线说明。
 
 ## 7. 推荐执行命令
 
@@ -106,7 +110,15 @@ python scripts/run_experiment.py --repeat 3
 python scripts/build_labor_paper_dataset.py
 python scripts/run_paper_system_evaluation.py
 python scripts/run_paper_retrieval_benchmark.py --repeat 3
+python scripts/build_citation_audit_sheet.py
 ```
+
+推荐同时确认：
+
+- `GET /health` 显示 `runtime_profile=ML 增强`
+- `runtime_profile.configured_llm_provider / configured_llm_model` 与当前论文运行口径一致
+- `embedding_runtime / rerank_runtime` 的 `effective_provider` 均为 `siliconflow`
+- 若发生 fallback，则不能继续沿用 “SiliconFlow 全量” 口径描述论文主结果
 
 ## 8. 论文与答辩引用建议
 
@@ -115,4 +127,5 @@ python scripts/run_paper_retrieval_benchmark.py --repeat 3
 - 检索优劣结论引用四组检索对比实验
 - `demo profile` 结论只用于证明系统闭环
 - `paper profile` 结论才适合用于说明扩展语料下的检索表现
+- `paper profile` 结论若仍来自旧版 `95` 条数据集或抽样 `12/95` 报告，必须显式标注为“历史快照”，不能充当最终论文主结果
 - 不再直接引用旧的 `experiment_results.json`

@@ -185,6 +185,23 @@ class LangChainOrchestrationTests(unittest.TestCase):
         self.assertEqual(kwargs["model"], "deepseek-chat")
         self.assertEqual(kwargs["api_key"], "test-key")
 
+    @patch("app.core.generator.ChatOpenAI")
+    def test_build_chat_model_runnable_supports_siliconflow_runtime(self, chat_openai):
+        build_chat_model_runnable(
+            {
+                "provider": "siliconflow",
+                "model": "Qwen/Qwen2.5-7B-Instruct",
+                "temperature": 0.2,
+                "base_url": "https://api.siliconflow.cn",
+                "api_key": "sf-test-key",
+            }
+        )
+
+        kwargs = chat_openai.call_args.kwargs
+        self.assertEqual(kwargs["base_url"], "https://api.siliconflow.cn/v1")
+        self.assertEqual(kwargs["model"], "Qwen/Qwen2.5-7B-Instruct")
+        self.assertEqual(kwargs["api_key"], "sf-test-key")
+
 
 if __name__ == "__main__":
     unittest.main()

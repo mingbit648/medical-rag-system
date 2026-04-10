@@ -251,6 +251,7 @@ def send_session_message(
     topn: dict[str, int] | None = None,
     fusion: dict[str, Any] | None = None,
     rerank: dict[str, Any] | None = None,
+    request_timeout: float = 180.0,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {"query": query}
     if topn is not None:
@@ -259,7 +260,11 @@ def send_session_message(
         payload["fusion"] = fusion
     if rerank is not None:
         payload["rerank"] = rerank
-    response = client.post(f"/api/v1/chat/sessions/{session_id}/messages", json=payload, timeout=90.0)
+    response = client.post(
+        f"/api/v1/chat/sessions/{session_id}/messages",
+        json=payload,
+        timeout=request_timeout,
+    )
     response.raise_for_status()
     return response.json()["data"]
 

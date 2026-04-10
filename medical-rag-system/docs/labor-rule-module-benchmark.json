@@ -2,6 +2,17 @@
   "schema_version": "labor_rule_eval_v2",
   "dataset_size": 30,
   "dataset_version": "4753a2a90eccb295",
+  "dataset_metadata": {
+    "schema_version": "labor_demo_dataset_v2",
+    "dataset_name": "劳动争议演示评测数据集 v2",
+    "description": "劳动争议专项评测数据集，覆盖法条检索、赔偿测算、证据清单、仲裁流程、文书模板与纪要场景。",
+    "collection_method": "manual_curated_demo",
+    "annotation_level": "document_level_with_partial_chunk_candidates",
+    "labeler": "lmd16",
+    "reviewer": "self_reviewed_demo_v1",
+    "source_type": "demo_kb+manual_queries",
+    "dataset_file": "labor_special_dataset.json"
+  },
   "metrics": {
     "workflow_stage_accuracy": 0.9333,
     "issue_extraction_accuracy": 1.0,

@@ -12,6 +12,8 @@ from .text_utils import ChunkRecord, l2_normalize_rows, tokenize
 
 logger = logging.getLogger(__name__)
 
+SILICONFLOW_TEXT_LIMIT = 384
+
 try:
     from sentence_transformers import CrossEncoder
 except Exception:  # pragma: no cover
@@ -151,7 +153,7 @@ def siliconflow_rerank(
     """调用 SiliconFlow rerank API，返回与 candidates 对齐的分数列表。"""
     if not candidates or not api_key:
         return []
-    documents = [chunk.chunk_text for chunk in candidates]
+    documents = [" ".join(chunk.chunk_text.split())[:SILICONFLOW_TEXT_LIMIT] for chunk in candidates]
     try:
         with httpx.Client(timeout=60.0) as client:
             resp = client.post(

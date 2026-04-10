@@ -1,40 +1,29 @@
 'use client'
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { 
-    AlertCircle, 
-    Check, 
-    ChevronRight, 
-    Clock, 
-    FileText, 
-    History, 
-    Info, 
-    Layers, 
-    Loader2, 
-    MoreHorizontal, 
-    Plus, 
-    RefreshCcw, 
-    Save, 
-    Scale, 
-    Zap,
+import {
+    AlertCircle,
+    ArrowUpRight,
+    BookOpen,
     Download,
     FileEdit,
-    BookOpen,
+    FileText,
+    Info,
     LayoutDashboard,
-    ChevronDown
+    Loader2,
+    RefreshCcw,
+    Save,
+    Scale,
+    Sparkles,
+    Wand2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-// shadcn components
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
     Select,
@@ -43,25 +32,27 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Label } from '@/components/ui/label'
-
+import { Separator } from '@/components/ui/separator'
 import type {
     ArtifactType,
     CaseArtifactDetail,
     CaseArtifactSection,
-    CaseWorkbenchData,
-    CaseWorkbenchSummary,
     CaseProfile,
     CaseProfileFieldKey,
+    CaseWorkbenchData,
+    CaseWorkbenchSummary,
     ClaimItem,
     EvidenceMatrixItem,
 } from '@/lib/api/legalRag'
 import { exportCaseArtifact, type ArtifactExportFormat } from '@/lib/chat/caseArtifactExport'
-import { formatMissingCaseFields, getCaseProfileCompletenessText, getWorkflowStageLabel, WORKFLOW_STAGE_ORDER } from '@/lib/chat/sessionState'
+import {
+    formatMissingCaseFields,
+    getCaseProfileCompletenessText,
+    getWorkflowStageLabel,
+    WORKFLOW_STAGE_ORDER,
+} from '@/lib/chat/sessionState'
 import { useToast } from '@/hooks/use-toast'
-import WBProfileBasic from './wb-profile-basic'
-import WBProfileLabor from './wb-profile-labor'
 
 export type WorkbenchTabKey = 'profile' | 'claims' | 'evidence' | 'artifacts'
 
@@ -104,6 +95,60 @@ const STAGE_TO_TAB: Record<string, WorkbenchTabKey> = {
     summary: 'artifacts',
 }
 
+const MATTER_TYPE_OPTIONS = [
+    { value: 'labor', label: '劳动争议' },
+    { value: 'contract', label: '合同纠纷' },
+    { value: 'loan', label: '借贷纠纷' },
+    { value: 'marriage', label: '婚姻家事' },
+    { value: 'tort', label: '侵权纠纷' },
+    { value: 'other', label: '其他' },
+]
+
+const EMPLOYMENT_STATUS_OPTIONS = [
+    { value: 'employed', label: '在职' },
+    { value: 'dismissed', label: '被辞退/解除' },
+    { value: 'resigned', label: '主动离职' },
+]
+
+const CONTRACT_STATUS_OPTIONS = [
+    { value: 'signed', label: '已签书面合同' },
+    { value: 'unsigned', label: '未签书面合同' },
+    { value: 'unknown', label: '暂不明确' },
+]
+
+const SALARY_STATUS_OPTIONS = [
+    { value: 'normal', label: '正常发放' },
+    { value: 'owed', label: '存在拖欠' },
+    { value: 'unknown', label: '暂不明确' },
+]
+
+const DISPUTE_STAGE_OPTIONS = [
+    { value: 'negotiation', label: '协商阶段' },
+    { value: 'complaint', label: '投诉/监察阶段' },
+    { value: 'arbitration', label: '仲裁阶段' },
+    { value: 'litigation', label: '诉讼阶段' },
+    { value: 'unknown', label: '暂不明确' },
+]
+
+const SOCIAL_INSURANCE_OPTIONS = [
+    { value: 'paid', label: '正常缴纳' },
+    { value: 'partial', label: '部分缴纳' },
+    { value: 'unpaid', label: '未缴纳' },
+    { value: 'unknown', label: '暂不明确' },
+]
+
+const WAGE_ARREARS_OPTIONS = [
+    { value: 'owed', label: '存在欠薪' },
+    { value: 'none', label: '不存在欠薪' },
+    { value: 'unknown', label: '暂不明确' },
+]
+
+const OVERTIME_OPTIONS = [
+    { value: 'yes', label: '存在加班争议' },
+    { value: 'no', label: '暂未涉及' },
+    { value: 'unknown', label: '暂不明确' },
+]
+
 function normalizeSummary(summary?: CaseWorkbenchSummary | null): CaseWorkbenchSummary {
     return {
         case_title: summary?.case_title || '',
@@ -130,6 +175,24 @@ function getEvidenceCounts(items: EvidenceMatrixItem[]) {
         acc[status] = (acc[status] || 0) + 1
         return acc
     }, {})
+}
+
+function getWorkflowProgress(stage?: string) {
+    const index = Math.max(0, WORKFLOW_STAGE_ORDER.indexOf((stage as any) || 'intake'))
+    return Math.round(((index + 1) / WORKFLOW_STAGE_ORDER.length) * 100)
+}
+
+function cloneProfile(profile?: CaseProfile | null): Partial<CaseProfile> {
+    if (!profile) {
+        return {
+            labor: {},
+        }
+    }
+
+    return {
+        ...profile,
+        labor: { ...(profile.labor || {}) },
+    }
 }
 
 export interface CaseWorkbenchPanelProps {
@@ -176,39 +239,35 @@ export default function CaseWorkbenchPanel({
     const claimItems = workbench?.claim_items ?? EMPTY_CLAIM_ITEMS
     const evidenceItems = workbench?.evidence_items ?? EMPTY_EVIDENCE_ITEMS
     const artifactSummaries = workbench?.artifacts ?? EMPTY_ARTIFACT_SUMMARIES
+
     const [activeTab, setActiveTab] = useState<WorkbenchTabKey>('profile')
-    const [profileSubTab, setProfileSubTab] = useState<'basic' | 'labor' | 'background'>('basic')
-    const [profileData, setProfileData] = useState<Partial<CaseProfile>>({})
-    const [isSaving, setIsSaving] = useState(false)
+    const [profileData, setProfileData] = useState<Partial<CaseProfile>>(cloneProfile(caseProfile))
     const [summaryDraft, setSummaryDraft] = useState<CaseWorkbenchSummary>(normalizeSummary(caseRecord?.summary))
     const [claimDrafts, setClaimDrafts] = useState<Record<string, string>>(buildClaimDraftMap(claimItems))
     const [evidenceDrafts, setEvidenceDrafts] = useState<EvidenceMatrixItem[]>(buildEvidenceDraft(evidenceItems))
     const [selectedArtifactId, setSelectedArtifactId] = useState<string | null>(artifactSummaries[0]?.artifact_id || null)
     const [artifactCache, setArtifactCache] = useState<Record<string, CaseArtifactDetail>>({})
     const [artifactDetail, setArtifactDetail] = useState<CaseArtifactDetail | null>(null)
-    const [artifactLoading, setArtifactLoading] = useState(false)
-    const [summarySaving, setSummarySaving] = useState(false)
+    const [profileSaving, setProfileSaving] = useState(false)
     const [claimsSaving, setClaimsSaving] = useState(false)
     const [evidenceSaving, setEvidenceSaving] = useState(false)
     const [artifactSaving, setArtifactSaving] = useState(false)
+    const [artifactLoading, setArtifactLoading] = useState(false)
     const [generatingType, setGeneratingType] = useState<ArtifactType | null>(null)
-    
+
     const workflow = caseRecord?.workflow
     const workflowStage = workflow?.workflow_stage || 'intake'
     const followUpFields = workflow?.follow_up_fields || workflow?.missing_case_fields || caseProfile?.missing_fields || []
     const evidenceCounts = useMemo(() => getEvidenceCounts(evidenceDrafts), [evidenceDrafts])
-    const artifactSections = artifactDetail?.content?.sections || []
+    const workflowProgress = getWorkflowProgress(workflowStage)
+    const artifactSections = artifactDetail?.content.sections || []
+    const completenessText = getCaseProfileCompletenessText(caseProfile?.completeness)
 
     useEffect(() => {
-        if (!workbench) {
-            setSummaryDraft(normalizeSummary())
-            setClaimDrafts({})
-            setEvidenceDrafts([])
-            setSelectedArtifactId(null)
-            setArtifactDetail(null)
-            return
-        }
+        setProfileData(cloneProfile(caseProfile))
+    }, [caseProfile])
 
+    useEffect(() => {
         setSummaryDraft(normalizeSummary(caseRecord?.summary))
         setClaimDrafts(buildClaimDraftMap(claimItems))
         setEvidenceDrafts(buildEvidenceDraft(evidenceItems))
@@ -218,30 +277,7 @@ export default function CaseWorkbenchPanel({
             }
             return artifactSummaries[0]?.artifact_id || null
         })
-    }, [workbench])
-
-    useEffect(() => {
-        if (caseProfile) {
-            setProfileData(caseProfile)
-        }
-    }, [caseProfile])
-
-    const handleProfileChange = (newData: Partial<CaseProfile>) => {
-        setProfileData(newData)
-    }
-
-    const handleGlobalSave = async () => {
-        if (!onPatchWorkbench) return
-        setIsSaving(true)
-        try {
-            await onPatchWorkbench({ case_profile: profileData })
-            toast({ description: '案件档案已成功保存' })
-        } catch (err: any) {
-            toast({ variant: 'destructive', description: err?.message || '保存失败' })
-        } finally {
-            setIsSaving(false)
-        }
-    }
+    }, [caseRecord?.summary, claimItems, evidenceItems, artifactSummaries])
 
     useEffect(() => {
         setActiveTab(STAGE_TO_TAB[workflowStage] || 'profile')
@@ -259,6 +295,7 @@ export default function CaseWorkbenchPanel({
                 setArtifactDetail(artifactCache[selectedArtifactId])
                 return
             }
+
             setArtifactLoading(true)
             try {
                 const detail = await onGetArtifact(selectedArtifactId)
@@ -278,18 +315,43 @@ export default function CaseWorkbenchPanel({
         return () => {
             cancelled = true
         }
-    }, [artifactCache, onGetArtifact, selectedArtifactId])
+    }, [artifactCache, onGetArtifact, selectedArtifactId, toast])
 
-    async function handleSaveSummary() {
+    const missingFieldsText = formatMissingCaseFields(followUpFields)
+
+    const profileOverview = useMemo(
+        () => [
+            { label: '案情完整度', value: completenessText },
+            { label: '当前阶段', value: getWorkflowStageLabel(workflowStage) || '案情接收' },
+            { label: '纠纷地区', value: caseProfile?.incident_region || '待补充' },
+            { label: '月平均工资', value: caseProfile?.labor?.avg_month_salary ? `¥ ${caseProfile.labor.avg_month_salary}` : '待补充' },
+        ],
+        [caseProfile?.incident_region, caseProfile?.labor?.avg_month_salary, completenessText, workflowStage]
+    )
+
+    const updateLabor = (field: keyof NonNullable<CaseProfile['labor']>, value: string | null) => {
+        setProfileData((prev) => ({
+            ...prev,
+            labor: {
+                ...(prev.labor || {}),
+                [field]: value,
+            },
+        }))
+    }
+
+    async function handleSaveProfile() {
         if (!onPatchWorkbench) return
-        setSummarySaving(true)
+        setProfileSaving(true)
         try {
-            await onPatchWorkbench({ summary: summaryDraft })
-            toast({ description: '案件摘要已保存' })
+            await onPatchWorkbench({
+                case_profile: profileData,
+                summary: summaryDraft,
+            })
+            toast({ description: '案情档案已保存' })
         } catch (err: any) {
-            toast({ variant: 'destructive', description: err?.message || '保存案件摘要失败' })
+            toast({ variant: 'destructive', description: err?.message || '保存案情档案失败' })
         } finally {
-            setSummarySaving(false)
+            setProfileSaving(false)
         }
     }
 
@@ -357,7 +419,7 @@ export default function CaseWorkbenchPanel({
             })
             setArtifactCache((prev) => ({ ...prev, [saved.artifact_id]: saved }))
             setArtifactDetail(saved)
-            toast({ description: '产物编辑内容已保存' })
+            toast({ description: '案件产物已保存' })
         } catch (err: any) {
             toast({ variant: 'destructive', description: err?.message || '保存案件产物失败' })
         } finally {
@@ -375,279 +437,688 @@ export default function CaseWorkbenchPanel({
         }
     }
 
-    // Helper: Step Item Component (Compact MacOS Style)
-    const StepIndicator = () => (
-        <div className="flex items-center gap-1.5 w-full overflow-x-auto pb-4 scrollbar-hide py-1">
-            {WORKFLOW_STAGE_ORDER.map((item, index) => {
-                const isCurrent = workflowStage === item
-                const isCompleted = WORKFLOW_STAGE_ORDER.indexOf(workflowStage as any) > index
-                return (
-                    <div key={item} className="flex items-center gap-1.5 shrink-0">
-                        <div className={cn(
-                            "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300",
-                            isCurrent ? "bg-primary text-white shadow-sm" : 
-                            isCompleted ? "bg-primary/20 text-primary" : "bg-black/5 dark:bg-white/5 text-muted-foreground/40"
-                        )}>
-                            {isCompleted ? <Check size={10} /> : index + 1}
-                        </div>
-                        <span className={cn(
-                            "text-[10px] font-bold whitespace-nowrap",
-                            isCurrent ? "text-foreground" : "text-muted-foreground/50"
-                        )}>
-                            {getWorkflowStageLabel(item)}
-                        </span>
-                        {index < WORKFLOW_STAGE_ORDER.length - 1 && (
-                            <div className="w-2 h-[1px] bg-black/5 dark:bg-white/5 mx-0.5 shrink-0" />
-                        )}
-                    </div>
-                )
-            })}
+    const renderSelectField = (
+        label: string,
+        value: string | null | undefined,
+        onValueChange: (value: string) => void,
+        options: Array<{ value: string; label: string }>
+    ) => (
+        <div className="space-y-2">
+            <Label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</Label>
+            <Select value={value || undefined} onValueChange={onValueChange}>
+                <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white px-4 text-sm font-medium">
+                    <SelectValue placeholder="请选择" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl border-slate-200 shadow-xl">
+                    {options.map((option) => (
+                        <SelectItem key={option.value} value={option.value} className="rounded-xl text-sm font-medium">
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </div>
+    )
+
+    const renderInputField = (
+        label: string,
+        value: string | null | undefined,
+        onChange: (value: string) => void,
+        placeholder: string
+    ) => (
+        <div className="space-y-2">
+            <Label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</Label>
+            <Input
+                value={value || ''}
+                onChange={(event) => onChange(event.target.value)}
+                placeholder={placeholder}
+                className="h-11 rounded-2xl border-slate-200 bg-white px-4 text-sm font-medium"
+            />
         </div>
     )
 
     return (
-        <Card className={cn(
-            "border-none bg-transparent rounded-none overflow-hidden transition-all duration-500",
-            variant === 'sidebar' ? "h-screen flex flex-col" : "w-full"
-        )}>
-            <CardHeader className="bg-transparent border-b border-black/[0.03] dark:border-white/[0.03] pb-6 px-6">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 text-[10px] font-black text-primary uppercase tracking-[0.1em]">
-                            <Zap size={12} fill="currentColor" className="opacity-80" /> Case Workbench v3
-                        </div>
-                        <CardTitle className="text-lg font-bold tracking-tight text-foreground">
-                            业务协作台
-                        </CardTitle>
+        <section
+            className={cn(
+                'flex h-full min-h-0 flex-col overflow-hidden rounded-[32px] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(248,250,252,0.88))] shadow-[0_24px_72px_rgba(15,23,42,0.08)] backdrop-blur-2xl',
+                variant === 'page' ? 'w-full' : 'h-full'
+            )}
+        >
+            <header className="flex items-center justify-between gap-4 border-b border-slate-200/70 px-6 py-5">
+                <div className="space-y-1">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-700">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Current Workspace
                     </div>
-                    <div className="flex items-center gap-2">
-                        {onRefresh && (
-                            <Button variant="ghost" size="icon" onClick={() => void onRefresh()} className="h-8 w-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-all text-muted-foreground/40 hover:text-foreground">
-                                <RefreshCcw size={14} />
-                            </Button>
-                        )}
-                        {onOpenCasePage && variant === 'sidebar' && (
-                            <Button variant="ghost" size="icon" onClick={onOpenCasePage} className="h-8 w-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-all text-muted-foreground/40 hover:text-foreground">
-                                <LayoutDashboard size={14} />
-                            </Button>
-                        )}
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-lg font-semibold tracking-[-0.03em] text-slate-950">业务协作台</h2>
+                        <Badge className="rounded-full border-0 bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">
+                            {getWorkflowStageLabel(workflowStage) || '案情接收'}
+                        </Badge>
                     </div>
                 </div>
-            </CardHeader>
 
-            <div className="flex-1 overflow-hidden flex flex-col px-6">
-                <main className="flex-1 overflow-y-auto no-scrollbar pb-6">
-                    <div className="py-4">
-                        {loading ? (
-                            <div className="flex flex-col items-center justify-center py-20 gap-4">
-                                <Loader2 size={32} className="animate-spin text-primary opacity-60" />
-                                <p className="text-xs font-bold text-muted-foreground tracking-widest uppercase text-center">Initializing Workbench...</p>
-                            </div>
-                        ) : !workbench ? (
-                            <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-                                <div className="w-16 h-16 bg-black/5 rounded-3xl flex items-center justify-center text-muted-foreground/30">
-                                    <Scale size={40} strokeWidth={1} />
-                                </div>
-                                <div className="space-y-1 max-w-[240px]">
-                                    <h3 className="text-sm font-bold text-foreground">暂无案件数据</h3>
-                                    <p className="text-[11px] text-muted-foreground font-medium leading-relaxed">
-                                        请先在聊天室发起劳动争议咨询，系统将为您自动构建办案材料库。
+                <div className="flex items-center gap-2">
+                    {onRefresh ? (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => void onRefresh()}
+                            className="h-10 w-10 rounded-2xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        >
+                            <RefreshCcw className="h-4 w-4" />
+                        </Button>
+                    ) : null}
+                    {onOpenCasePage && variant === 'sidebar' ? (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={onOpenCasePage}
+                            className="h-10 w-10 rounded-2xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        >
+                            <LayoutDashboard className="h-4 w-4" />
+                        </Button>
+                    ) : null}
+                </div>
+            </header>
+
+            <div className="flex-1 min-h-0 overflow-hidden px-4 pb-4 pt-4">
+                {loading ? (
+                    <div className="flex h-full flex-col items-center justify-center gap-4 rounded-[28px] border border-dashed border-slate-200 bg-white/60">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#0b62d6]" />
+                        <p className="text-sm font-medium text-slate-500">正在准备案件工作台...</p>
+                    </div>
+                ) : !workbench ? (
+                    <div className="flex h-full flex-col items-center justify-center gap-5 rounded-[28px] border border-dashed border-slate-200 bg-white/60 px-8 text-center">
+                        <div className="flex h-16 w-16 items-center justify-center rounded-[24px] bg-slate-100 text-slate-300">
+                            <Scale className="h-8 w-8" />
+                        </div>
+                        <div className="space-y-2">
+                            <h3 className="text-base font-semibold text-slate-900">暂无案件数据</h3>
+                            <p className="max-w-sm text-sm leading-7 text-slate-500">
+                                请先在聊天工作台发起劳动争议咨询。系统会在回答过程中逐步构建案情、主张、证据矩阵和案件产物。
+                            </p>
+                        </div>
+                    </div>
+                ) : (
+                    <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as WorkbenchTabKey)} className="flex h-full min-h-0 flex-col">
+                        <div className="mb-4 rounded-[28px] border border-white/80 bg-white/80 px-4 py-4 shadow-[0_12px_32px_rgba(15,23,42,0.04)]">
+                            <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+                                <div className="space-y-2">
+                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                                        Workflow Progress
                                     </p>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="text-sm font-semibold text-slate-950">
+                                            {workflow?.identified_issues?.length
+                                                ? `核心争议：${workflow.identified_issues.join('、')}`
+                                                : '系统正在根据当前事实持续更新案件结构。'}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Profile Readiness</p>
+                                    <p className="mt-1 text-sm font-semibold text-slate-950">{workflowProgress}%</p>
                                 </div>
                             </div>
-                        ) : (
-                            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as WorkbenchTabKey)} className="w-full flex flex-col h-full bg-transparent">
-                                <TabsList className="w-full bg-black/5 dark:bg-white/5 p-1 rounded-xl h-10 mb-6 shrink-0">
-                                    <TabsTrigger value="profile" className="flex-1 rounded-lg font-bold text-[11px] data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:shadow-sm transition-all text-muted-foreground">案情</TabsTrigger>
-                                    <TabsTrigger value="claims" className="flex-1 rounded-lg font-bold text-[11px] data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:shadow-sm transition-all text-muted-foreground">主张</TabsTrigger>
-                                    <TabsTrigger value="evidence" className="flex-1 rounded-lg font-bold text-[11px] data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:shadow-sm transition-all text-muted-foreground">证据</TabsTrigger>
-                                    <TabsTrigger value="artifacts" className="flex-1 rounded-lg font-bold text-[11px] data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:shadow-sm transition-all text-muted-foreground">产物</TabsTrigger>
-                                </TabsList>
 
-                                <div className="flex-1 overflow-hidden min-h-[420px]">
-                                    {/* Tabs Content */}
-                                    <TabsContent value="profile" className="m-0 h-full flex flex-col space-y-6 animate-in fade-in duration-500">
-                                        {/* Workflow & Progress */}
-                                        <div className="space-y-4 shrink-0">
-                                            <Alert className="bg-primary/5 border-transparent text-primary rounded-xl">
-                                                <Info className="h-4 w-4 text-primary" />
-                                                <AlertDescription className="text-[10px] font-bold leading-relaxed">
-                                                    {workflow?.identified_issues?.length ? 
-                                                        `核心争议点：${workflow.identified_issues.join('、')}` : 
-                                                        '系统建议：继续补充必要的事实档案，以自动生成证据矩阵。'}
-                                                </AlertDescription>
-                                            </Alert>
+                            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                                <div className="h-full rounded-full bg-[#0b62d6]" style={{ width: `${workflowProgress}%` }} />
+                            </div>
 
-                                            <div className="flex flex-col gap-3">
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <Badge className="bg-primary hover:bg-primary text-white font-bold px-2 py-0.5 rounded-lg text-[9px] uppercase tracking-tighter">{getWorkflowStageLabel(workflowStage) || '案情接收'}</Badge>
-                                                        <span className="text-[10px] font-bold text-muted-foreground/60 uppercase">档案评分</span>
-                                                    </div>
-                                                    <span className="text-[10px] font-black text-primary">65%</span>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {WORKFLOW_STAGE_ORDER.map((stage) => {
+                                    const currentIndex = Math.max(0, WORKFLOW_STAGE_ORDER.indexOf(workflowStage as any))
+                                    const index = WORKFLOW_STAGE_ORDER.indexOf(stage)
+                                    const active = stage === workflowStage
+                                    const done = index < currentIndex
+
+                                    return (
+                                        <div
+                                            key={stage}
+                                            className={cn(
+                                                'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-medium',
+                                                active
+                                                    ? 'bg-blue-50 text-blue-700'
+                                                    : done
+                                                      ? 'bg-slate-100 text-slate-700'
+                                                      : 'bg-slate-50 text-slate-400'
+                                            )}
+                                        >
+                                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-semibold shadow-sm">
+                                                {index + 1}
+                                            </span>
+                                            {getWorkflowStageLabel(stage)}
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </div>
+
+                        {missingFieldsText ? (
+                            <Alert className="mb-4 rounded-[24px] border-amber-200 bg-amber-50 text-amber-900">
+                                <AlertCircle className="h-4 w-4 text-amber-600" />
+                                <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-sm leading-6">
+                                    <span>当前仍缺少关键信息：{missingFieldsText}</span>
+                                    {onOpenCaseProfile ? (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            className="h-9 rounded-full bg-white/90 px-4 text-xs font-semibold text-amber-800 hover:bg-white"
+                                            onClick={() => onOpenCaseProfile(followUpFields)}
+                                        >
+                                            去补充
+                                            <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+                                        </Button>
+                                    ) : null}
+                                </AlertDescription>
+                            </Alert>
+                        ) : null}
+
+                        <TabsList className="grid h-auto grid-cols-4 rounded-[22px] bg-slate-100/80 p-1">
+                            <TabsTrigger value="profile" className="rounded-[18px] py-2.5 text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm">
+                                案情
+                            </TabsTrigger>
+                            <TabsTrigger value="claims" className="rounded-[18px] py-2.5 text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm">
+                                主张
+                            </TabsTrigger>
+                            <TabsTrigger value="evidence" className="rounded-[18px] py-2.5 text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm">
+                                证据
+                            </TabsTrigger>
+                            <TabsTrigger value="artifacts" className="rounded-[18px] py-2.5 text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm">
+                                产物
+                            </TabsTrigger>
+                        </TabsList>
+
+                        <div className="mt-4 flex-1 min-h-0 overflow-hidden rounded-[28px] border border-white/80 bg-white/80 shadow-[0_12px_32px_rgba(15,23,42,0.04)]">
+                            <TabsContent value="profile" className="m-0 h-full">
+                                <ScrollArea className="h-full px-5 py-5">
+                                    <div className="space-y-6">
+                                        <div className="grid gap-3 md:grid-cols-2">
+                                            {profileOverview.map((item) => (
+                                                <div key={item.label} className="rounded-[22px] border border-slate-100 bg-slate-50/90 px-4 py-4">
+                                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{item.label}</p>
+                                                    <p className="mt-2 text-sm font-semibold text-slate-950">{item.value || '待补充'}</p>
                                                 </div>
-                                                <div className="h-1.5 w-full bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
-                                                    <div className="h-full bg-primary transition-all duration-1000" style={{ width: '65%' }} />
+                                            ))}
+                                        </div>
+
+                                        <div className="rounded-[26px] border border-slate-100 bg-slate-50/70 p-5">
+                                            <div className="mb-5 flex items-center justify-between gap-4">
+                                                <div>
+                                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Case Summary</p>
+                                                    <h3 className="mt-1 text-base font-semibold text-slate-950">结构化案情档案</h3>
                                                 </div>
+                                                {profileAction}
                                             </div>
 
-                                            <StepIndicator />
+                                            <div className="grid gap-4 md:grid-cols-2">
+                                                {renderInputField('案件标题', summaryDraft.case_title, (value) => setSummaryDraft((prev) => ({ ...prev, case_title: value })), '例如：违法解除劳动合同')}
+                                                {renderInputField('申请人', summaryDraft.claimant_name, (value) => setSummaryDraft((prev) => ({ ...prev, claimant_name: value })), '劳动者姓名')}
+                                                {renderInputField('被申请人', summaryDraft.respondent_name, (value) => setSummaryDraft((prev) => ({ ...prev, respondent_name: value })), '公司名称')}
+                                                {renderSelectField('纠纷类型', profileData.matter_type, (value) => setProfileData((prev) => ({ ...prev, matter_type: value as any })), MATTER_TYPE_OPTIONS)}
+                                                {renderInputField('发生地区', profileData.incident_region, (value) => setProfileData((prev) => ({ ...prev, incident_region: value })), '例如：广东深圳')}
+                                                {renderInputField('发生时间', profileData.incident_time, (value) => setProfileData((prev) => ({ ...prev, incident_time: value })), '例如：2024年10月')}
+                                                {renderInputField('核心诉求', profileData.claim_goal, (value) => setProfileData((prev) => ({ ...prev, claim_goal: value })), '例如：主张违法解除赔偿金')}
+                                                {renderInputField('月平均工资', profileData.labor?.avg_month_salary, (value) => updateLabor('avg_month_salary', value), '例如：15000')}
+                                                {renderInputField('解除/辞退原因', profileData.labor?.termination_reason, (value) => updateLabor('termination_reason', value), '例如：经营性裁员')}
+                                                {renderInputField('入职时间', profileData.labor?.employment_start_date, (value) => updateLabor('employment_start_date', value), '例如：2021-03')}
+                                                {renderInputField('解除时间', profileData.labor?.termination_date, (value) => updateLabor('termination_date', value), '例如：2024-10-18')}
+                                                {renderInputField('欠薪金额/月份', profileData.labor?.wage_arrears_amount_or_months, (value) => updateLabor('wage_arrears_amount_or_months', value), '例如：两个月/16000 元')}
+                                                {renderSelectField('劳动状态', profileData.labor?.employment_status, (value) => updateLabor('employment_status', value as any), EMPLOYMENT_STATUS_OPTIONS)}
+                                                {renderSelectField('合同状态', profileData.labor?.contract_status, (value) => updateLabor('contract_status', value as any), CONTRACT_STATUS_OPTIONS)}
+                                                {renderSelectField('工资状态', profileData.labor?.salary_status, (value) => updateLabor('salary_status', value as any), SALARY_STATUS_OPTIONS)}
+                                                {renderSelectField('维权阶段', profileData.labor?.dispute_stage, (value) => updateLabor('dispute_stage', value as any), DISPUTE_STAGE_OPTIONS)}
+                                                {renderSelectField('社保情况', profileData.labor?.social_insurance_status, (value) => updateLabor('social_insurance_status', value as any), SOCIAL_INSURANCE_OPTIONS)}
+                                                {renderSelectField('欠薪情况', profileData.labor?.wage_arrears_status, (value) => updateLabor('wage_arrears_status', value as any), WAGE_ARREARS_OPTIONS)}
+                                                {renderSelectField('加班争议', profileData.labor?.overtime_dispute, (value) => updateLabor('overtime_dispute', value as any), OVERTIME_OPTIONS)}
+                                            </div>
+
+                                            <div className="mt-4 grid gap-4">
+                                                <div className="space-y-2">
+                                                    <Label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">案情摘要</Label>
+                                                    <Textarea
+                                                        value={profileData.facts_summary || ''}
+                                                        onChange={(event) => setProfileData((prev) => ({ ...prev, facts_summary: event.target.value }))}
+                                                        placeholder="补充事实经过、劳动关系状态、争议起因和当前证据情况。"
+                                                        className="min-h-[132px] rounded-[22px] border-slate-200 bg-white px-4 py-3 text-sm leading-7"
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">工作台备注</Label>
+                                                    <Textarea
+                                                        value={summaryDraft.notes || ''}
+                                                        onChange={(event) => setSummaryDraft((prev) => ({ ...prev, notes: event.target.value }))}
+                                                        placeholder="记录当前阶段判断、补充提问方向或人工审核提醒。"
+                                                        className="min-h-[112px] rounded-[22px] border-slate-200 bg-white px-4 py-3 text-sm leading-7"
+                                                    />
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div className="flex-1 flex flex-col overflow-hidden pt-2">
-                                            <Tabs value={profileSubTab} onValueChange={(v) => setProfileSubTab(v as any)} className="w-full flex flex-col h-full">
-                                                <TabsList className="bg-transparent border-b border-black/[0.03] w-full justify-start rounded-none h-9 p-0 gap-6 shrink-0">
-                                                    <TabsTrigger value="basic" className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground rounded-none px-0 text-[11px] font-bold h-full transition-none">基础事实</TabsTrigger>
-                                                    <TabsTrigger value="labor" className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground rounded-none px-0 text-[11px] font-bold h-full transition-none">用工详情</TabsTrigger>
-                                                    <TabsTrigger value="background" className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground rounded-none px-0 text-[11px] font-bold h-full transition-none">争议背景</TabsTrigger>
-                                                </TabsList>
-                                                
-                                                <div className="flex-1 overflow-y-auto no-scrollbar py-6">
-                                                    <TabsContent value="basic" className="m-0 focus-visible:ring-0">
-                                                        <WBProfileBasic data={profileData} onChange={handleProfileChange} />
-                                                    </TabsContent>
-                                                    <TabsContent value="labor" className="m-0 focus-visible:ring-0">
-                                                        <WBProfileLabor data={profileData} onChange={handleProfileChange} />
-                                                    </TabsContent>
-                                                    <TabsContent value="background" className="m-0 focus-visible:ring-0 space-y-4">
-                                                        <div className="space-y-1.5">
-                                                            <Label className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider ml-1">案情简述</Label>
+                                        {profileContent ? (
+                                            <div className="rounded-[26px] border border-slate-100 bg-white p-5">
+                                                <div className="mb-4">
+                                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Quick Workbench</p>
+                                                    <h3 className="mt-1 text-base font-semibold text-slate-950">聊天侧快速档案</h3>
+                                                </div>
+                                                {profileContent}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                </ScrollArea>
+                            </TabsContent>
+
+                            <TabsContent value="claims" className="m-0 h-full">
+                                <ScrollArea className="h-full px-5 py-5">
+                                    <div className="space-y-4">
+                                        {claimItems.length ? (
+                                            claimItems.map((item) => {
+                                                const statusMeta = CLAIM_STATUS_META[item.status] || {
+                                                    label: item.status,
+                                                    className: 'bg-slate-100 text-slate-700',
+                                                }
+
+                                                return (
+                                                    <div key={item.claim_type} className="rounded-[24px] border border-slate-100 bg-slate-50/80 p-5">
+                                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                                            <div className="space-y-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <h3 className="text-base font-semibold text-slate-950">{item.title}</h3>
+                                                                    <Badge className={cn('rounded-full border-0 px-2.5 py-1 text-[10px] font-semibold', statusMeta.className)}>
+                                                                        {statusMeta.label}
+                                                                    </Badge>
+                                                                </div>
+                                                                <p className="text-sm leading-7 text-slate-500">
+                                                                    {item.reasoning || '当前还没有更细的法律推导，请补充事实后再次生成。'}
+                                                                </p>
+                                                            </div>
+                                                            <div className="rounded-[20px] bg-white px-4 py-3 text-right shadow-sm">
+                                                                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">估算金额</p>
+                                                                <p className="mt-1 text-sm font-semibold text-slate-950">
+                                                                    {item.estimated_amount !== null && item.estimated_amount !== undefined
+                                                                        ? `¥ ${item.estimated_amount}`
+                                                                        : '待测算'}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        {item.formula ? (
+                                                            <div className="mt-4 rounded-[18px] bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">
+                                                                计算逻辑：{item.formula}
+                                                            </div>
+                                                        ) : null}
+
+                                                        {item.blocking_fields?.length ? (
+                                                            <div className="mt-4 flex flex-wrap gap-2">
+                                                                {item.blocking_fields.map((field) => (
+                                                                    <Badge key={field} className="rounded-full border-0 bg-red-100 px-2.5 py-1 text-[10px] font-semibold text-red-700">
+                                                                        缺失：{field}
+                                                                    </Badge>
+                                                                ))}
+                                                            </div>
+                                                        ) : null}
+
+                                                        <div className="mt-4 space-y-2">
+                                                            <Label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">人工备注</Label>
                                                             <Textarea
-                                                                value={profileData.facts_summary || ''}
-                                                                placeholder="请补充核心争议或经过..."
-                                                                onChange={(e) => handleProfileChange({ ...profileData, facts_summary: e.target.value })}
-                                                                className="min-h-[160px] rounded-xl bg-black/5 dark:bg-white/5 border-transparent focus:bg-white dark:focus:bg-white/10 shadow-none transition-all text-sm font-medium leading-relaxed resize-none"
+                                                                value={claimDrafts[item.claim_type] || ''}
+                                                                onChange={(event) =>
+                                                                    setClaimDrafts((prev) => ({
+                                                                        ...prev,
+                                                                        [item.claim_type]: event.target.value,
+                                                                    }))
+                                                                }
+                                                                placeholder="记录补充材料、审查意见或与当事人确认后的口径。"
+                                                                className="min-h-[110px] rounded-[22px] border-slate-200 bg-white px-4 py-3 text-sm leading-7"
                                                             />
                                                         </div>
-                                                    </TabsContent>
-                                                </div>
-                                            </Tabs>
-                                        </div>
-                                    </TabsContent>
-
-                                    <TabsContent value="claims" className="m-0 h-full flex flex-col animate-in fade-in duration-500">
-                                        <div className="overflow-y-auto no-scrollbar flex-1 py-4 space-y-4">
-                                            {claimItems.map((item) => (
-                                                <div key={item.claim_type} className="group p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-transparent hover:border-black/5 transition-all space-y-3">
-                                                    <div className="flex items-start justify-between">
-                                                        <div className="space-y-1">
-                                                            <div className="text-[10px] font-black text-primary/60 uppercase tracking-tighter">Item Detail</div>
-                                                            <h4 className="text-sm font-bold text-foreground">{item.title}</h4>
-                                                        </div>
-                                                        <Badge variant="secondary" className="text-[9px] font-bold bg-white dark:bg-white/10 shadow-sm border-none">预计 {item.estimated_amount || 0} 元</Badge>
                                                     </div>
-                                                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                                                        {item.reasoning || item.note || '暂无详细法律推导分析。'}
-                                                    </p>
-                                                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                                        {item.blocking_fields?.map(f => (
-                                                            <Badge key={f} variant="outline" className="text-[9px] border-red-500/20 text-red-500 bg-red-500/5 px-2 py-0">缺失: {f}</Badge>
+                                                )
+                                            })
+                                        ) : (
+                                            <EmptyPlaceholder
+                                                title="暂未识别出明确请求事项"
+                                                description="继续补充事实，工作台会在识别争议点和测算条件后自动生成主张清单。"
+                                            />
+                                        )}
+
+                                        <Button
+                                            variant="ghost"
+                                            className="h-12 w-full rounded-[20px] border border-dashed border-slate-200 bg-white text-sm font-semibold text-slate-500 hover:bg-slate-50"
+                                        >
+                                            <Wand2 className="mr-2 h-4 w-4" />
+                                            录入手动主张
+                                        </Button>
+                                    </div>
+                                </ScrollArea>
+                            </TabsContent>
+                            <TabsContent value="evidence" className="m-0 h-full">
+                                <ScrollArea className="h-full px-5 py-5">
+                                    <div className="space-y-4">
+                                        <div className="grid gap-3 md:grid-cols-4">
+                                            {EVIDENCE_STATUS_OPTIONS.map((option) => (
+                                                <div key={option.value} className="rounded-[22px] border border-slate-100 bg-slate-50/80 px-4 py-4">
+                                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{option.label}</p>
+                                                    <p className="mt-2 text-lg font-semibold text-slate-950">{evidenceCounts[option.value] || 0}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {evidenceDrafts.length ? (
+                                            evidenceDrafts.map((item) => {
+                                                const statusMeta = EVIDENCE_STATUS_META[item.status] || EVIDENCE_STATUS_META.missing
+
+                                                return (
+                                                    <div key={item.evidence_item_id} className="rounded-[24px] border border-slate-100 bg-slate-50/80 p-5">
+                                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                                            <div className="space-y-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <h3 className="text-base font-semibold text-slate-950">{item.title}</h3>
+                                                                    <Badge className={cn('rounded-full border-0 px-2.5 py-1 text-[10px] font-semibold', statusMeta.className)}>
+                                                                        {statusMeta.label}
+                                                                    </Badge>
+                                                                </div>
+                                                                <p className="text-sm leading-7 text-slate-500">
+                                                                    证明目的：{item.purpose || '待补充证明目的'}
+                                                                </p>
+                                                            </div>
+
+                                                            <div className="w-full max-w-[220px] space-y-2">
+                                                                <Label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">材料状态</Label>
+                                                                <Select
+                                                                    value={item.status}
+                                                                    onValueChange={(value) =>
+                                                                        setEvidenceDrafts((prev) =>
+                                                                            prev.map((draft) =>
+                                                                                draft.evidence_item_id === item.evidence_item_id
+                                                                                    ? { ...draft, status: value as any }
+                                                                                    : draft
+                                                                            )
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white px-4 text-sm font-medium">
+                                                                        <SelectValue placeholder="选择状态" />
+                                                                    </SelectTrigger>
+                                                                    <SelectContent className="rounded-2xl border-slate-200 shadow-xl">
+                                                                        {EVIDENCE_STATUS_OPTIONS.map((option) => (
+                                                                            <SelectItem key={option.value} value={option.value} className="rounded-xl text-sm font-medium">
+                                                                                {option.label}
+                                                                            </SelectItem>
+                                                                        ))}
+                                                                    </SelectContent>
+                                                                </Select>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="mt-4 grid gap-4 md:grid-cols-2">
+                                                            <div className="rounded-[20px] bg-white px-4 py-4 shadow-sm">
+                                                                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">材料提示</p>
+                                                                <p className="mt-2 text-sm leading-7 text-slate-600">
+                                                                    {item.source_hint || '待补充证据来源提示'}
+                                                                </p>
+                                                            </div>
+                                                            <div className="space-y-2">
+                                                                <Label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">人工备注</Label>
+                                                                <Textarea
+                                                                    value={item.note || ''}
+                                                                    onChange={(event) =>
+                                                                        setEvidenceDrafts((prev) =>
+                                                                            prev.map((draft) =>
+                                                                                draft.evidence_item_id === item.evidence_item_id
+                                                                                    ? { ...draft, note: event.target.value }
+                                                                                    : draft
+                                                                            )
+                                                                        )
+                                                                    }
+                                                                    placeholder="记录现有材料、补证计划或风险判断。"
+                                                                    className="min-h-[110px] rounded-[22px] border-slate-200 bg-white px-4 py-3 text-sm leading-7"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )
+                                            })
+                                        ) : (
+                                            <EmptyPlaceholder
+                                                title="证据矩阵尚未生成"
+                                                description="当系统识别出争议点并具备足够案情后，会自动生成对应的证据准备清单。"
+                                            />
+                                        )}
+                                    </div>
+                                </ScrollArea>
+                            </TabsContent>
+
+                            <TabsContent value="artifacts" className="m-0 h-full">
+                                <div className="grid h-full min-h-0 gap-0 lg:grid-cols-[320px_minmax(0,1fr)]">
+                                    <div className="border-b border-slate-100 px-5 py-5 lg:border-b-0 lg:border-r">
+                                        <div className="space-y-4">
+                                            <div>
+                                                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Generate</p>
+                                                <h3 className="mt-1 text-base font-semibold text-slate-950">案件产物</h3>
+                                            </div>
+
+                                            <div className="space-y-3">
+                                                {(Object.keys(ARTIFACT_TYPE_LABELS) as ArtifactType[]).map((artifactType) => (
+                                                    <Button
+                                                        key={artifactType}
+                                                        variant="ghost"
+                                                        className="h-auto w-full justify-between rounded-[20px] border border-slate-200 bg-white px-4 py-4 text-left hover:bg-slate-50"
+                                                        onClick={() => void handleGenerateArtifact(artifactType)}
+                                                        disabled={generatingType === artifactType}
+                                                    >
+                                                        <div>
+                                                            <p className="text-sm font-semibold text-slate-950">{ARTIFACT_TYPE_LABELS[artifactType]}</p>
+                                                            <p className="mt-1 text-xs leading-5 text-slate-500">
+                                                                {artifactType === 'consultation_memo'
+                                                                    ? '沉淀当前咨询结论与下一步建议。'
+                                                                    : artifactType === 'evidence_directory'
+                                                                      ? '按争议点整理证据目录与证明目的。'
+                                                                      : '生成劳动仲裁申请书初稿。'}
+                                                            </p>
+                                                        </div>
+                                                        {generatingType === artifactType ? (
+                                                            <Loader2 className="h-4 w-4 animate-spin text-[#0b62d6]" />
+                                                        ) : (
+                                                            <Sparkles className="h-4 w-4 text-[#0b62d6]" />
+                                                        )}
+                                                    </Button>
+                                                ))}
+                                            </div>
+
+                                            <Separator />
+
+                                            <div className="space-y-3">
+                                                {artifactSummaries.length ? (
+                                                    artifactSummaries.map((item) => (
+                                                        <button
+                                                            type="button"
+                                                            key={item.artifact_id}
+                                                            onClick={() => setSelectedArtifactId(item.artifact_id)}
+                                                            className={cn(
+                                                                'w-full rounded-[20px] border px-4 py-4 text-left transition-all',
+                                                                selectedArtifactId === item.artifact_id
+                                                                    ? 'border-blue-100 bg-blue-50/60'
+                                                                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                                                            )}
+                                                        >
+                                                            <div className="flex items-start justify-between gap-3">
+                                                                <div className="min-w-0">
+                                                                    <p className="truncate text-sm font-semibold text-slate-950">{item.title}</p>
+                                                                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                                                                        版本 {item.version} · {ARTIFACT_TYPE_LABELS[item.artifact_type]}
+                                                                    </p>
+                                                                </div>
+                                                                <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+                                                            </div>
+                                                        </button>
+                                                    ))
+                                                ) : (
+                                                    <EmptyPlaceholder
+                                                        title="还没有生成案件产物"
+                                                        description="在事实、主张和证据较完整时生成纪要、证据目录和仲裁申请书。"
+                                                    />
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="min-h-0">
+                                        <ScrollArea className="h-full px-5 py-5">
+                                            {artifactLoading ? (
+                                                <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-4">
+                                                    <Loader2 className="h-8 w-8 animate-spin text-[#0b62d6]" />
+                                                    <p className="text-sm font-medium text-slate-500">正在加载产物详情...</p>
+                                                </div>
+                                            ) : artifactDetail ? (
+                                                <div className="space-y-5">
+                                                    <div className="flex flex-wrap items-start justify-between gap-4">
+                                                        <div className="space-y-2">
+                                                            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Detail Editor</p>
+                                                            <Input
+                                                                value={artifactDetail.title}
+                                                                onChange={(event) =>
+                                                                    setArtifactDetail((prev) =>
+                                                                        prev ? { ...prev, title: event.target.value, content: { ...prev.content, title: event.target.value } } : prev
+                                                                    )
+                                                                }
+                                                                className="h-11 rounded-2xl border-slate-200 bg-white px-4 text-sm font-semibold"
+                                                            />
+                                                        </div>
+
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <Button type="button" variant="ghost" className="h-10 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50" onClick={() => void handleExportArtifact('txt')}>
+                                                                <Download className="mr-2 h-4 w-4" />
+                                                                TXT
+                                                            </Button>
+                                                            <Button type="button" variant="ghost" className="h-10 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50" onClick={() => void handleExportArtifact('docx')}>
+                                                                <Download className="mr-2 h-4 w-4" />
+                                                                DOCX
+                                                            </Button>
+                                                            <Button type="button" variant="ghost" className="h-10 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50" onClick={() => void handleExportArtifact('pdf')}>
+                                                                <Download className="mr-2 h-4 w-4" />
+                                                                PDF
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="space-y-4">
+                                                        {artifactSections.map((section, index) => (
+                                                            <div key={section.id || index} className="rounded-[24px] border border-slate-100 bg-slate-50/80 p-5">
+                                                                <div className="mb-3 flex items-center gap-2">
+                                                                    <FileEdit className="h-4 w-4 text-slate-400" />
+                                                                    <Input
+                                                                        value={section.title}
+                                                                        onChange={(event) =>
+                                                                            setArtifactDetail((prev) =>
+                                                                                prev
+                                                                                    ? {
+                                                                                          ...prev,
+                                                                                          content: {
+                                                                                              ...prev.content,
+                                                                                              sections: prev.content.sections.map((item, itemIndex) =>
+                                                                                                  itemIndex === index ? { ...item, title: event.target.value } : item
+                                                                                              ),
+                                                                                          },
+                                                                                      }
+                                                                                    : prev
+                                                                            )
+                                                                        }
+                                                                        className="h-10 rounded-2xl border-slate-200 bg-white px-4 text-sm font-semibold"
+                                                                    />
+                                                                </div>
+                                                                <Textarea
+                                                                    value={section.body}
+                                                                    onChange={(event) =>
+                                                                        setArtifactDetail((prev) =>
+                                                                            prev
+                                                                                ? {
+                                                                                      ...prev,
+                                                                                      content: {
+                                                                                          ...prev.content,
+                                                                                          sections: prev.content.sections.map((item, itemIndex) =>
+                                                                                              itemIndex === index ? { ...item, body: event.target.value } : item
+                                                                                          ),
+                                                                                      },
+                                                                                  }
+                                                                                : prev
+                                                                        )
+                                                                    }
+                                                                    className="min-h-[180px] rounded-[22px] border-slate-200 bg-white px-4 py-3 text-sm leading-7"
+                                                                />
+                                                            </div>
                                                         ))}
                                                     </div>
                                                 </div>
-                                            ))}
-                                            <Button variant="ghost" className="w-full border-dashed border-2 border-black/5 rounded-xl h-11 text-[11px] font-bold text-muted-foreground hover:bg-black/5">
-                                                <Plus size={14} className="mr-2" /> 录入手动主张
-                                            </Button>
-                                        </div>
-                                    </TabsContent>
-
-                                    <TabsContent value="evidence" className="m-0 h-full flex flex-col animate-in fade-in duration-500">
-                                        <div className="overflow-y-auto no-scrollbar flex-1 py-4 space-y-4">
-                                            {evidenceDrafts.map((item, idx) => (
-                                                <div key={item.evidence_item_id} className="p-4 rounded-xl bg-black/5 dark:bg-white/5 space-y-3">
-                                                    <div className="flex items-center gap-3">
-                                                        <span className="text-[10px] font-black text-muted-foreground/30">{String(idx + 1).padStart(2, '0')}</span>
-                                                        <h4 className="text-xs font-bold flex-1">{item.title}</h4>
-                                                        <div className={cn("w-2 h-2 rounded-full shadow-sm", item.status === 'ready' ? "bg-emerald-500" : "bg-amber-500")} />
-                                                    </div>
-                                                    <div className="space-y-1">
-                                                        <div className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tighter">证明目的</div>
-                                                        <p className="text-[11px] italic text-muted-foreground">{item.purpose || '待完善目的描述'}</p>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </TabsContent>
-                                    
-                                    <TabsContent value="artifacts" className="m-0 h-full flex flex-col animate-in fade-in duration-500">
-                                        <div className="overflow-y-auto no-scrollbar flex-1 py-4 space-y-4">
-                                            {artifactSummaries.map((item) => (
-                                                <div 
-                                                    key={item.artifact_id}
-                                                    onClick={() => setSelectedArtifactId(item.artifact_id)}
-                                                    className={cn(
-                                                        "p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4",
-                                                        selectedArtifactId === item.artifact_id ? "bg-primary/5 border-primary" : "bg-white dark:bg-white/5 border-transparent"
-                                                    )}
-                                                >
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                                                            <FileText size={18} />
-                                                        </div>
-                                                        <div>
-                                                            <h5 className="text-xs font-bold">{item.title}</h5>
-                                                            <span className="text-[10px] text-muted-foreground">Version {item.version}</span>
-                                                        </div>
-                                                    </div>
-                                                    <ChevronRight size={14} className="text-muted-foreground/40" />
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </TabsContent>
+                                            ) : (
+                                                <EmptyPlaceholder
+                                                    title="请选择左侧产物查看详情"
+                                                    description="你也可以直接在左侧生成新的咨询纪要、证据目录或劳动仲裁申请书草稿。"
+                                                />
+                                            )}
+                                        </ScrollArea>
+                                    </div>
                                 </div>
-                            </Tabs>
-                        )}
+                            </TabsContent>
+                        </div>
+                    </Tabs>
+                )}
+            </div>
+
+            {!loading && workbench ? (
+                <footer className="border-t border-slate-200/70 bg-white/90 px-5 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                            <Info className="h-4 w-4" />
+                            <span>当前编辑内容与聊天工作台共用同一案件模型。</span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                            {activeTab === 'profile' ? (
+                                <Button onClick={() => void handleSaveProfile()} disabled={profileSaving} className="h-11 rounded-full bg-[#0b62d6] px-5 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(11,98,214,0.28)] hover:bg-[#0a58c3]">
+                                    {profileSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                                    保存案情档案
+                                </Button>
+                            ) : null}
+
+                            {activeTab === 'claims' ? (
+                                <Button onClick={() => void handleSaveClaims()} disabled={claimsSaving || !claimItems.length} className="h-11 rounded-full bg-[#0b62d6] px-5 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(11,98,214,0.28)] hover:bg-[#0a58c3]">
+                                    {claimsSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                                    保存主张备注
+                                </Button>
+                            ) : null}
+
+                            {activeTab === 'evidence' ? (
+                                <Button onClick={() => void handleSaveEvidence()} disabled={evidenceSaving || !evidenceDrafts.length} className="h-11 rounded-full bg-[#0b62d6] px-5 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(11,98,214,0.28)] hover:bg-[#0a58c3]">
+                                    {evidenceSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                                    保存证据矩阵
+                                </Button>
+                            ) : null}
+
+                            {activeTab === 'artifacts' ? (
+                                <Button onClick={() => void handleSaveArtifact()} disabled={artifactSaving || !artifactDetail} className="h-11 rounded-full bg-[#0b62d6] px-5 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(11,98,214,0.28)] hover:bg-[#0a58c3]">
+                                    {artifactSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                                    保存案件产物
+                                </Button>
+                            ) : null}
+                        </div>
                     </div>
-                </main>
-            </div>
-
-            <CardFooter className="shrink-0 bg-white/80 dark:bg-black/40 backdrop-blur-md border-t border-black/[0.03] dark:border-white/[0.03] p-4 flex items-center gap-3">
-                <Button 
-                    onClick={handleGlobalSave} 
-                    disabled={isSaving}
-                    className="flex-1 bg-primary text-white rounded-xl h-11 font-bold shadow-lg shadow-primary/20 active:scale-95 transition-all"
-                >
-                    {isSaving ? (
-                        <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                        <Save className="mr-2 h-4 w-4" />
-                    )}
-                    确认并保存
-                </Button>
-                <div className="h-11 w-11 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center cursor-pointer hover:bg-black/10 transition-all">
-                    <Zap size={18} className="text-muted-foreground/40" />
-                </div>
-            </CardFooter>
-        </Card>
+                </footer>
+            ) : null}
+        </section>
     )
 }
 
-function MetaBox({ icon: Icon, label, value }: { icon: any, label: string, value: string }) {
+function EmptyPlaceholder({ title, description }: { title: string; description: string }) {
     return (
-        <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-4 group hover:bg-white hover:border-blue-100 transition-all duration-300">
-            <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-slate-400 group-hover:text-blue-500 transition-colors">
-                <Icon size={18} />
+        <div className="flex min-h-[220px] flex-col items-center justify-center gap-4 rounded-[24px] border border-dashed border-slate-200 bg-slate-50/60 px-8 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-white text-slate-300 shadow-sm">
+                <BookOpen className="h-7 w-7" />
             </div>
-            <div className="flex flex-col">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{label}</span>
-                <span className="text-sm font-bold text-slate-900 tracking-tight">{value}</span>
-            </div>
-        </div>
-    )
-}
-
-function EmptyPlaceholder({ title, description }: { title: string, description: string }) {
-    return (
-        <div className="flex flex-col items-center justify-center py-20 gap-4 text-center bg-slate-50/50 rounded-3xl border-2 border-dashed border-slate-100">
-            <div className="w-16 h-16 bg-white rounded-3xl shadow-sm flex items-center justify-center text-slate-200">
-                <BookOpen size={40} strokeWidth={1} />
-            </div>
-            <div className="space-y-1 max-w-[280px]">
-                <h3 className="text-sm font-bold text-slate-800 tracking-tight">{title}</h3>
-                <p className="text-[11px] text-slate-400 font-medium leading-relaxed">
-                    {description}
-                </p>
+            <div className="space-y-2">
+                <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+                <p className="max-w-sm text-sm leading-7 text-slate-500">{description}</p>
             </div>
         </div>
     )

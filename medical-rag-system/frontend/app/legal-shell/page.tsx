@@ -6,35 +6,32 @@ import AuthGuard from '@/components/AuthGuard'
 export default function LegalShellPage() {
     return (
         <AuthGuard>
-            <main className="min-h-screen bg-stone-100 px-6 py-16">
-                <div className="mx-auto max-w-3xl rounded-3xl border border-stone-200 bg-white p-10 shadow-sm">
-                    <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">Legacy Route</p>
-                    <h1 className="mt-4 text-3xl font-semibold text-stone-900">`/legal-shell` 已降级为兼容入口</h1>
-                    <div className="mt-6 space-y-4 text-sm leading-7 text-stone-700">
+            <main className="min-h-screen bg-[#f5f5f7] px-6 py-12">
+                <div className="mx-auto max-w-4xl rounded-[36px] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(248,250,252,0.84))] p-10 shadow-[0_32px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl">
+                    <div className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-700">
+                        Legacy Route
+                    </div>
+                    <h1 className="mt-5 text-[2.4rem] font-semibold tracking-[-0.05em] text-slate-950">
+                        `/legal-shell` 已降级为兼容入口
+                    </h1>
+                    <div className="mt-6 space-y-4 text-sm leading-8 text-slate-600">
                         <p>
-                            这个历史联调页不再承担演示和日常使用职责，避免答辩时同时出现旧入口和主入口，造成页面定位混乱。
+                            这个历史路由不再承担演示和正式使用职责，保留它只是为了兼容旧链接，避免答辩时出现入口混乱。
                         </p>
                         <p>
-                            当前正式入口只有两个：
-                            <br />
-                            1. `/login`：登录入口
-                            <br />
-                            2. `/chat`：聊天工作台、workflow 面板、案情档案和引用查看
-                        </p>
-                        <p>
-                            如果你需要知识库导入、分类和索引管理，请直接进入 `/knowledge`。
+                            当前建议直接使用两个主入口：`/chat` 用于智能问答和案件工作台，`/knowledge` 用于知识库导入、分类和索引管理。
                         </p>
                     </div>
                     <div className="mt-8 flex flex-wrap gap-3">
                         <Link
                             href="/chat"
-                            className="rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-stone-700"
+                            className="inline-flex h-11 items-center rounded-full bg-[#0b62d6] px-5 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(11,98,214,0.28)] transition hover:bg-[#0a58c3]"
                         >
                             进入聊天工作台
                         </Link>
                         <Link
                             href="/knowledge"
-                            className="rounded-full border border-stone-300 px-5 py-3 text-sm font-medium text-stone-700 transition hover:border-stone-500 hover:text-stone-900"
+                            className="inline-flex h-11 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                         >
                             打开知识库管理
                         </Link>

@@ -1,6 +1,17 @@
 {
-  "schema_version": "paper_dataset_v1",
+  "schema_version": "paper_dataset_v2",
+  "dataset_name": "劳动争议论文语料评测数据集 v2",
   "description": "劳动争议论文语料评测数据集，覆盖劳动合同、劳动法、仲裁、监察、女职工保护和就业服务规定，并用于 full scope 语料下的干扰项检索评测。",
+  "collection_method": "mixed_template_and_manual_curated",
+  "annotation_level": "document_level_with_partial_exact_chunk_labels",
+  "labeler": "lmd16",
+  "reviewer": "sample20_citation_audited_v1",
+  "source_type": "open_law_corpus+manual_queries",
+  "question_mix": {
+    "templated_cases": 95,
+    "manual_curated_cases": 22,
+    "chunk_labeled_cases": 83
+  },
   "dataset": [
     {
       "relevant_doc_ids": [
@@ -347,7 +358,11 @@
       },
       "case_id": "paper_labor_011",
       "query": "经济性裁员的经济补偿怎么算",
-      "notes": "paper_profile::economic_layoff_compensation::variant_1"
+      "notes": "paper_profile::economic_layoff_compensation::variant_1",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -379,7 +394,11 @@
       },
       "case_id": "paper_labor_012",
       "query": "请问经济性裁员的经济补偿怎么算",
-      "notes": "paper_profile::economic_layoff_compensation::variant_2"
+      "notes": "paper_profile::economic_layoff_compensation::variant_2",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -411,7 +430,11 @@
       },
       "case_id": "paper_labor_013",
       "query": "我想确认一下，经济性裁员的经济补偿怎么算",
-      "notes": "paper_profile::economic_layoff_compensation::variant_3"
+      "notes": "paper_profile::economic_layoff_compensation::variant_3",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -443,7 +466,11 @@
       },
       "case_id": "paper_labor_014",
       "query": "如果按我的情况，经济性裁员的经济补偿怎么算",
-      "notes": "paper_profile::economic_layoff_compensation::variant_4"
+      "notes": "paper_profile::economic_layoff_compensation::variant_4",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -475,7 +502,11 @@
       },
       "case_id": "paper_labor_015",
       "query": "麻烦结合劳动法规说明：经济性裁员的经济补偿怎么算",
-      "notes": "paper_profile::economic_layoff_compensation::variant_5"
+      "notes": "paper_profile::economic_layoff_compensation::variant_5",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -506,7 +537,12 @@
       },
       "case_id": "paper_labor_016",
       "query": "我被辞退了，赔偿怎么算",
-      "notes": "paper_profile::dismissal_comp_missing_info::variant_1"
+      "notes": "paper_profile::dismissal_comp_missing_info::variant_1",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276",
+        "chk_a75da49988569c15"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -537,7 +573,12 @@
       },
       "case_id": "paper_labor_017",
       "query": "请问我被辞退了，赔偿怎么算",
-      "notes": "paper_profile::dismissal_comp_missing_info::variant_2"
+      "notes": "paper_profile::dismissal_comp_missing_info::variant_2",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276",
+        "chk_a75da49988569c15"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -568,7 +609,12 @@
       },
       "case_id": "paper_labor_018",
       "query": "我想确认一下，我被辞退了，赔偿怎么算",
-      "notes": "paper_profile::dismissal_comp_missing_info::variant_3"
+      "notes": "paper_profile::dismissal_comp_missing_info::variant_3",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276",
+        "chk_a75da49988569c15"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -599,7 +645,12 @@
       },
       "case_id": "paper_labor_019",
       "query": "如果按我的情况，我被辞退了，赔偿怎么算",
-      "notes": "paper_profile::dismissal_comp_missing_info::variant_4"
+      "notes": "paper_profile::dismissal_comp_missing_info::variant_4",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276",
+        "chk_a75da49988569c15"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -630,7 +681,12 @@
       },
       "case_id": "paper_labor_020",
       "query": "麻烦结合劳动法规说明：我被辞退了，赔偿怎么算",
-      "notes": "paper_profile::dismissal_comp_missing_info::variant_5"
+      "notes": "paper_profile::dismissal_comp_missing_info::variant_5",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3",
+        "chk_f853e136b7e15276",
+        "chk_a75da49988569c15"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -659,7 +715,10 @@
       },
       "case_id": "paper_labor_021",
       "query": "加班费怎么测算",
-      "notes": "paper_profile::overtime_compensation::variant_1"
+      "notes": "paper_profile::overtime_compensation::variant_1",
+      "relevant_chunk_ids": [
+        "chk_e2aee1b08b88b2bf"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -688,7 +747,10 @@
       },
       "case_id": "paper_labor_022",
       "query": "请问加班费怎么测算",
-      "notes": "paper_profile::overtime_compensation::variant_2"
+      "notes": "paper_profile::overtime_compensation::variant_2",
+      "relevant_chunk_ids": [
+        "chk_e2aee1b08b88b2bf"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -717,7 +779,10 @@
       },
       "case_id": "paper_labor_023",
       "query": "我想确认一下，加班费怎么测算",
-      "notes": "paper_profile::overtime_compensation::variant_3"
+      "notes": "paper_profile::overtime_compensation::variant_3",
+      "relevant_chunk_ids": [
+        "chk_e2aee1b08b88b2bf"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -746,7 +811,10 @@
       },
       "case_id": "paper_labor_024",
       "query": "如果按我的情况，加班费怎么测算",
-      "notes": "paper_profile::overtime_compensation::variant_4"
+      "notes": "paper_profile::overtime_compensation::variant_4",
+      "relevant_chunk_ids": [
+        "chk_e2aee1b08b88b2bf"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -775,7 +843,10 @@
       },
       "case_id": "paper_labor_025",
       "query": "麻烦结合劳动法规说明：加班费怎么测算",
-      "notes": "paper_profile::overtime_compensation::variant_5"
+      "notes": "paper_profile::overtime_compensation::variant_5",
+      "relevant_chunk_ids": [
+        "chk_e2aee1b08b88b2bf"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -956,7 +1027,12 @@
       },
       "case_id": "paper_labor_031",
       "query": "拖欠工资 24000 元该怎么主张",
-      "notes": "paper_profile::wage_arrears_known_amount::variant_1"
+      "notes": "paper_profile::wage_arrears_known_amount::variant_1",
+      "relevant_chunk_ids": [
+        "chk_3a5e66684893a1a7",
+        "chk_70bf82e650b00435",
+        "chk_465bcc5a2796eda9"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -987,7 +1063,12 @@
       },
       "case_id": "paper_labor_032",
       "query": "请问拖欠工资 24000 元该怎么主张",
-      "notes": "paper_profile::wage_arrears_known_amount::variant_2"
+      "notes": "paper_profile::wage_arrears_known_amount::variant_2",
+      "relevant_chunk_ids": [
+        "chk_3a5e66684893a1a7",
+        "chk_70bf82e650b00435",
+        "chk_465bcc5a2796eda9"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1018,7 +1099,12 @@
       },
       "case_id": "paper_labor_033",
       "query": "我想确认一下，拖欠工资 24000 元该怎么主张",
-      "notes": "paper_profile::wage_arrears_known_amount::variant_3"
+      "notes": "paper_profile::wage_arrears_known_amount::variant_3",
+      "relevant_chunk_ids": [
+        "chk_3a5e66684893a1a7",
+        "chk_70bf82e650b00435",
+        "chk_465bcc5a2796eda9"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1049,7 +1135,12 @@
       },
       "case_id": "paper_labor_034",
       "query": "如果按我的情况，拖欠工资 24000 元该怎么主张",
-      "notes": "paper_profile::wage_arrears_known_amount::variant_4"
+      "notes": "paper_profile::wage_arrears_known_amount::variant_4",
+      "relevant_chunk_ids": [
+        "chk_3a5e66684893a1a7",
+        "chk_70bf82e650b00435",
+        "chk_465bcc5a2796eda9"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1080,7 +1171,12 @@
       },
       "case_id": "paper_labor_035",
       "query": "麻烦结合劳动法规说明：拖欠工资 24000 元该怎么主张",
-      "notes": "paper_profile::wage_arrears_known_amount::variant_5"
+      "notes": "paper_profile::wage_arrears_known_amount::variant_5",
+      "relevant_chunk_ids": [
+        "chk_3a5e66684893a1a7",
+        "chk_70bf82e650b00435",
+        "chk_465bcc5a2796eda9"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1261,7 +1357,10 @@
       },
       "case_id": "paper_labor_041",
       "query": "劳动仲裁时效一般怎么计算",
-      "notes": "paper_profile::arbitration_limitation::variant_1"
+      "notes": "paper_profile::arbitration_limitation::variant_1",
+      "relevant_chunk_ids": [
+        "chk_435815a5f9771894"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1287,7 +1386,10 @@
       },
       "case_id": "paper_labor_042",
       "query": "请问劳动仲裁时效一般怎么计算",
-      "notes": "paper_profile::arbitration_limitation::variant_2"
+      "notes": "paper_profile::arbitration_limitation::variant_2",
+      "relevant_chunk_ids": [
+        "chk_435815a5f9771894"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1313,7 +1415,10 @@
       },
       "case_id": "paper_labor_043",
       "query": "我想确认一下，劳动仲裁时效一般怎么计算",
-      "notes": "paper_profile::arbitration_limitation::variant_3"
+      "notes": "paper_profile::arbitration_limitation::variant_3",
+      "relevant_chunk_ids": [
+        "chk_435815a5f9771894"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1339,7 +1444,10 @@
       },
       "case_id": "paper_labor_044",
       "query": "如果按我的情况，劳动仲裁时效一般怎么计算",
-      "notes": "paper_profile::arbitration_limitation::variant_4"
+      "notes": "paper_profile::arbitration_limitation::variant_4",
+      "relevant_chunk_ids": [
+        "chk_435815a5f9771894"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1365,7 +1473,10 @@
       },
       "case_id": "paper_labor_045",
       "query": "麻烦结合劳动法规说明：劳动仲裁时效一般怎么计算",
-      "notes": "paper_profile::arbitration_limitation::variant_5"
+      "notes": "paper_profile::arbitration_limitation::variant_5",
+      "relevant_chunk_ids": [
+        "chk_435815a5f9771894"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1397,7 +1508,11 @@
       },
       "case_id": "paper_labor_046",
       "query": "申请劳动仲裁前要准备哪些材料和证据",
-      "notes": "paper_profile::arbitration_application_materials::variant_1"
+      "notes": "paper_profile::arbitration_application_materials::variant_1",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2",
+        "chk_537881be5892683f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1429,7 +1544,11 @@
       },
       "case_id": "paper_labor_047",
       "query": "请问申请劳动仲裁前要准备哪些材料和证据",
-      "notes": "paper_profile::arbitration_application_materials::variant_2"
+      "notes": "paper_profile::arbitration_application_materials::variant_2",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2",
+        "chk_537881be5892683f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1461,7 +1580,11 @@
       },
       "case_id": "paper_labor_048",
       "query": "我想确认一下，申请劳动仲裁前要准备哪些材料和证据",
-      "notes": "paper_profile::arbitration_application_materials::variant_3"
+      "notes": "paper_profile::arbitration_application_materials::variant_3",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2",
+        "chk_537881be5892683f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1493,7 +1616,11 @@
       },
       "case_id": "paper_labor_049",
       "query": "如果按我的情况，申请劳动仲裁前要准备哪些材料和证据",
-      "notes": "paper_profile::arbitration_application_materials::variant_4"
+      "notes": "paper_profile::arbitration_application_materials::variant_4",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2",
+        "chk_537881be5892683f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1525,7 +1652,11 @@
       },
       "case_id": "paper_labor_050",
       "query": "麻烦结合劳动法规说明：申请劳动仲裁前要准备哪些材料和证据",
-      "notes": "paper_profile::arbitration_application_materials::variant_5"
+      "notes": "paper_profile::arbitration_application_materials::variant_5",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2",
+        "chk_537881be5892683f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1550,7 +1681,10 @@
       },
       "case_id": "paper_labor_051",
       "query": "劳动仲裁应该向哪里的仲裁委员会申请",
-      "notes": "paper_profile::arbitration_jurisdiction::variant_1"
+      "notes": "paper_profile::arbitration_jurisdiction::variant_1",
+      "relevant_chunk_ids": [
+        "chk_e9ca84484648e64e"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1575,7 +1709,10 @@
       },
       "case_id": "paper_labor_052",
       "query": "请问劳动仲裁应该向哪里的仲裁委员会申请",
-      "notes": "paper_profile::arbitration_jurisdiction::variant_2"
+      "notes": "paper_profile::arbitration_jurisdiction::variant_2",
+      "relevant_chunk_ids": [
+        "chk_e9ca84484648e64e"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1600,7 +1737,10 @@
       },
       "case_id": "paper_labor_053",
       "query": "我想确认一下，劳动仲裁应该向哪里的仲裁委员会申请",
-      "notes": "paper_profile::arbitration_jurisdiction::variant_3"
+      "notes": "paper_profile::arbitration_jurisdiction::variant_3",
+      "relevant_chunk_ids": [
+        "chk_e9ca84484648e64e"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1625,7 +1765,10 @@
       },
       "case_id": "paper_labor_054",
       "query": "如果按我的情况，劳动仲裁应该向哪里的仲裁委员会申请",
-      "notes": "paper_profile::arbitration_jurisdiction::variant_4"
+      "notes": "paper_profile::arbitration_jurisdiction::variant_4",
+      "relevant_chunk_ids": [
+        "chk_e9ca84484648e64e"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1650,7 +1793,10 @@
       },
       "case_id": "paper_labor_055",
       "query": "麻烦结合劳动法规说明：劳动仲裁应该向哪里的仲裁委员会申请",
-      "notes": "paper_profile::arbitration_jurisdiction::variant_5"
+      "notes": "paper_profile::arbitration_jurisdiction::variant_5",
+      "relevant_chunk_ids": [
+        "chk_e9ca84484648e64e"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1675,7 +1821,12 @@
       },
       "case_id": "paper_labor_056",
       "query": "女职工产假和生育保护有哪些基本规定",
-      "notes": "paper_profile::female_maternity_leave::variant_1"
+      "notes": "paper_profile::female_maternity_leave::variant_1",
+      "relevant_chunk_ids": [
+        "chk_b811c07e0d17011c",
+        "chk_db6a4dbe29f02b03",
+        "chk_2bf5fa4a39b4ca5c"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1700,7 +1851,12 @@
       },
       "case_id": "paper_labor_057",
       "query": "请问女职工产假和生育保护有哪些基本规定",
-      "notes": "paper_profile::female_maternity_leave::variant_2"
+      "notes": "paper_profile::female_maternity_leave::variant_2",
+      "relevant_chunk_ids": [
+        "chk_b811c07e0d17011c",
+        "chk_db6a4dbe29f02b03",
+        "chk_2bf5fa4a39b4ca5c"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1725,7 +1881,12 @@
       },
       "case_id": "paper_labor_058",
       "query": "我想确认一下，女职工产假和生育保护有哪些基本规定",
-      "notes": "paper_profile::female_maternity_leave::variant_3"
+      "notes": "paper_profile::female_maternity_leave::variant_3",
+      "relevant_chunk_ids": [
+        "chk_b811c07e0d17011c",
+        "chk_db6a4dbe29f02b03",
+        "chk_2bf5fa4a39b4ca5c"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1750,7 +1911,12 @@
       },
       "case_id": "paper_labor_059",
       "query": "如果按我的情况，女职工产假和生育保护有哪些基本规定",
-      "notes": "paper_profile::female_maternity_leave::variant_4"
+      "notes": "paper_profile::female_maternity_leave::variant_4",
+      "relevant_chunk_ids": [
+        "chk_b811c07e0d17011c",
+        "chk_db6a4dbe29f02b03",
+        "chk_2bf5fa4a39b4ca5c"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1775,7 +1941,12 @@
       },
       "case_id": "paper_labor_060",
       "query": "麻烦结合劳动法规说明：女职工产假和生育保护有哪些基本规定",
-      "notes": "paper_profile::female_maternity_leave::variant_5"
+      "notes": "paper_profile::female_maternity_leave::variant_5",
+      "relevant_chunk_ids": [
+        "chk_b811c07e0d17011c",
+        "chk_db6a4dbe29f02b03",
+        "chk_2bf5fa4a39b4ca5c"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1808,7 +1979,12 @@
       },
       "case_id": "paper_labor_061",
       "query": "怀孕期间被公司要求离职，下一步怎么维权",
-      "notes": "paper_profile::female_pregnancy_dismissal::variant_1"
+      "notes": "paper_profile::female_pregnancy_dismissal::variant_1",
+      "relevant_chunk_ids": [
+        "chk_db6a4dbe29f02b03",
+        "chk_19e9158ae4c095f5",
+        "chk_a0f353f4a10be18f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1841,7 +2017,12 @@
       },
       "case_id": "paper_labor_062",
       "query": "请问怀孕期间被公司要求离职，下一步怎么维权",
-      "notes": "paper_profile::female_pregnancy_dismissal::variant_2"
+      "notes": "paper_profile::female_pregnancy_dismissal::variant_2",
+      "relevant_chunk_ids": [
+        "chk_db6a4dbe29f02b03",
+        "chk_19e9158ae4c095f5",
+        "chk_a0f353f4a10be18f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1874,7 +2055,12 @@
       },
       "case_id": "paper_labor_063",
       "query": "我想确认一下，怀孕期间被公司要求离职，下一步怎么维权",
-      "notes": "paper_profile::female_pregnancy_dismissal::variant_3"
+      "notes": "paper_profile::female_pregnancy_dismissal::variant_3",
+      "relevant_chunk_ids": [
+        "chk_db6a4dbe29f02b03",
+        "chk_19e9158ae4c095f5",
+        "chk_a0f353f4a10be18f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1907,7 +2093,12 @@
       },
       "case_id": "paper_labor_064",
       "query": "如果按我的情况，怀孕期间被公司要求离职，下一步怎么维权",
-      "notes": "paper_profile::female_pregnancy_dismissal::variant_4"
+      "notes": "paper_profile::female_pregnancy_dismissal::variant_4",
+      "relevant_chunk_ids": [
+        "chk_db6a4dbe29f02b03",
+        "chk_19e9158ae4c095f5",
+        "chk_a0f353f4a10be18f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1940,7 +2131,12 @@
       },
       "case_id": "paper_labor_065",
       "query": "麻烦结合劳动法规说明：怀孕期间被公司要求离职，下一步怎么维权",
-      "notes": "paper_profile::female_pregnancy_dismissal::variant_5"
+      "notes": "paper_profile::female_pregnancy_dismissal::variant_5",
+      "relevant_chunk_ids": [
+        "chk_db6a4dbe29f02b03",
+        "chk_19e9158ae4c095f5",
+        "chk_a0f353f4a10be18f"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1965,7 +2161,12 @@
       },
       "case_id": "paper_labor_066",
       "query": "女职工在夜班和高强度劳动方面有哪些限制",
-      "notes": "paper_profile::female_night_work::variant_1"
+      "notes": "paper_profile::female_night_work::variant_1",
+      "relevant_chunk_ids": [
+        "chk_a0f353f4a10be18f",
+        "chk_10655062accdfb9a",
+        "chk_2fed2ddef689b1c1"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -1990,7 +2191,12 @@
       },
       "case_id": "paper_labor_067",
       "query": "请问女职工在夜班和高强度劳动方面有哪些限制",
-      "notes": "paper_profile::female_night_work::variant_2"
+      "notes": "paper_profile::female_night_work::variant_2",
+      "relevant_chunk_ids": [
+        "chk_a0f353f4a10be18f",
+        "chk_10655062accdfb9a",
+        "chk_2fed2ddef689b1c1"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2015,7 +2221,12 @@
       },
       "case_id": "paper_labor_068",
       "query": "我想确认一下，女职工在夜班和高强度劳动方面有哪些限制",
-      "notes": "paper_profile::female_night_work::variant_3"
+      "notes": "paper_profile::female_night_work::variant_3",
+      "relevant_chunk_ids": [
+        "chk_a0f353f4a10be18f",
+        "chk_10655062accdfb9a",
+        "chk_2fed2ddef689b1c1"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2040,7 +2251,12 @@
       },
       "case_id": "paper_labor_069",
       "query": "如果按我的情况，女职工在夜班和高强度劳动方面有哪些限制",
-      "notes": "paper_profile::female_night_work::variant_4"
+      "notes": "paper_profile::female_night_work::variant_4",
+      "relevant_chunk_ids": [
+        "chk_a0f353f4a10be18f",
+        "chk_10655062accdfb9a",
+        "chk_2fed2ddef689b1c1"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2065,7 +2281,12 @@
       },
       "case_id": "paper_labor_070",
       "query": "麻烦结合劳动法规说明：女职工在夜班和高强度劳动方面有哪些限制",
-      "notes": "paper_profile::female_night_work::variant_5"
+      "notes": "paper_profile::female_night_work::variant_5",
+      "relevant_chunk_ids": [
+        "chk_a0f353f4a10be18f",
+        "chk_10655062accdfb9a",
+        "chk_2fed2ddef689b1c1"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2097,7 +2318,12 @@
       },
       "case_id": "paper_labor_071",
       "query": "单位拖欠工资，我能通过劳动监察怎么投诉",
-      "notes": "paper_profile::inspection_complaint_channel::variant_1"
+      "notes": "paper_profile::inspection_complaint_channel::variant_1",
+      "relevant_chunk_ids": [
+        "chk_66eaa017e7263ecb",
+        "chk_4fd3bdd4f07777df",
+        "chk_378e84fa255810c8"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2129,7 +2355,12 @@
       },
       "case_id": "paper_labor_072",
       "query": "请问单位拖欠工资，我能通过劳动监察怎么投诉",
-      "notes": "paper_profile::inspection_complaint_channel::variant_2"
+      "notes": "paper_profile::inspection_complaint_channel::variant_2",
+      "relevant_chunk_ids": [
+        "chk_66eaa017e7263ecb",
+        "chk_4fd3bdd4f07777df",
+        "chk_378e84fa255810c8"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2161,7 +2392,12 @@
       },
       "case_id": "paper_labor_073",
       "query": "我想确认一下，单位拖欠工资，我能通过劳动监察怎么投诉",
-      "notes": "paper_profile::inspection_complaint_channel::variant_3"
+      "notes": "paper_profile::inspection_complaint_channel::variant_3",
+      "relevant_chunk_ids": [
+        "chk_66eaa017e7263ecb",
+        "chk_4fd3bdd4f07777df",
+        "chk_378e84fa255810c8"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2193,7 +2429,12 @@
       },
       "case_id": "paper_labor_074",
       "query": "如果按我的情况，单位拖欠工资，我能通过劳动监察怎么投诉",
-      "notes": "paper_profile::inspection_complaint_channel::variant_4"
+      "notes": "paper_profile::inspection_complaint_channel::variant_4",
+      "relevant_chunk_ids": [
+        "chk_66eaa017e7263ecb",
+        "chk_4fd3bdd4f07777df",
+        "chk_378e84fa255810c8"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2225,7 +2466,12 @@
       },
       "case_id": "paper_labor_075",
       "query": "麻烦结合劳动法规说明：单位拖欠工资，我能通过劳动监察怎么投诉",
-      "notes": "paper_profile::inspection_complaint_channel::variant_5"
+      "notes": "paper_profile::inspection_complaint_channel::variant_5",
+      "relevant_chunk_ids": [
+        "chk_66eaa017e7263ecb",
+        "chk_4fd3bdd4f07777df",
+        "chk_378e84fa255810c8"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2250,7 +2496,12 @@
       },
       "case_id": "paper_labor_076",
       "query": "劳动监察一般会重点检查用人单位哪些违法行为",
-      "notes": "paper_profile::inspection_penalty_scope::variant_1"
+      "notes": "paper_profile::inspection_penalty_scope::variant_1",
+      "relevant_chunk_ids": [
+        "chk_152563829790281a",
+        "chk_68c1bb82380f8ba1",
+        "chk_4fd3bdd4f07777df"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2275,7 +2526,12 @@
       },
       "case_id": "paper_labor_077",
       "query": "请问劳动监察一般会重点检查用人单位哪些违法行为",
-      "notes": "paper_profile::inspection_penalty_scope::variant_2"
+      "notes": "paper_profile::inspection_penalty_scope::variant_2",
+      "relevant_chunk_ids": [
+        "chk_152563829790281a",
+        "chk_68c1bb82380f8ba1",
+        "chk_4fd3bdd4f07777df"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2300,7 +2556,12 @@
       },
       "case_id": "paper_labor_078",
       "query": "我想确认一下，劳动监察一般会重点检查用人单位哪些违法行为",
-      "notes": "paper_profile::inspection_penalty_scope::variant_3"
+      "notes": "paper_profile::inspection_penalty_scope::variant_3",
+      "relevant_chunk_ids": [
+        "chk_152563829790281a",
+        "chk_68c1bb82380f8ba1",
+        "chk_4fd3bdd4f07777df"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2325,7 +2586,12 @@
       },
       "case_id": "paper_labor_079",
       "query": "如果按我的情况，劳动监察一般会重点检查用人单位哪些违法行为",
-      "notes": "paper_profile::inspection_penalty_scope::variant_4"
+      "notes": "paper_profile::inspection_penalty_scope::variant_4",
+      "relevant_chunk_ids": [
+        "chk_152563829790281a",
+        "chk_68c1bb82380f8ba1",
+        "chk_4fd3bdd4f07777df"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2350,7 +2616,12 @@
       },
       "case_id": "paper_labor_080",
       "query": "麻烦结合劳动法规说明：劳动监察一般会重点检查用人单位哪些违法行为",
-      "notes": "paper_profile::inspection_penalty_scope::variant_5"
+      "notes": "paper_profile::inspection_penalty_scope::variant_5",
+      "relevant_chunk_ids": [
+        "chk_152563829790281a",
+        "chk_68c1bb82380f8ba1",
+        "chk_4fd3bdd4f07777df"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2374,7 +2645,12 @@
       },
       "case_id": "paper_labor_081",
       "query": "劳动就业服务企业设立一般要满足什么条件",
-      "notes": "paper_profile::employment_service_conditions::variant_1"
+      "notes": "paper_profile::employment_service_conditions::variant_1",
+      "relevant_chunk_ids": [
+        "chk_404c3b55f81b087d",
+        "chk_65b3addcb9cc4e60",
+        "chk_5c55ba9bb52a2648"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2398,7 +2674,12 @@
       },
       "case_id": "paper_labor_082",
       "query": "请问劳动就业服务企业设立一般要满足什么条件",
-      "notes": "paper_profile::employment_service_conditions::variant_2"
+      "notes": "paper_profile::employment_service_conditions::variant_2",
+      "relevant_chunk_ids": [
+        "chk_404c3b55f81b087d",
+        "chk_65b3addcb9cc4e60",
+        "chk_5c55ba9bb52a2648"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2422,7 +2703,12 @@
       },
       "case_id": "paper_labor_083",
       "query": "我想确认一下，劳动就业服务企业设立一般要满足什么条件",
-      "notes": "paper_profile::employment_service_conditions::variant_3"
+      "notes": "paper_profile::employment_service_conditions::variant_3",
+      "relevant_chunk_ids": [
+        "chk_404c3b55f81b087d",
+        "chk_65b3addcb9cc4e60",
+        "chk_5c55ba9bb52a2648"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2446,7 +2732,12 @@
       },
       "case_id": "paper_labor_084",
       "query": "如果按我的情况，劳动就业服务企业设立一般要满足什么条件",
-      "notes": "paper_profile::employment_service_conditions::variant_4"
+      "notes": "paper_profile::employment_service_conditions::variant_4",
+      "relevant_chunk_ids": [
+        "chk_404c3b55f81b087d",
+        "chk_65b3addcb9cc4e60",
+        "chk_5c55ba9bb52a2648"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2470,7 +2761,12 @@
       },
       "case_id": "paper_labor_085",
       "query": "麻烦结合劳动法规说明：劳动就业服务企业设立一般要满足什么条件",
-      "notes": "paper_profile::employment_service_conditions::variant_5"
+      "notes": "paper_profile::employment_service_conditions::variant_5",
+      "relevant_chunk_ids": [
+        "chk_404c3b55f81b087d",
+        "chk_65b3addcb9cc4e60",
+        "chk_5c55ba9bb52a2648"
+      ]
     },
     {
       "relevant_doc_ids": [
@@ -2751,6 +3047,770 @@
       "case_id": "paper_labor_095",
       "query": "麻烦结合劳动法规说明：请把我现在准备劳动仲裁的处理思路整理成一份咨询纪要",
       "notes": "paper_profile::arbitration_summary::variant_5"
+    },
+    {
+      "query": "我入职快半年了，公司一直说合同下个月再签，这种情况现在能不能主张双倍工资？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": [
+        "unsigned_contract"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "确认赔偿/补偿",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "employed",
+          "employment_start_date": "2025-10",
+          "avg_month_salary": "8800"
+        },
+        "missing_fields": [
+          "labor.termination_date"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_096",
+      "notes": "paper_profile::manual_curated::case_01",
+      "relevant_chunk_ids": [
+        "chk_6fe0f6b3ed929918"
+      ]
+    },
+    {
+      "query": "公司人事口头通知我下周不用来了，但没有给书面文件，这种辞退我能主张什么补偿？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [
+        "dismissal_compensation"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "杭州",
+        "claim_goal": "维权处理",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "termination_reason": "单位提出解除/辞退"
+        },
+        "missing_fields": [
+          "labor.employment_start_date",
+          "labor.termination_date",
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_097",
+      "notes": "paper_profile::manual_curated::case_02",
+      "relevant_chunk_ids": [
+        "chk_32c3248b1e49c766",
+        "chk_21d8d59e8eed0b4b"
+      ]
+    },
+    {
+      "query": "企业微信里有打卡和加班审批记录，我准备要加班费，证据先按什么顺序整理比较稳？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": [
+        "overtime_pay"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "苏州",
+        "claim_goal": "收集证据",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "overtime_dispute": "yes"
+        },
+        "missing_fields": [
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_098",
+      "notes": "paper_profile::manual_curated::case_03"
+    },
+    {
+      "query": "工资已经晚发两个月了，还扣了我一部分绩效，这种情况是先去劳动监察还是直接仲裁更合适？",
+      "relevant_doc_ids": [
+        "劳动保障监察条例",
+        "中华人民共和国劳动争议调解仲裁法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [
+        "wage_arrears"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "广州",
+        "claim_goal": "投诉维权",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed"
+        },
+        "missing_fields": [
+          "labor.wage_arrears_amount_or_months"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_099",
+      "notes": "paper_profile::manual_curated::case_04",
+      "relevant_chunk_ids": [
+        "chk_16bcc5c6796bb236",
+        "chk_70bf82e650b00435",
+        "chk_bc0e0ca5fb86be67"
+      ]
+    },
+    {
+      "query": "我怀孕七个月，公司想把我调到夜班岗位，如果我不同意会不会被认定不服从安排？",
+      "relevant_doc_ids": [
+        "女职工劳动保护特别规定",
+        "中华人民共和国劳动合同法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "南京",
+        "claim_goal": "确认劳动保护权益",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_100",
+      "notes": "paper_profile::manual_curated::case_05",
+      "relevant_chunk_ids": [
+        "chk_a0f353f4a10be18f"
+      ]
+    },
+    {
+      "query": "公司把我劝退时说走离职流程更体面，但我现在在哺乳期，这种操作有没有明显违法风险？",
+      "relevant_doc_ids": [
+        "女职工劳动保护特别规定",
+        "中华人民共和国劳动合同法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": [
+        "dismissal_compensation"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "上海",
+        "claim_goal": "确认维权路径",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "termination_reason": "单位提出解除/辞退"
+        },
+        "missing_fields": [
+          "labor.employment_start_date",
+          "labor.termination_date",
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_101",
+      "notes": "paper_profile::manual_curated::case_06"
+    },
+    {
+      "query": "拖欠工资的金额我已经算出来大概两万四，如果走仲裁，请求事项通常该怎么写更清楚？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动争议调解仲裁法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [
+        "wage_arrears"
+      ],
+      "expected_can_estimate_compensation": true,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "佛山",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed",
+          "wage_arrears_amount_or_months": "24000"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_102",
+      "notes": "paper_profile::manual_curated::case_07",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2"
+      ]
+    },
+    {
+      "query": "我还在职，但公司拖着不发工资，除了投诉之外能不能直接申请支付令？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [
+        "wage_arrears"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "东莞",
+        "claim_goal": "追讨拖欠工资",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed"
+        },
+        "missing_fields": [
+          "labor.wage_arrears_amount_or_months"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_103",
+      "notes": "paper_profile::manual_curated::case_08",
+      "relevant_chunk_ids": [
+        "chk_1f08c6e178273542"
+      ]
+    },
+    {
+      "query": "社保已经断缴了三个月，但我还没离职，这种情况是要求补缴还是先固定劳动关系证据？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [
+        "social_insurance"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "珠海",
+        "claim_goal": "维权处理",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "social_insurance_status": "unpaid"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_104",
+      "notes": "paper_profile::manual_curated::case_09"
+    },
+    {
+      "query": "被裁员这件事基本确定了，但我手里还没有完整工资流水，现在先补哪些信息才好算补偿？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "clarify",
+      "expected_issue_codes": [
+        "dismissal_compensation"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "北京",
+        "claim_goal": "申请赔偿/补偿",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "termination_reason": "裁员"
+        },
+        "missing_fields": [
+          "labor.employment_start_date",
+          "labor.termination_date",
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_105",
+      "notes": "paper_profile::manual_curated::case_10",
+      "relevant_chunk_ids": [
+        "chk_3e899572bb4879d3"
+      ]
+    },
+    {
+      "query": "劳动仲裁时效是一年我知道了，但像欠薪这种一直拖着不发的情况，起算点到底怎么看？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动争议调解仲裁法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [
+        "wage_arrears"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed"
+        },
+        "missing_fields": [
+          "labor.wage_arrears_amount_or_months"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_106",
+      "notes": "paper_profile::manual_curated::case_11",
+      "relevant_chunk_ids": [
+        "chk_435815a5f9771894"
+      ]
+    },
+    {
+      "query": "如果我要申请劳动仲裁，除了申请书之外，最容易被忽略但其实很关键的材料通常有哪些？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动争议调解仲裁法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": [
+        "dismissal_compensation"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed"
+        },
+        "missing_fields": [
+          "labor.employment_start_date",
+          "labor.termination_date",
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_107",
+      "notes": "paper_profile::manual_curated::case_12",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2",
+        "chk_537881be5892683f"
+      ]
+    },
+    {
+      "query": "公司安排我长期周末值班但不算加班，我如果现在才开始准备维权，还来得及补什么证据？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": [
+        "overtime_pay"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "无锡",
+        "claim_goal": "收集证据",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "overtime_dispute": "yes"
+        },
+        "missing_fields": [
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_108",
+      "notes": "paper_profile::manual_curated::case_13"
+    },
+    {
+      "query": "单位说经济性裁员已经开过会了，但员工没有见过任何方案文件，这种程序上先核查什么？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": [
+        "dismissal_compensation"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "天津",
+        "claim_goal": "确认维权路径",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "termination_reason": "裁员"
+        },
+        "missing_fields": [
+          "labor.employment_start_date",
+          "labor.termination_date",
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_109",
+      "notes": "paper_profile::manual_curated::case_14",
+      "relevant_chunk_ids": [
+        "chk_be19b59bfdd97617",
+        "chk_70e5ed17f9ecce41",
+        "chk_bb6eb9f08526a748"
+      ]
+    },
+    {
+      "query": "我想先弄清楚，用人单位如果长期不签劳动合同，除了双倍工资之外还会带来哪些后续争议点？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": [
+        "unsigned_contract"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "宁波",
+        "claim_goal": "确认维权路径",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "employed",
+          "employment_start_date": "2025-06",
+          "avg_month_salary": "9200"
+        },
+        "missing_fields": [
+          "labor.termination_date"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_110",
+      "notes": "paper_profile::manual_curated::case_15",
+      "relevant_chunk_ids": [
+        "chk_6fe0f6b3ed929918",
+        "chk_bc0e0ca5fb86be67"
+      ]
+    },
+    {
+      "query": "劳动监察受理投诉以后，一般会先查哪些问题，哪些情况还是得转去仲裁处理？",
+      "relevant_doc_ids": [
+        "劳动保障监察条例",
+        "中华人民共和国劳动争议调解仲裁法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "武汉",
+        "claim_goal": "确认维权路径",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_111",
+      "notes": "paper_profile::manual_curated::case_16",
+      "relevant_chunk_ids": [
+        "chk_4fd3bdd4f07777df",
+        "chk_68c1bb82380f8ba1",
+        "chk_4405477cf0eb675a"
+      ]
+    },
+    {
+      "query": "如果我准备把现在的维权思路整理给家里人看，能不能先按仲裁流程给我归纳成简明纪要？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动争议调解仲裁法",
+        "中华人民共和国劳动合同法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "summary",
+      "expected_issue_codes": [
+        "dismissal_compensation"
+      ],
+      "expected_can_estimate_compensation": true,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "employment_start_date": "2023-04",
+          "termination_date": "2026-02-18",
+          "avg_month_salary": "11000"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_112",
+      "notes": "paper_profile::manual_curated::case_17",
+      "relevant_chunk_ids": [
+        "chk_d5fe62f895dc69f2",
+        "chk_435815a5f9771894",
+        "chk_003dd8ffa948d1b7"
+      ]
+    },
+    {
+      "query": "就业服务机构如果借介绍工作名义乱收费，普通求职者维权时先固定什么证据最有效？",
+      "relevant_doc_ids": [
+        "劳动就业服务企业管理规定",
+        "劳动保障监察条例"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "evidence_checklist",
+      "expected_issue_codes": [],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-01",
+        "incident_region": "北京",
+        "claim_goal": "确认维权路径",
+        "labor": {
+          "contract_status": "signed"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_113",
+      "notes": "paper_profile::manual_curated::case_18",
+      "relevant_chunk_ids": [
+        "chk_c5f8055c33e0275f",
+        "chk_2311fe166c5bed6c",
+        "chk_7a86c4b6bad43fed"
+      ]
+    },
+    {
+      "query": "公司说我是自愿离职，可聊天记录里一直在催我交接，这种证据够不够先判断是不是变相辞退？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法",
+        "中华人民共和国劳动法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": [
+        "dismissal_compensation"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "成都",
+        "claim_goal": "确认维权路径",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "dismissed",
+          "termination_reason": "单位提出解除/辞退"
+        },
+        "missing_fields": [
+          "labor.employment_start_date",
+          "labor.termination_date",
+          "labor.avg_month_salary"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_114",
+      "notes": "paper_profile::manual_curated::case_19",
+      "relevant_chunk_ids": [
+        "chk_32c3248b1e49c766",
+        "chk_21d8d59e8eed0b4b"
+      ]
+    },
+    {
+      "query": "我只知道被欠了两个月工资，但每个月金额不完全一样，这种时候系统应该先帮我判断什么信息缺口？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动法",
+        "劳动保障监察条例"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": [
+        "wage_arrears"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-02",
+        "incident_region": "佛山",
+        "claim_goal": "追讨拖欠工资",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed",
+          "salary_status": "owed",
+          "wage_arrears_status": "owed",
+          "wage_arrears_amount_or_months": "两个月"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_115",
+      "notes": "paper_profile::manual_curated::case_20",
+      "relevant_chunk_ids": [
+        "chk_3a5e66684893a1a7"
+      ]
+    },
+    {
+      "query": "产假、哺乳期和夜班限制这几件事我总分不清，能不能按女职工保护规则给我梳理重点？",
+      "relevant_doc_ids": [
+        "女职工劳动保护特别规定"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "action_plan",
+      "expected_issue_codes": [],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "南京",
+        "claim_goal": "确认劳动保护权益",
+        "labor": {
+          "contract_status": "signed",
+          "employment_status": "employed"
+        },
+        "missing_fields": []
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_116",
+      "notes": "paper_profile::manual_curated::case_21",
+      "relevant_chunk_ids": [
+        "chk_b811c07e0d17011c",
+        "chk_10655062accdfb9a",
+        "chk_a0f353f4a10be18f"
+      ]
+    },
+    {
+      "query": "要是我现在决定直接仲裁，公司后面补签合同还能不能把之前未签合同那段责任冲掉？",
+      "relevant_doc_ids": [
+        "中华人民共和国劳动合同法"
+      ],
+      "expected_categories": [
+        "劳动法规"
+      ],
+      "expected_workflow_stage": "issue_identification",
+      "expected_issue_codes": [
+        "unsigned_contract"
+      ],
+      "expected_can_estimate_compensation": false,
+      "profile": {
+        "matter_type": "labor",
+        "incident_time": "2026-03",
+        "incident_region": "深圳",
+        "claim_goal": "申请劳动仲裁",
+        "labor": {
+          "contract_status": "unsigned",
+          "employment_status": "employed",
+          "employment_start_date": "2025-05",
+          "avg_month_salary": "9300"
+        },
+        "missing_fields": [
+          "labor.termination_date"
+        ]
+      },
+      "source_type": "manual_blind_write",
+      "case_id": "paper_labor_117",
+      "notes": "paper_profile::manual_curated::case_22",
+      "relevant_chunk_ids": [
+        "chk_6fe0f6b3ed929918",
+        "chk_a3a59b2863dfae0e"
+      ]
     }
   ]
 }

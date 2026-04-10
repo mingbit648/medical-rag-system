@@ -85,7 +85,9 @@ cd <repo-root>
 $env:BOOTSTRAP_ADMIN_PASSWORD='请改成你自己的强密码'
 $env:BACKEND_INSTALL_ML='true'
 $env:BACKEND_EMBEDDING_PROVIDER='siliconflow'
-$env:BACKEND_RERANK_PROVIDER='cross-encoder'
+$env:BACKEND_RERANK_PROVIDER='siliconflow'
+$env:LLM_PROVIDER='siliconflow'
+$env:DEFAULT_LLM_MODEL='Qwen/Qwen2.5-7B-Instruct'
 docker compose up -d --build
 ```
 
@@ -93,9 +95,21 @@ docker compose up -d --build
 
 - 会额外安装 `requirements-ml.txt`
 - 首次构建会明显更慢
-- 适合论文/答辩中的算法对比实验；运行后应同步记录实际 `embedding_provider / embedding_model / rerank_provider / rerank_model` 及 fallback 情况
+- 适合论文/答辩中的算法对比实验；当前终版推荐按 `SiliconFlow embedding + SiliconFlow rerank` 留档，并同步记录实际 `embedding_provider / embedding_model / rerank_provider / rerank_model` 及 fallback 情况
+- 聊天生成默认跟随后端 `LLM_PROVIDER / DEFAULT_LLM_MODEL`；如果未配置可用 LLM key，流式回答会停在 `metadata/token` 后直接报错，不能作为论文终版结果
 - 可通过 `GET /health`、验收报告和专项评测报告确认当前模式是否真的是 `ML 增强`
 - 重新生成专项评测报告时，脚本会额外记录 `dataset_version / corpus_version / chunk_strategy_version / rerank 实际生效方式`
+
+### `paper` 语料目录说明
+
+`paper profile` 的法规原文目录不要求提交到仓库。当前导入脚本按以下顺序解析：
+
+1. `--docs-dir`
+2. 环境变量 `LEGAL_RAG_PAPER_DOCS_DIR`
+3. 仓库外层 `国家法律法规数据`
+4. `../medical-rag-materials-archive/国家法律法规数据`
+
+如果你的法规原文放在资料归档目录中，可直接复用第 4 种路径完成本地重跑；该资料目录本身不应推送。
 
 ## 5. 工程检查
 

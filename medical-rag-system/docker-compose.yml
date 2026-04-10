@@ -31,6 +31,8 @@ x-backend-common: &backend-common
     SILICONFLOW_RERANK_MODEL: ${SILICONFLOW_RERANK_MODEL:-BAAI/bge-reranker-v2-m3}
     EMBEDDING_PROVIDER: ${BACKEND_EMBEDDING_PROVIDER:-hash}
     RERANK_PROVIDER: ${BACKEND_RERANK_PROVIDER:-heuristic}
+    LLM_PROVIDER: ${LLM_PROVIDER:-deepseek}
+    DEFAULT_LLM_MODEL: ${DEFAULT_LLM_MODEL:-deepseek-chat}
     ORCHESTRATION_BACKEND: ${BACKEND_ORCHESTRATION_BACKEND:-langchain}
   volumes:
     - ./backend/data:/app/data

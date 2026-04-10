@@ -56,7 +56,18 @@ class LegalRagRetrieveMixin:
         weighted_hits.sort(key=lambda item: item.get("rerank", 0.0), reverse=True)
         return weighted_hits
 
-    def retrieve_debug(self, query, kb_id, bm25_topn=50, vector_topn=50, fusion_k=60, rerank_topk=30, rerank_topm=8):
+    def retrieve_debug(
+        self,
+        query,
+        kb_id,
+        bm25_topn=50,
+        vector_topn=50,
+        fusion_k=60,
+        rerank_topk=30,
+        rerank_topm=8,
+        save_citations=False,
+        generate_answer_flag=False,
+    ):
         return self._retrieve_legacy(
             query=query,
             kb_id=kb_id,
@@ -65,12 +76,12 @@ class LegalRagRetrieveMixin:
             fusion_k=fusion_k,
             rerank_topk=rerank_topk,
             rerank_topm=rerank_topm,
-            save_citations=False,
+            save_citations=save_citations,
             llm={},
             history_messages=[],
             summary_text="",
             user_query_for_answer=None,
-            generate_answer_flag=False,
+            generate_answer_flag=generate_answer_flag,
             assistant_message_id=None,
             intent="legal_query",
             case_profile_summary="",

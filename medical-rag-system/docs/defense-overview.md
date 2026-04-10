@@ -91,7 +91,7 @@ flowchart LR
 - `scripts/generate_label_candidates.py`
 - `scripts/check_all.py`
 - `docs/implementation-gap.md`
-- `../RIPER-5审查与整改报告.md`
+- `../medical-rag-materials-archive/RIPER-5审查与整改报告.md`
 
 ## 11. 局限性与下一步
 

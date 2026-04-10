@@ -419,12 +419,25 @@ def _normalize_openai_base_url(value: str) -> str:
     return f"{normalized}/v1"
 
 
-def build_chat_model_runnable(llm_cfg: Dict[str, Any]):
-    _require_langchain_generation()
+def _resolve_llm_runtime(llm_cfg: Dict[str, Any]) -> tuple[str, str, str]:
+    provider = (llm_cfg.get("provider") or settings.LLM_PROVIDER or "mock").strip().lower()
+    if provider == "siliconflow":
+        api_key = (llm_cfg.get("api_key") or settings.SILICONFLOW_API_KEY or "").strip()
+        if not api_key:
+            raise RuntimeError("未配置 SILICONFLOW_API_KEY（或请求中的 llm.api_key）")
+        base_url = _normalize_openai_base_url(llm_cfg.get("base_url") or settings.SILICONFLOW_BASE_URL)
+        return provider, api_key, base_url
+
     api_key = (llm_cfg.get("api_key") or settings.DEEPSEEK_API_KEY or "").strip()
     if not api_key:
         raise RuntimeError("未配置 DEEPSEEK_API_KEY（或请求中的 llm.api_key）")
     base_url = _normalize_openai_base_url(llm_cfg.get("base_url") or settings.DEEPSEEK_BASE_URL)
+    return provider, api_key, base_url
+
+
+def build_chat_model_runnable(llm_cfg: Dict[str, Any]):
+    _require_langchain_generation()
+    _, api_key, base_url = _resolve_llm_runtime(llm_cfg)
     return ChatOpenAI(
         model=llm_cfg.get("model") or settings.DEFAULT_LLM_MODEL,
         api_key=api_key,

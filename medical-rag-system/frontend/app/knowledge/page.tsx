@@ -263,8 +263,8 @@ export default function KnowledgeManagementPage() {
 
     return (
         <AuthGuard>
-            <div className="flex-1 w-full min-h-screen bg-[#f8fafc]">
-                <main className="max-w-7xl mx-auto px-6 py-10 space-y-10">
+            <div className="flex-1 w-full min-h-screen bg-[#f5f5f7] px-4 py-4 md:px-6 md:py-6">
+                <main className="mx-auto max-w-[1540px] rounded-[36px] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(248,250,252,0.84))] px-6 py-8 shadow-[0_32px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:px-8 md:py-8 space-y-10">
                     {/* Header Section */}
                     {sessionLoading ? (
                         <div className="space-y-4">

@@ -40,9 +40,10 @@ function RootLayoutContent({ children }: { children: React.ReactNode }) {
         <div className="bg-[#F5F5F7] dark:bg-[#121212] min-h-screen flex overflow-x-hidden selection:bg-primary/20">
             {showSidebar && (
                 <div
-                    className="hidden md:flex shrink-0 transition-[width] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+                    className="hidden md:flex shrink-0 transition-[width] duration-500"
                     style={{
                         width: sidebarWidth,
+                        transitionTimingFunction: 'cubic-bezier(0.2,0.8,0.2,1)',
                     }}
                 />
             )}

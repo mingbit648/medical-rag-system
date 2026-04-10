@@ -25,12 +25,19 @@
 - 数据集：
   - 生成命令：`python scripts/build_labor_paper_dataset.py`
   - 输出文件：`scripts/labor_paper_dataset.json`
+  - 当前版本：`paper_dataset_v2`
 - 评测命令：
   - `python scripts/run_paper_system_evaluation.py`
   - `python scripts/run_paper_retrieval_benchmark.py --repeat 3`
-- 来源目录：仓库外层 `国家法律法规数据`
+- 默认来源目录按以下顺序解析：
+  - `--docs-dir`
+  - 环境变量 `LEGAL_RAG_PAPER_DOCS_DIR`
+  - 仓库外层 `国家法律法规数据`
+  - `../medical-rag-materials-archive/国家法律法规数据`
 - `labor`：只导入劳动领域法规
 - `full`：同时导入劳动与非劳动法规，构造更接近论文实验的干扰项场景
+- `paper profile` 数据集当前由 `95` 条模板扩展样本 + `22` 条手工独立问句组成
+- 数据集头部会显式记录 `collection_method / annotation_level / labeler / reviewer / source_type`
 - 当前仓库已验证可见的劳动领域基础文件包括：
   - `中华人民共和国劳动法`
   - `中华人民共和国劳动合同法`
@@ -43,12 +50,17 @@
 
 - 答辩演示：优先使用 `demo`
 - 论文实验：优先使用 `paper`
+- 论文终版：优先使用 `paper_dataset_v2 + SiliconFlow 全量` 重新留档
+- 需要补 chunk 标注时，可执行 `python scripts/generate_label_candidates.py --kb-profile paper`
+- 需要补 citation 人工抽检表时，可执行 `python scripts/build_citation_audit_sheet.py`
 - 如果需要可追溯报告，实验报告中必须同时记录：
   - `schema_version`
   - `dataset_version`
   - `corpus_version`
   - `chunk_strategy_version`
+  - `runtime_profile`
   - 实际 `embedding / rerank / fallback`
+- 资料归档目录中的原始法规可作为本地复跑输入，但资料目录本身不属于需要推送的仓库内容
 
 ## 4. 不建议混说的口径
 
